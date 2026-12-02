@@ -4,6 +4,7 @@ import { calcularEmbudo } from '@/lib/embudo'
 import { dondeSeQuedan } from '@/lib/alta'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import { posiblesParejas, type PerfilPareja } from '@/lib/posibles-parejas'
+import { Organizaciones } from './organizaciones'
 import { redirect } from 'next/navigation'
 import {
   DeleteUserBtn,
@@ -57,6 +58,8 @@ export default async function AdminPage() {
     { data: pasosAlta },
     { data: mensajesEquipo },
     { data: bloqueos },
+    { data: organizaciones },
+    { data: gruposOrg },
   ] = await Promise.all([
     admin
       .from('profiles')
@@ -115,6 +118,9 @@ export default async function AdminPage() {
       .limit(5000),
     // Para no proponer como pareja a dos personas con un bloqueo entre medias.
     admin.from('blocks').select('blocker_id, blocked_id').limit(5000),
+    // Sin la migración de grupos, `data` es null y la sección sale vacía.
+    admin.from('organizaciones').select('profile_id, nombre'),
+    admin.from('grupos').select('organizacion_id'),
   ])
 
   // «¿Te ha servido?» por guía, con la misma clave que los grupos de abajo.
@@ -267,6 +273,25 @@ export default async function AdminPage() {
               ))}
             </ul>
           )}
+        </section>
+
+        {/* Quién puede crear grupos. Se marca a mano: nadie se hace pasar por
+            una asociación. */}
+        <section>
+          <h2 className="mb-1 text-lg font-semibold">Organizaciones</h2>
+          <p className="mb-4 text-xs text-muted-foreground">
+            Pueden crear grupos de un tema y moderarlos. No salen como voluntario ni como quien busca.
+          </p>
+          <Organizaciones
+            organizaciones={((organizaciones ?? []) as { profile_id: string; nombre: string }[]).map((o) => ({
+              ...o,
+              alias: (profiles ?? []).find((p) => p.id === o.profile_id)?.alias ?? '—',
+              grupos: ((gruposOrg ?? []) as { organizacion_id: string }[]).filter((g) => g.organizacion_id === o.profile_id).length,
+            }))}
+            perfiles={((profiles ?? []) as { id: string; alias: string }[])
+              .filter((p) => !bajas.get(p.id))
+              .map((p) => ({ id: p.id, alias: p.alias }))}
+          />
         </section>
 
         {/* El embudo, arriba de todo: es la pregunta de cada día. */}

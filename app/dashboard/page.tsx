@@ -55,6 +55,7 @@ export default async function DashboardPage({
     pendingCount,
     { data: misAvisos },
     { data: guiaLeida },
+    { data: esOrganizacion },
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -113,9 +114,13 @@ export default async function DashboardPage({
     // la consulta del perfil, que mandaría al onboarding.
     supabase.from('avisos_tema').select('hashtag_id').eq('profile_id', user.id),
     supabase.from('profiles').select('guia_voluntario_leida_en').eq('id', user.id).maybeSingle(),
+    // Una organización no busca ni acompaña: su inicio son sus grupos. Si la
+    // migración de grupos no está, `data` es null y no cambia nada.
+    supabase.from('organizaciones').select('profile_id').eq('profile_id', user.id).maybeSingle(),
   ])
 
   if (!profile) redirect('/onboarding')
+  if (esOrganizacion) redirect('/dashboard/grupos')
 
   // De qué lados estoy: acompaño en unos temas y busco apoyo en otros, o solo en
   // uno de los dos. Todo lo de abajo depende de esto, no de `profile.role`.

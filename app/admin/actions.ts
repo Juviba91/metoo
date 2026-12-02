@@ -122,3 +122,40 @@ export async function ocultarAportacionGuia(
   // hace falta porque aquí no sabemos de qué guía era.
   revalidatePath('/guias/[tema]', 'page')
 }
+
+/**
+ * Marca una cuenta como organización (o se lo quita). Sin alta propia a
+ * propósito: así nadie se hace pasar por una asociación. Al marcarla deja de
+ * salir como voluntario o como quien busca: fuera sus temas y fuera de las
+ * listas (`is_active`).
+ */
+export async function marcarOrganizacion(profileId: string, nombre: string): Promise<{ error?: string }> {
+  await requireAdmin()
+  const limpio = nombre.trim()
+  if (limpio.length < 2 || limpio.length > 120) return { error: 'El nombre tiene que tener entre 2 y 120 letras.' }
+
+  const admin = createAdminClient()
+  const { error } = await admin.from('organizaciones').upsert({ profile_id: profileId, nombre: limpio })
+  if (error) {
+    console.error('marcarOrganizacion failed:', error)
+    return { error: 'No se pudo marcar la organización.' }
+  }
+  await admin.from('profile_hashtags').delete().eq('profile_id', profileId)
+  await admin.from('profiles').update({ is_active: false }).eq('id', profileId)
+
+  revalidatePath('/admin')
+  return {}
+}
+
+export async function quitarOrganizacion(profileId: string): Promise<{ error?: string }> {
+  await requireAdmin()
+  const admin = createAdminClient()
+  // La base no deja quitarla si tiene grupos (ON DELETE RESTRICT): se lo llevaría todo.
+  const { error } = await admin.from('organizaciones').delete().eq('profile_id', profileId)
+  if (error) {
+    console.error('quitarOrganizacion failed:', error)
+    return { error: 'No se puede quitar: tiene grupos.' }
+  }
+  revalidatePath('/admin')
+  return {}
+}

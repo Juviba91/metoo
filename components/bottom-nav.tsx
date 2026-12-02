@@ -34,7 +34,10 @@ export function BottomNav({ pendingCount = 0, chatUnread = 0 }: { pendingCount?:
           const active =
             (href === '/dashboard' && pathname === '/dashboard') ||
             (href === '/dashboard/chats' &&
-              (pathname.startsWith('/dashboard/chats') || pathname.startsWith('/dashboard/chat/'))) ||
+              (pathname.startsWith('/dashboard/chats') ||
+                pathname.startsWith('/dashboard/chat/') ||
+                // Los grupos se abren desde Chats.
+                pathname.startsWith('/dashboard/grupos'))) ||
             // Temas se entra desde el feed y es parte de él: sin esto, en
             // /temas no se marcaba ninguna pestaña y te quedabas sin saber
             // dónde estás.

@@ -36,6 +36,11 @@ describe('eliminar_mi_cuenta (última definición en las migraciones)', () => {
     ['los avisos de «avísame cuando haya alguien»', /DELETE FROM avisos_tema WHERE profile_id = v_uid/],
     ['las suscripciones a avisos push', /DELETE FROM push_suscripciones WHERE profile_id = v_uid/],
     ['el chat con el equipo', /DELETE FROM mensajes_equipo WHERE usuario_id = v_uid/],
+    ['los mensajes en grupos', /DELETE FROM grupo_mensajes WHERE autor_id = v_uid/],
+    ['su sitio en los grupos', /DELETE FROM grupo_miembros WHERE profile_id = v_uid/],
+    ['el material de grupo pendiente', /DELETE FROM grupo_materiales WHERE autor_id = v_uid AND estado = 'pendiente'/],
+    ['el material de grupo publicado', /UPDATE grupo_materiales SET autor_id = NULL WHERE autor_id = v_uid/],
+    ['los grupos de una organización', /UPDATE grupos SET archivado_en = now\(\) WHERE organizacion_id = v_uid/],
   ])('desvincula %s', (_nombre, patron) => {
     expect(def).toMatch(patron)
   })

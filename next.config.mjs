@@ -5,6 +5,13 @@ const nextConfig = {
   // cabecera. Con la optimización activada, Next lo sirve ya redimensionado y
   // en WebP/AVIF al tamaño real de cada uso.
   experimental: {
+    // El material de los grupos se sube por una server action, y el límite por
+    // defecto es 1 MB. 5 MB deja sitio a un archivo de 4 (el máximo del
+    // almacenamiento) más el resto del formulario, por debajo de los 4,5 MB
+    // que acepta Vercel.
+    serverActions: {
+      bodySizeLimit: '5mb',
+    },
     // Las cuatro pestañas son rutas dinámicas, y `staleTimes.dynamic` vale 0
     // por defecto: el router descarta el resultado en cuanto navegas, así que
     // volver a una pestaña que acabas de ver la renderizaba entera en el
