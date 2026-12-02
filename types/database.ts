@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      organizaciones: {
+        Row: { profile_id: string; nombre: string; verificada_en: string }
+        Insert: { profile_id: string; nombre: string; verificada_en?: string }
+        Update: { nombre?: string }
+        Relationships: [
+          { foreignKeyName: 'organizaciones_profile_id_fkey'; columns: ['profile_id']; isOneToOne: true; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      grupos: {
+        Row: {
+          id: string
+          organizacion_id: string
+          hashtag_id: string
+          nombre: string
+          descripcion: string | null
+          abierto: boolean
+          creado_en: string
+          archivado_en: string | null
+        }
+        Insert: { organizacion_id: string; hashtag_id: string; nombre: string; descripcion?: string | null; abierto?: boolean }
+        Update: { nombre?: string; descripcion?: string | null; abierto?: boolean; archivado_en?: string | null }
+        Relationships: [
+          { foreignKeyName: 'grupos_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
+          { foreignKeyName: 'grupos_hashtag_id_fkey'; columns: ['hashtag_id']; isOneToOne: false; referencedRelation: 'hashtags'; referencedColumns: ['id'] },
+        ]
+      }
+      grupo_miembros: {
+        Row: {
+          grupo_id: string
+          profile_id: string
+          unido_en: string
+          consentimiento_en: string
+          leido_hasta: string
+          expulsado_en: string | null
+        }
+        Insert: { grupo_id: string; profile_id: string; consentimiento_en: string }
+        Update: { leido_hasta?: string; expulsado_en?: string | null }
+        Relationships: [
+          { foreignKeyName: 'grupo_miembros_grupo_id_fkey'; columns: ['grupo_id']; isOneToOne: false; referencedRelation: 'grupos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'grupo_miembros_profile_id_fkey'; columns: ['profile_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      grupo_mensajes: {
+        Row: { id: number; grupo_id: string; autor_id: string; contenido: string; creado_en: string; oculto_en: string | null }
+        Insert: { grupo_id: string; autor_id: string; contenido: string }
+        Update: { oculto_en?: string | null }
+        Relationships: [
+          { foreignKeyName: 'grupo_mensajes_grupo_id_fkey'; columns: ['grupo_id']; isOneToOne: false; referencedRelation: 'grupos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'grupo_mensajes_autor_id_fkey'; columns: ['autor_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      grupo_materiales: {
+        Row: {
+          id: string
+          grupo_id: string
+          autor_id: string | null
+          titulo: string
+          url: string | null
+          archivo_path: string | null
+          archivo_nombre: string | null
+          estado: 'pendiente' | 'publicado'
+          creado_en: string
+          revisado_en: string | null
+        }
+        Insert: {
+          grupo_id: string
+          autor_id: string
+          titulo: string
+          url?: string | null
+          archivo_path?: string | null
+          archivo_nombre?: string | null
+        }
+        Update: { estado?: 'pendiente' | 'publicado' }
+        Relationships: [
+          { foreignKeyName: 'grupo_materiales_grupo_id_fkey'; columns: ['grupo_id']; isOneToOne: false; referencedRelation: 'grupos'; referencedColumns: ['id'] },
+          { foreignKeyName: 'grupo_materiales_autor_id_fkey'; columns: ['autor_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
       mensajes_equipo: {
         Row: { id: number; usuario_id: string; del_equipo: boolean; contenido: string; creado_en: string; leido_en: string | null; automatico: boolean }
         Insert: { usuario_id: string; del_equipo: boolean; contenido: string; creado_en?: string; leido_en?: string | null; automatico?: boolean }
@@ -695,6 +773,7 @@ export type Database = {
           reported_id: string | null
           reporter_id: string | null
           resolved: boolean
+          grupo_mensaje_id: number | null
         }
         Insert: {
           connection_id?: string | null
@@ -705,6 +784,7 @@ export type Database = {
           reported_id?: string | null
           reporter_id?: string | null
           resolved?: boolean
+          grupo_mensaje_id?: number | null
         }
         Update: {
           connection_id?: string | null
@@ -798,6 +878,61 @@ export type Database = {
       editar_aportacion: {
         Args: { p_id: string; p_contenido: string }
         Returns: undefined
+      }
+      es_miembro_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      crear_grupo: {
+        Args: { p_hashtag: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
+        Returns: string
+      }
+      actualizar_grupo: {
+        Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
+        Returns: undefined
+      }
+      codigo_invitacion_grupo: { Args: { p_grupo: string }; Returns: string }
+      expulsar_de_grupo: { Args: { p_grupo: string; p_perfil: string }; Returns: undefined }
+      ocultar_mensaje_grupo: { Args: { p_mensaje: number; p_ocultar: boolean }; Returns: undefined }
+      revisar_material_grupo: { Args: { p_material: string; p_publicar: boolean }; Returns: string | null }
+      borrar_material_grupo: { Args: { p_material: string }; Returns: string | null }
+      reportes_de_mi_grupo: {
+        Args: { p_grupo: string }
+        Returns: { id: string; mensaje_id: number; reason: string; description: string | null; created_at: string }[]
+      }
+      unirse_a_grupo: { Args: { p_grupo: string; p_codigo?: string | null }; Returns: undefined }
+      salir_de_grupo: { Args: { p_grupo: string }; Returns: undefined }
+      marcar_grupo_leido: { Args: { p_grupo: string }; Returns: undefined }
+      reportar_mensaje_grupo: {
+        Args: { p_mensaje: number; p_motivo: string; p_descripcion?: string | null }
+        Returns: undefined
+      }
+      grupos_visibles: {
+        Args: Record<string, never>
+        Returns: {
+          id: string
+          nombre: string
+          descripcion: string | null
+          abierto: boolean
+          hashtag_id: string
+          tema: string
+          organizacion: string
+          miembros: number
+          soy_miembro: boolean
+          soy_dueno: boolean
+          sin_leer: boolean
+          ultimo_mensaje_en: string | null
+        }[]
+      }
+      ficha_grupo: {
+        Args: { p_grupo: string; p_codigo?: string | null }
+        Returns: {
+          id: string
+          nombre: string
+          descripcion: string | null
+          abierto: boolean
+          tema: string
+          organizacion: string
+          miembros: number
+          invitacion_valida: boolean
+        }[]
       }
       borrar_aportacion: {
         Args: { p_id: string }

@@ -321,6 +321,11 @@ export default function TerminosPage() {
               ocultar un contenido, avisar a la persona, o suspender o eliminar la cuenta. Las
               decisiones las toma una persona, no un sistema automático.
             </p>
+            <p className="mt-3">
+              Los grupos los modera además la organización que los lleva: ve todo lo que se
+              escribe y se comparte, puede ocultar mensajes, sacar a alguien del grupo y decide
+              qué material se publica. Lo que reportes en un grupo nos llega también a nosotros.
+            </p>
           </section>
 
           <section>

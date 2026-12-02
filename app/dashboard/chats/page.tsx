@@ -12,6 +12,9 @@ import { NOMBRE_EQUIPO } from '@/lib/equipo'
 import { conversacionSinLeer } from '@/lib/sin-leer'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { TarjetaGrupo } from '@/components/tarjeta-grupo'
+import { repartirGrupos, type GrupoVisible } from '@/lib/grupos'
+import { Users } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Chats' }
 
@@ -51,7 +54,7 @@ export default async function ChatsPage() {
     .or(`seeker_id.eq.${user.id},volunteer_id.eq.${user.id}`)
     .order('created_at', { ascending: false })
 
-  const [{ data: allConnections }, { data: unreadData }, hiddenIds, { data: ultimoEquipo }] = await Promise.all([
+  const [{ data: allConnections }, { data: unreadData }, hiddenIds, { data: ultimoEquipo }, { data: gruposData }] = await Promise.all([
     connectionsQuery,
     supabase.rpc('get_unread_count', { user_uuid: user.id }),
     getHiddenUserIds(),
@@ -63,7 +66,12 @@ export default async function ChatsPage() {
       .eq('usuario_id', user.id)
       .order('creado_en', { ascending: false })
       .limit(1),
+    // Los grupos en los que estás. Sin la migración de grupos, `data` es null
+    // y la sección no sale.
+    supabase.rpc('grupos_visibles'),
   ])
+  const { mios: misGrupos } = repartirGrupos((gruposData ?? []) as GrupoVisible[], new Set())
+  const hayGrupos = (gruposData ?? []).length > 0
   const equipo = (ultimoEquipo ?? [])[0] as { del_equipo: boolean; contenido: string; leido_en: string | null } | undefined
   const equipoSinLeer = Boolean(equipo?.del_equipo && !equipo.leido_en)
 
@@ -199,6 +207,31 @@ export default async function ChatsPage() {
           )}
         </div>
 
+        {/* Los grupos, debajo de las conversaciones de uno a uno: son otra
+            cosa (varias personas y una organización que modera). */}
+        {(misGrupos.length > 0 || hayGrupos) && (
+          <section>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Users className="size-5" /> Grupos
+              </h2>
+              <Link href="/dashboard/grupos" className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                {misGrupos.length > 0 ? 'Ver todos' : 'Ver grupos'}
+              </Link>
+            </div>
+            {misGrupos.length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {misGrupos.map((g) => (
+                  <TarjetaGrupo key={g.id} grupo={g} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Hay grupos de asociaciones donde hablar entre varias personas de un mismo tema.
+              </p>
+            )}
+          </section>
+        )}
       </Pagina>
 
       <SiteFooter className="hidden sm:block" />

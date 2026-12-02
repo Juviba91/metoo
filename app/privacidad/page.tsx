@@ -150,6 +150,15 @@ export default function PrivacidadPage() {
                 darte de baja.
               </li>
               <li>
+                <strong className="text-foreground">Si entras en un grupo</strong>: que estás en
+                él y desde cuándo, cuándo aceptaste sus condiciones, los mensajes que escribes y el
+                material que compartes (enlaces y archivos). Lo ven las demás personas del grupo
+                (con tu alias) y la organización que lo lleva, que además ve los mensajes que
+                oculta y el material antes de aprobarlo (punto 6). Al salir del grupo dejas de
+                estar; al darte de baja se borran tus mensajes en los grupos y el material que
+                tuvieras sin aprobar, y lo ya publicado se queda sin tu alias.
+              </li>
+              <li>
                 <strong className="text-foreground">
                   Hasta dónde llegaste al crear el perfil
                 </strong>
@@ -405,6 +414,15 @@ export default function PrivacidadPage() {
                 de aviso. Sus servidores están en la Unión Europea.
               </li>
             </ul>
+            <p className="mt-4">
+              <strong className="text-foreground">Las organizaciones que llevan un grupo.</strong>{' '}
+              Cada grupo lo lleva una organización, que aparece con su nombre antes de entrar. Ve
+              quién está en su grupo (por alias) y todo lo que se escribe y se comparte en él, para
+              moderarlo. No ve tu correo ni nada de fuera de su grupo. Hoy la única es la propia{' '}
+              {RESPONSABLE.nombre}. Si se suma otra, te lo diremos en la ficha del grupo antes de
+              que entres. Los archivos que se comparten se guardan en Supabase, en un espacio
+              privado al que solo se accede desde metoo.
+            </p>
             <p className="mt-4">
               <strong className="text-foreground">Transferencia fuera de Europa.</strong> La
               base de datos está alojada en Estados Unidos (región{' '}
