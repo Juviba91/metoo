@@ -144,7 +144,7 @@ export const MARCA_PLANTILLA = '<!-- metoo-plantilla -->'
  *
  * Tablas y estilos en línea porque es lo que entienden todos los clientes de
  * correo. La misma plantilla está en SQL (`plantilla_correo`, migración
- * 20261114): si cambias una, cambia la otra.
+ * 20261201): si cambias una, cambia la otra.
  */
 export function plantillaCorreo(html: string): string {
   if (html.includes(MARCA_PLANTILLA)) return html
@@ -159,7 +159,6 @@ export function plantillaCorreo(html: string): string {
     html +
     '</div></td></tr>' +
     '<tr><td style="padding:16px 28px 24px;border-top:1px solid #f3eeea;font-size:12px;line-height:1.5;color:#8a8a8a">' +
-    'Apoyo de quien ya pasó por lo mismo · ' +
     '<a href="https://www.metoonetwork.xyz/dashboard/ajustes" style="color:#8a8a8a">Ajustes de avisos</a><br>' +
     'En una emergencia, llama al 112.' +
     '</td></tr></table></div>'
