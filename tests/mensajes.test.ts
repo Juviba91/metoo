@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { fusionarMensajes, ultimoAjeno, validarMensaje, LIMITE_MENSAJE, type MensajeChat } from '@/lib/mensajes'
-import { claveDia, diaLargo, fecha, hora } from '@/lib/fechas'
+import { claveDia, diaLargo, fecha, fechaSinAno, hora } from '@/lib/fechas'
 
 const m = (id: string, autorId: string, contenido: string, creadoEn: string, extra: Partial<MensajeChat> = {}): MensajeChat => ({
   id,
@@ -72,5 +72,13 @@ describe('fechas, siempre en hora de Madrid', () => {
     expect(claveDia('2026-12-01T23:30:00Z')).toBe('2026-12-02')
     expect(diaLargo('2026-12-01T23:30:00Z')).toBe('Miércoles, 2 de diciembre')
     expect(fecha('2026-12-02T10:00:00Z')).toBe('2 dic 2026')
+  })
+
+  it('una fecha vacía o rota no rompe la pantalla', () => {
+    // Pasó en el admin: el último acceso de una cuenta que nunca entró.
+    for (const f of [hora, diaLargo, fecha, fechaSinAno, claveDia]) {
+      expect(f(null)).toBe('—')
+      expect(f('no es una fecha')).toBe('—')
+    }
   })
 })

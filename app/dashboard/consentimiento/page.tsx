@@ -1,12 +1,12 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { SiteHeader } from '@/components/site-header'
 import { consentimientoAlDia } from '@/lib/legal'
 import { destinoSeguro } from '@/lib/destino'
 import { FormularioConsentimiento } from './formulario'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
 
 export const metadata: Metadata = { title: 'Antes de seguir' }
 
@@ -41,8 +41,7 @@ export default async function ConsentimientoPage({
   const nuncaDioElDeSalud = perfil.consentimiento_salud_en === null
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+    <MarcoApp barra={false}>
 
       <Pagina ancho="estrecho" abajo="nada">
         <CabeceraPagina titulo="Antes de seguir" siempreVisible>
@@ -86,6 +85,6 @@ export default async function ConsentimientoPage({
           .
         </p>
       </Pagina>
-    </div>
+    </MarcoApp>
   )
 }

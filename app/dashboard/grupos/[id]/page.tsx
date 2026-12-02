@@ -1,6 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { SiteHeader } from '@/components/site-header'
 import { Pagina, Volver } from '@/components/pagina'
 import { CabeceraGrupo } from '@/components/cabecera-grupo'
 import { ChatGrupo } from '@/components/chat/chat-grupo'
@@ -10,6 +9,7 @@ import { cargarGrupo } from '@/lib/grupos-servidor'
 import { textoConsentimiento } from '@/lib/grupos'
 import { UnirseAGrupo } from './unirse'
 import type { Metadata } from 'next'
+import { MarcoApp } from '@/components/marco-app'
 
 export const metadata: Metadata = { title: 'Grupo' }
 
@@ -35,8 +35,7 @@ export default async function GrupoPage({ params, searchParams }: Props) {
     const n = Number(ficha.miembros)
 
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <SiteHeader />
+      <MarcoApp barra={false}>
         <Pagina ancho="estrecho" abajo="nada">
           <Volver href="/dashboard/grupos">Grupos</Volver>
           <div>
@@ -53,7 +52,7 @@ export default async function GrupoPage({ params, searchParams }: Props) {
             condiciones={textoConsentimiento(ficha.organizacion)}
           />
         </Pagina>
-      </div>
+      </MarcoApp>
     )
   }
 

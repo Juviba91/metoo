@@ -1,10 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/admin'
-import { SiteHeader } from '@/components/site-header'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
 import { exigirAdmin } from '@/lib/admin'
 import { TarjetaConversacion } from '@/components/tarjeta-conversacion'
+import { MarcoApp } from '@/components/marco-app'
 
 export const metadata: Metadata = { title: 'Chats admin' }
 
@@ -33,8 +33,7 @@ export default async function MensajesEquipoPage() {
   const esperando = hilos.filter((h) => h.esperando).length
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+    <MarcoApp barra={false}>
       <Pagina abajo="nada">
         <Volver href="/admin">Admin</Volver>
 
@@ -63,6 +62,6 @@ export default async function MensajesEquipoPage() {
           ))}
         </ul>
       </Pagina>
-    </div>
+    </MarcoApp>
   )
 }

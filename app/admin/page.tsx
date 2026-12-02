@@ -14,11 +14,11 @@ import {
 import { StatsGrid } from './stats-grid'
 import { UsersSection } from './users-section'
 import Link from 'next/link'
-import { SiteHeader } from '@/components/site-header'
 import { ChevronDown } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { exigirAdmin } from '@/lib/admin'
+import { MarcoApp } from '@/components/marco-app'
 
 export const metadata: Metadata = { title: 'Admin' }
 
@@ -207,8 +207,7 @@ export default async function AdminPage() {
   )
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
+    <MarcoApp barra={false}>
 
       <Pagina ancho="completo" abajo="nada" className="space-y-10">
         <CabeceraPagina titulo="Admin" />
@@ -557,6 +556,6 @@ export default async function AdminPage() {
         />
 
       </Pagina>
-    </div>
+    </MarcoApp>
   )
 }

@@ -9,7 +9,24 @@ import { contadoresBarra } from '@/lib/barra'
  * pie en el ordenador, la barra de abajo en el móvil con sus globos y, donde
  * toca, la burbuja de opinión. Antes cada pantalla lo montaba a mano.
  */
-export async function MarcoApp({ children, burbuja = false }: { children: React.ReactNode; burbuja?: boolean }) {
+export async function MarcoApp({
+  children,
+  burbuja = false,
+  barra = true,
+}: {
+  children: React.ReactNode
+  burbuja?: boolean
+  /** Sin barra de abajo ni pie: admin, consentimiento, crear un grupo. */
+  barra?: boolean
+}) {
+  if (!barra) {
+    return (
+      <div className="flex min-h-screen flex-col bg-background">
+        <SiteHeader />
+        {children}
+      </div>
+    )
+  }
   const { pendientes, noLeidos } = await contadoresBarra()
   return (
     <div className="flex min-h-screen flex-col bg-background">
