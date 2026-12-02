@@ -2,25 +2,23 @@
 
 import { useState } from 'react'
 import { Flag, X } from 'lucide-react'
-import { reportUser } from '@/app/dashboard/actions'
+import { MOTIVO_RIESGO, MOTIVOS_REPORTE } from '@/lib/reportes'
+import { AREA } from '@/components/ui/campo'
 
-const RIESGO = 'Puede estar en riesgo (su vida o la de otra persona)'
-
-const REASONS = [
-  RIESGO,
-  'Contenido inapropiado',
-  'Acoso o amenazas',
-  'Información falsa o engañosa',
-  'Comportamiento abusivo',
-  'Otro',
-]
-
-export function ReportButton({
-  reportedId,
-  connectionId,
+/**
+ * Reportar algo: un botón con una bandera que abre la lista de motivos. El
+ * mismo en el chat de uno a uno (a la persona) y en los grupos (un mensaje):
+ * cambia solo qué se envía.
+ */
+export function BotonReportar({
+  que,
+  enviar,
+  pequeno = false,
 }: {
-  reportedId: string
-  connectionId: string
+  /** «usuario» o «mensaje»: sale en el título y en la etiqueta del botón. */
+  que: string
+  enviar: (motivo: string, descripcion?: string) => Promise<{ error?: string }>
+  pequeno?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -43,7 +41,7 @@ export function ReportButton({
     }
     setSubmitting(true)
     setError(null)
-    const result = await reportUser(reportedId, connectionId, reason, description)
+    const result = await enviar(reason, description)
     setSubmitting(false)
     if (result.error) {
       setError(result.error)
@@ -57,11 +55,11 @@ export function ReportButton({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
-        aria-label="Reportar usuario"
-        title="Reportar usuario"
+        className={`flex items-center justify-center rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive ${pequeno ? 'opacity-60 hover:opacity-100' : ''}`}
+        aria-label={`Reportar ${que}`}
+        title={`Reportar ${que}`}
       >
-        <Flag className="size-4" />
+        <Flag className={pequeno ? 'size-3.5' : 'size-4'} />
       </button>
 
       {open && (
@@ -74,7 +72,7 @@ export function ReportButton({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-semibold">Reportar usuario</h3>
+              <h3 className="font-semibold">Reportar {que}</h3>
               <button onClick={handleClose} className="text-muted-foreground hover:text-foreground">
                 <X className="size-4" />
               </button>
@@ -89,7 +87,7 @@ export function ReportButton({
               <form onSubmit={handleSubmit} className="space-y-3">
                 {error && <p className="rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
                 <div className="space-y-2">
-                  {REASONS.map((r) => (
+                  {MOTIVOS_REPORTE.map((r) => (
                     <label
                       key={r}
                       className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border p-3 text-sm transition-colors hover:bg-muted has-[:checked]:border-destructive/40 has-[:checked]:bg-destructive/5"
@@ -107,7 +105,7 @@ export function ReportButton({
                   ))}
                 </div>
 
-                {reason === RIESGO && (
+                {reason === MOTIVO_RIESGO && (
                   <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive">
                     Si crees que hay peligro inmediato, no esperes a que lo leamos: llama al{' '}
                     <a href="tel:112" className="font-semibold underline">112</a>.
@@ -123,7 +121,7 @@ export function ReportButton({
                     placeholder={reason === 'Otro' ? 'Describe el motivo...' : 'Si quieres, cuéntanos qué ha pasado (opcional)'}
                     maxLength={500}
                     rows={3}
-                    className="w-full resize-none rounded-lg border border-border bg-muted/30 p-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                    className={AREA}
                   />
                 )}
 

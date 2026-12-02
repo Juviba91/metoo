@@ -15,6 +15,7 @@ import { LIMITES } from '@/lib/profile-fields'
 import Link from 'next/link'
 import { track } from '@vercel/analytics/react'
 import { Logo } from '@/components/logo'
+import { AREA, CAMPO } from '@/components/ui/campo'
 
 export function OnboardingWizard({
   suggestions,
@@ -302,7 +303,7 @@ export function OnboardingWizard({
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
                 maxLength={LIMITES.alias}
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={CAMPO}
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Tu nombre real nunca se mostrará
@@ -316,7 +317,7 @@ export function OnboardingWizard({
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 maxLength={LIMITES.city}
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={CAMPO}
               />
             </div>
             <div>
@@ -333,7 +334,7 @@ export function OnboardingWizard({
                 onChange={(e) => setBio(e.target.value)}
                 maxLength={LIMITES.bio}
                 rows={3}
-                className="w-full resize-none rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={AREA}
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 {bio.length}/{LIMITES.bio} — se ve en tu perfil, al buscar personas como tú

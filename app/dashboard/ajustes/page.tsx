@@ -1,17 +1,15 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { SiteHeader } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
-import { SiteFooter } from '@/components/site-footer'
 import { AccountSection } from '@/app/dashboard/perfil/account-section'
 import { DeleteAccount } from '@/app/dashboard/perfil/delete-account'
 import { AppAbout } from '@/components/app-about'
 import { AvisosMovil } from '@/components/avisos-movil'
 import { InstalarApp } from '@/components/instalar-app'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
 import { ladosDe } from '@/lib/lados'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Ajustes' }
 
@@ -28,23 +26,18 @@ export default async function AjustesPage() {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
-  const [{ data: profile }, pendingCount, { data: unreadData }] = await Promise.all([
-    supabase
+  const { data: profile } = await supabase
       .from('profiles')
       .select('role, email_notifications_enabled, digest_enabled, profile_hashtags(role)')
       .eq('id', user.id)
-      .single(),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
+      .single()
 
   if (!profile) redirect('/onboarding')
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp>
       <Pagina ancho="estrecho">
         <Volver href="/dashboard/perfil">Perfil</Volver>
 
@@ -77,12 +70,6 @@ export default async function AjustesPage() {
           <AppAbout />
         </div>
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav
-        pendingCount={pendingCount}
-        chatUnread={(unreadData as number) ?? 0}
-      />
-    </div>
+    </MarcoApp>
   )
 }

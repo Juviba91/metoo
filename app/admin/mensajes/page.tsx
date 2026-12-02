@@ -1,15 +1,12 @@
-import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SiteHeader } from '@/components/site-header'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { exigirAdmin } from '@/lib/admin'
+import { TarjetaConversacion } from '@/components/tarjeta-conversacion'
 
 export const metadata: Metadata = { title: 'Chats admin' }
-
-const ADMIN_EMAIL = 'baygual91@gmail.com'
 
 /**
  * Tu bandeja: una conversación por persona, con todas las que hay en metoo.
@@ -17,8 +14,7 @@ const ADMIN_EMAIL = 'baygual91@gmail.com'
  * final, quienes aún no han hablado con el equipo (por si quieres escribirles tú).
  */
 export default async function MensajesEquipoPage() {
-  const user = await getUser()
-  if (!user || user.email !== ADMIN_EMAIL) redirect('/')
+  await exigirAdmin()
 
   const admin = createAdminClient()
   const [{ data: perfiles }, { data: mensajes }] = await Promise.all([
@@ -50,30 +46,19 @@ export default async function MensajesEquipoPage() {
         <ul className="space-y-2">
           {hilos.map((h) => (
             <li key={h.id}>
-              <Link
+              <TarjetaConversacion
                 href={`/admin/mensajes/${h.id}`}
-                className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold">
-                      {h.alias}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        {h.rol === 'volunteer' ? '💛 Acompaña' : h.rol === 'seeker' ? '🤝 Busca apoyo' : ''}
-                        {h.ciudad ? ` · ${h.ciudad}` : ''}
-                      </span>
-                    </p>
-                    {h.esperando && (
-                      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                        Responder
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {h.ultimo ? `${h.ultimo.del_equipo ? 'Tú: ' : ''}${h.ultimo.contenido}` : 'Sin conversación todavía'}
-                  </p>
-                </div>
-              </Link>
+                titulo={h.alias}
+                junto={
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    {h.rol === 'volunteer' ? '💛 Acompaña' : h.rol === 'seeker' ? '🤝 Busca apoyo' : ''}
+                    {h.ciudad ? ` · ${h.ciudad}` : ''}
+                  </span>
+                }
+                estado={h.esperando ? <span className="text-primary">Responder</span> : null}
+                sinLeer={h.esperando}
+                linea={h.ultimo ? `${h.ultimo.del_equipo ? 'Tú: ' : ''}${h.ultimo.contenido}` : 'Sin conversación todavía'}
+              />
             </li>
           ))}
         </ul>

@@ -3,10 +3,11 @@ import { createClient, getUser } from '@/lib/supabase/server'
 import { SiteHeader } from '@/components/site-header'
 import { Pagina, Volver } from '@/components/pagina'
 import { CabeceraGrupo } from '@/components/cabecera-grupo'
-import { ChatGrupo, type MensajeGrupoVista } from '@/components/chat-grupo'
+import { ChatGrupo } from '@/components/chat/chat-grupo'
+import { MarcoChat } from '@/components/chat/marco-chat'
+import { aMensajeChat } from '@/lib/conversaciones'
 import { cargarGrupo } from '@/lib/grupos-servidor'
 import { textoConsentimiento } from '@/lib/grupos'
-import { enviarAGrupo, marcarGrupoLeido } from '../actions'
 import { UnirseAGrupo } from './unirse'
 import type { Metadata } from 'next'
 
@@ -70,38 +71,28 @@ export default async function GrupoPage({ params, searchParams }: Props) {
       : Promise.resolve({ count: 0 }),
   ])
 
-  const mensajes: MensajeGrupoVista[] = ((filas ?? []) as any[]).reverse().map((m) => ({
-    id: m.id,
-    autor_id: m.autor_id,
-    alias: m.profiles?.alias ?? 'Alguien',
-    contenido: m.contenido,
-    creado_en: m.creado_en,
-    oculto: Boolean(m.oculto_en),
-  }))
+  const filasMensajes = ((filas ?? []) as any[]).reverse()
+  const nombres: Record<string, string> = Object.fromEntries(filasMensajes.map((m) => [m.autor_id, m.profiles?.alias ?? 'Alguien']))
 
   return (
-    <div className="flex h-dvh flex-col bg-background">
-      <SiteHeader />
-      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col md:border-x md:border-border/60">
-        <CabeceraGrupo
-          grupoId={id}
-          nombre={grupo.nombre}
-          detalle={grupo.detalle}
-          volver="/dashboard/chats"
-          activa="chat"
-          pendientes={pendientes ?? 0}
-        />
-        <ChatGrupo
-          grupoId={id}
-          yo={user.id}
-          soyDueno={grupo.soyDueno}
-          organizacionId={grupo.organizacionId}
-          organizacion={grupo.organizacion}
-          mensajes={mensajes}
-          enviar={enviarAGrupo}
-          alVer={marcarGrupoLeido}
-        />
-      </div>
-    </div>
+    <MarcoChat>
+      <CabeceraGrupo
+        grupoId={id}
+        nombre={grupo.nombre}
+        detalle={grupo.detalle}
+        volver="/dashboard/chats"
+        activa="chat"
+        pendientes={pendientes ?? 0}
+      />
+      <ChatGrupo
+        grupoId={id}
+        yo={user.id}
+        soyDueno={grupo.soyDueno}
+        organizacionId={grupo.organizacionId}
+        organizacion={grupo.organizacion}
+        nombres={nombres}
+        mensajes={filasMensajes.map(aMensajeChat.grupo)}
+      />
+    </MarcoChat>
   )
 }

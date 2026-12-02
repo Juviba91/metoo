@@ -1,3 +1,5 @@
+import { sinTildes } from '@/lib/slug'
+
 /**
  * Detección de expresiones de riesgo en el chat, para enseñar los teléfonos
  * de ayuda en el momento en que hacen falta.
@@ -36,10 +38,7 @@ const PATRONES: RegExp[] = [
 ]
 
 export function normalizar(texto: string): string {
-  return texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  return sinTildes(texto.toLowerCase())
     .replace(/\s+/g, ' ')
 }
 

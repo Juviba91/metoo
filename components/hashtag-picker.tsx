@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { createHashtag } from '@/app/actions'
+import { CAMPO } from '@/components/ui/campo'
 
 export type HashtagOption = { id: string; slug: string; label: string }
 
@@ -103,7 +104,7 @@ export function HashtagPicker({
           onChange={(e) => { setQuery(e.target.value); setCreateError(null) }}
           onKeyDown={handleKeyDown}
           placeholder={selected.length === 0 ? 'Busca o crea un hashtag...' : 'Añadir más...'}
-          className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+          className={CAMPO}
         />
 
         {showDropdown && (

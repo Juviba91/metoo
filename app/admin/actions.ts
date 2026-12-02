@@ -1,20 +1,11 @@
 'use server'
 
-import { getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-
-const ADMIN_EMAIL = 'baygual91@gmail.com'
-
-async function requireAdmin() {
-  const user = await getUser()
-  if (!user || user.email !== ADMIN_EMAIL) redirect('/')
-  return user
-}
+import { exigirAdmin } from '@/lib/admin'
 
 export async function toggleProfileActive(profileId: string, isActive: boolean) {
-  await requireAdmin()
+  await exigirAdmin()
   const admin = createAdminClient()
   const { error } = await admin.from('profiles').update({ is_active: isActive }).eq('id', profileId)
   if (error) {
@@ -25,7 +16,7 @@ export async function toggleProfileActive(profileId: string, isActive: boolean) 
 }
 
 export async function deleteUserAccount(userId: string) {
-  await requireAdmin()
+  await exigirAdmin()
   const admin = createAdminClient()
   const { error: profileError } = await admin.from('profiles').delete().eq('id', userId)
   if (profileError) {
@@ -51,7 +42,7 @@ export async function eliminarComentario(
   tabla: 'feedback' | 'hashtag_suggestions',
   id: string,
 ) {
-  await requireAdmin()
+  await exigirAdmin()
 
   if (tabla !== 'feedback' && tabla !== 'hashtag_suggestions') {
     throw new Error('Tabla no permitida')
@@ -69,7 +60,7 @@ export async function eliminarComentario(
 }
 
 export async function resolveReport(reportId: string) {
-  await requireAdmin()
+  await exigirAdmin()
   const admin = createAdminClient()
   const { error } = await admin.from('reports').update({ resolved: true }).eq('id', reportId)
   if (error) {
@@ -95,7 +86,7 @@ export async function ocultarAportacionGuia(
   oculta: boolean,
   motivo?: string,
 ) {
-  await requireAdmin()
+  await exigirAdmin()
   const admin = createAdminClient()
 
   const { error } = await admin
@@ -130,7 +121,7 @@ export async function ocultarAportacionGuia(
  * listas (`is_active`).
  */
 export async function marcarOrganizacion(profileId: string, nombre: string): Promise<{ error?: string }> {
-  await requireAdmin()
+  await exigirAdmin()
   const limpio = nombre.trim()
   if (limpio.length < 2 || limpio.length > 120) return { error: 'El nombre tiene que tener entre 2 y 120 letras.' }
 
@@ -148,7 +139,7 @@ export async function marcarOrganizacion(profileId: string, nombre: string): Pro
 }
 
 export async function quitarOrganizacion(profileId: string): Promise<{ error?: string }> {
-  await requireAdmin()
+  await exigirAdmin()
   const admin = createAdminClient()
   // La base no deja quitarla si tiene grupos (ON DELETE RESTRICT): se lo llevaría todo.
   const { error } = await admin.from('organizaciones').delete().eq('profile_id', profileId)

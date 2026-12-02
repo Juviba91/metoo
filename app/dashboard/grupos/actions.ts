@@ -5,7 +5,9 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { MOTIVOS_REPORTE_GRUPO, rutaArchivo, validarGrupo, validarMaterial, validarMensajeGrupo } from '@/lib/grupos'
+import { rutaArchivo, validarGrupo, validarMaterial } from '@/lib/grupos'
+import { validarMensaje } from '@/lib/mensajes'
+import { validarReporte } from '@/lib/reportes'
 
 /**
  * Todo va con la sesión de la persona: son las políticas y las funciones de la
@@ -93,7 +95,7 @@ export async function enviarAGrupo(grupoId: string, contenido: string): Promise<
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
-  const v = validarMensajeGrupo(contenido)
+  const v = validarMensaje(contenido)
   if (!v.ok) return { error: v.error }
 
   const supabase = await createClient()
@@ -142,8 +144,8 @@ export async function ocultarMensajeGrupo(grupoId: string, mensajeId: number, oc
 export async function reportarMensajeGrupo(mensajeId: number, motivo: string, descripcion?: string): Promise<Res> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
-  if (!(MOTIVOS_REPORTE_GRUPO as readonly string[]).includes(motivo)) return { error: 'Elige un motivo.' }
-  if (motivo === 'Otro' && !descripcion?.trim()) return { error: 'Cuéntanos el motivo.' }
+  const invalido = validarReporte(motivo, descripcion)
+  if (invalido) return { error: invalido }
 
   const supabase = await createClient()
   const { error } = await supabase.rpc('reportar_mensaje_grupo', {

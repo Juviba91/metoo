@@ -1,13 +1,11 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
-import { BottomNav } from '@/components/bottom-nav'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
 import { LeidoBoton } from './leido-boton'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Cómo acompañar' }
 
@@ -51,17 +49,12 @@ export default async function AcompanarPage() {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
-  const [{ data }, pendingCount, { data: unreadData }] = await Promise.all([
-    supabase.from('profiles').select('guia_voluntario_leida_en').eq('id', user.id).maybeSingle(),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
+  const { data } = await supabase.from('profiles').select('guia_voluntario_leida_en').eq('id', user.id).maybeSingle()
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp>
       <Pagina ancho="estrecho">
         <Volver href="/dashboard">Inicio</Volver>
 
@@ -91,9 +84,6 @@ export default async function AcompanarPage() {
           .
         </p>
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }

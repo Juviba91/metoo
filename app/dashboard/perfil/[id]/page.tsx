@@ -3,16 +3,14 @@ import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ContactButton } from '@/components/contact-button'
 import { BlockButton } from '@/components/block-button'
-import { isUserBlocked, canInteractWith, contarSolicitudesPendientes } from '@/app/safety/actions'
+import { isUserBlocked, canInteractWith } from '@/app/safety/actions'
 import { ProfileCard } from '@/components/profile-card'
 import { GuiasDePerfil } from '@/components/guias-de-perfil'
 import { ladosDe, puedeIniciar, puedenConectar, temasVisibles } from '@/lib/lados'
-import { SiteHeader } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteFooter } from '@/components/site-footer'
 import type { Metadata } from 'next'
 import { Pagina, Volver } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -26,6 +24,7 @@ export default async function PublicProfilePage({
 
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   if (id === user.id) redirect('/dashboard/perfil')
 
@@ -52,7 +51,7 @@ export default async function PublicProfilePage({
   // teniendo sentido, no para que se le pueda visitar el perfil.
   if (profile.deleted_at) notFound()
 
-  const [connectionResult, { data: unreadData }, pendingCount, isBlocked, canInteract] = await Promise.all([
+  const [connectionResult, isBlocked, canInteract] = await Promise.all([
     // En cualquiera de los dos sentidos: si ella ya te escribió a ti, esa es la
     // conversación, no hace falta (ni se puede) abrir otra al revés.
     supabase
@@ -62,8 +61,6 @@ export default async function PublicProfilePage({
       .in('volunteer_id', [user.id, id])
       .limit(1)
       .maybeSingle(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-    contarSolicitudesPendientes(),
     isUserBlocked(id),
     canInteractWith(id),
   ])
@@ -97,9 +94,7 @@ export default async function PublicProfilePage({
     (ladosViewer.acompana && profile.role === 'seeker')
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina abajo="burbuja">
         <Volver href="/dashboard">Volver</Volver>
 
@@ -134,13 +129,6 @@ export default async function PublicProfilePage({
 
         <GuiasDePerfil userId={id} />
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav
-        pendingCount={pendingCount}
-        chatUnread={(unreadData as number) ?? 0}
-      />
-    </div>
+    </MarcoApp>
   )
 }

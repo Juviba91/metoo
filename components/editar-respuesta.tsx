@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { borrarAportacion, editarAportacion } from '@/app/dashboard/guias/actions'
+import { AREA } from '@/components/ui/campo'
 
 const MAX = 600
 
@@ -141,7 +142,7 @@ export function EditarRespuesta({
         maxLength={MAX}
         rows={5}
         aria-label="Tu respuesta"
-        className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+        className={AREA}
       />
       <div className="mt-2 flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">

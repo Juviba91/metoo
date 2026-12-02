@@ -7,6 +7,8 @@ import { updatePassword } from '@/app/auth/actions'
 import { Button } from '@/components/ui/button'
 import { Eye, EyeOff } from 'lucide-react'
 import { Logo } from '@/components/logo'
+import { CAMPO } from '@/components/ui/campo'
+import { cn } from '@/lib/utils'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -63,7 +65,7 @@ export default function ResetPasswordPage() {
                 placeholder="Mínimo 6 caracteres"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 pr-11 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={cn(CAMPO, 'pr-11')}
               />
               <button
                 type="button"

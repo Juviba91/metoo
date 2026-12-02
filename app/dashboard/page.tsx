@@ -7,7 +7,7 @@ import { temasSinAcompanante } from '@/lib/avisos'
 import { BookOpen, MapPin, MessageCircle } from 'lucide-react'
 import { resendConfirmation } from '@/app/auth/actions'
 import { acceptConnection, rejectConnection, toggleAvailability } from '@/app/dashboard/actions'
-import { getHiddenUserIds, contarSolicitudesPendientes } from '@/app/safety/actions'
+import { getHiddenUserIds } from '@/app/safety/actions'
 import {
   candidatosPara,
   contrario,
@@ -17,12 +17,11 @@ import {
   temasDelLado,
 } from '@/lib/lados'
 import Link from 'next/link'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import type { Metadata } from 'next'
-import { Pagina } from '@/components/pagina'
+import { Pagina, TituloSeccion } from '@/components/pagina'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Inicio' }
 
@@ -35,6 +34,7 @@ export default async function DashboardPage({
   const user = await getUser()
 
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   // Se llega aquí desde /temas con el tema ya elegido.
   const { tag: temaInicial } = await searchParams
@@ -49,10 +49,8 @@ export default async function DashboardPage({
     hiddenIds,
     { data: todos },
     { data: connections },
-    { data: unreadData },
     { data: allHashtags },
     { data: guias },
-    pendingCount,
     { data: misAvisos },
     { data: guiaLeida },
     { data: esOrganizacion },
@@ -92,8 +90,6 @@ export default async function DashboardPage({
       .or(`seeker_id.eq.${user.id},volunteer_id.eq.${user.id}`)
       .order('created_at', { ascending: false }),
 
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-
     supabase.from('hashtags').select('id, slug, label').order('label'),
 
     // Las cuatro con más escrito. El listado entero está en /guias.
@@ -107,7 +103,6 @@ export default async function DashboardPage({
     // una ida y vuelta más antes de poder pintar la pestaña.
     // Sin condicionar al papel: para quien no recibe solicitudes devuelve 0, y
     // quien está a los dos lados tiene que verlas aunque se registrara buscando.
-    contarSolicitudesPendientes(),
 
     // Aparte del perfil a propósito: son columnas y tablas nuevas, y si la
     // migración aún no está aplicada solo falla esto (se trata como vacío), no
@@ -143,7 +138,6 @@ export default async function DashboardPage({
       .filter(([otherId]) => Boolean(otherId)),
   ) as Record<string, string>
 
-  const chatUnread = (unreadData as number) ?? 0
 
   const candidatos = candidatosPara(lados, (matches ?? []) as any[])
 
@@ -169,9 +163,7 @@ export default async function DashboardPage({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina ancho="ancho" abajo="burbuja">
         {/* Email confirmation banner */}
         {!user.email_confirmed_at && (
@@ -225,10 +217,10 @@ export default async function DashboardPage({
         {/* Conversations */}
         {visibleConnections.length > 0 && (
           <div>
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+            <TituloSeccion>
               <MessageCircle className="size-5" />
               Tus conversaciones
-            </h2>
+            </TituloSeccion>
             <div className="grid gap-3 sm:grid-cols-2">
               {(visibleConnections as any[]).map((conn) => {
                 // Mi lado en ESTA conversación, que no es el de mi cuenta.
@@ -384,17 +376,17 @@ export default async function DashboardPage({
             apoyo es lo único de la app que sirve ahora mismo, sin esperar a
             que alguien conteste. */}
         <div>
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <TituloSeccion>
             <BookOpen className="size-5" />
             Guías
-          </h2>
+          </TituloSeccion>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
             Lo que escriben personas que han pasado por esa experiencia: lo práctico
             que nadie te cuenta.
           </p>
 
           {(guias ?? []).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            <EstadoVacio>
               <p>Todavía no hay ninguna guía escrita.</p>
               <Link
                 href="/guias"
@@ -403,7 +395,7 @@ export default async function DashboardPage({
               >
                 Ver de qué van →
               </Link>
-            </div>
+            </EstadoVacio>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -432,10 +424,6 @@ export default async function DashboardPage({
         </div>
 
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav pendingCount={pendingCount} chatUnread={chatUnread} />
-    </div>
+    </MarcoApp>
   )
 }

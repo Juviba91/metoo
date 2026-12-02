@@ -1,8 +1,9 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { canInteractWith } from '@/app/safety/actions'
-import { ChatView } from './chat-view'
-import { SiteHeader } from '@/components/site-header'
+import { MarcoChat } from '@/components/chat/marco-chat'
+import { ChatPersona } from '@/components/chat/chat-persona'
+import { aMensajeChat } from '@/lib/conversaciones'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Chat' }
@@ -56,18 +57,17 @@ export default async function ChatPage({
   if (!canInteract) notFound()
 
   return (
-    <div className="flex h-dvh flex-col bg-background">
-      <SiteHeader />
-      <ChatView
-        connectionId={connectionId}
-        initialMessages={messages ?? []}
-        currentUserId={user.id}
-        otherAlias={otherAlias ?? 'Usuario'}
-        reportedId={reportedId}
-        initialStatus={connection.status as 'pending' | 'accepted' | 'rejected'}
-        volunteerId={connection.volunteer_id}
-        otherDeleted={otherDeleted}
+    <MarcoChat>
+      <ChatPersona
+        conexionId={connectionId}
+        mensajes={(messages ?? []).map(aMensajeChat.persona)}
+        yo={user.id}
+        otraId={reportedId}
+        otraAlias={otherAlias ?? 'Usuario'}
+        otraSeFue={otherDeleted}
+        estado={connection.status as 'pending' | 'accepted' | 'rejected'}
+        soyVoluntario={user.id === connection.volunteer_id}
       />
-    </div>
+    </MarcoChat>
   )
 }

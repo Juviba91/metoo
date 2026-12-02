@@ -1,22 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { hilosDeEquipo, validarMensajeEquipo, LIMITE_MENSAJE_EQUIPO } from '@/lib/equipo'
-
-describe('validarMensajeEquipo', () => {
-  it('quita los espacios de los bordes', () => {
-    expect(validarMensajeEquipo('  hola  ')).toEqual({ ok: true, valor: 'hola' })
-  })
-
-  it('rechaza lo vacío y lo que no es texto', () => {
-    for (const v of ['', '   \n', null, undefined, 5]) {
-      expect(validarMensajeEquipo(v).ok).toBe(false)
-    }
-  })
-
-  it('rechaza lo que pasa del límite, que es el de la base', () => {
-    expect(validarMensajeEquipo('a'.repeat(LIMITE_MENSAJE_EQUIPO)).ok).toBe(true)
-    expect(validarMensajeEquipo('a'.repeat(LIMITE_MENSAJE_EQUIPO + 1)).ok).toBe(false)
-  })
-})
+import { hilosDeEquipo } from '@/lib/equipo'
 
 describe('hilosDeEquipo', () => {
   const perfiles = [

@@ -1,11 +1,10 @@
-import { getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { calcularEmbudo } from '@/lib/embudo'
 import { dondeSeQuedan } from '@/lib/alta'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import { posiblesParejas, type PerfilPareja } from '@/lib/posibles-parejas'
 import { Organizaciones } from './organizaciones'
-import { redirect } from 'next/navigation'
+import { fecha } from '@/lib/fechas'
 import {
   DeleteUserBtn,
   ResolveReportBtn,
@@ -18,16 +17,13 @@ import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import { ChevronDown } from 'lucide-react'
 import type { Metadata } from 'next'
-import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
+import { exigirAdmin } from '@/lib/admin'
 
 export const metadata: Metadata = { title: 'Admin' }
 
-const ADMIN_EMAIL = 'baygual91@gmail.com'
-
 export default async function AdminPage() {
-  const user = await getUser()
-
-  if (!user || user.email !== ADMIN_EMAIL) redirect('/')
+  await exigirAdmin()
 
   const admin = createAdminClient()
 
@@ -219,7 +215,7 @@ export default async function AdminPage() {
 
         {/* Tu chat con cada persona de metoo. */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold">Chats admin</h2>
+          <TituloSeccion>Chats admin</TituloSeccion>
           <Link
             href="/admin/mensajes"
             className="flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
@@ -239,11 +235,16 @@ export default async function AdminPage() {
         {/* Gente que se podría ayudar y aún no se ha escrito. Quien busca es
             quien da el primer paso: el empujón se le da a esa persona. */}
         <section>
-          <h2 className="mb-1 text-lg font-semibold">Posibles parejas</h2>
-          <p className="mb-4 text-xs text-muted-foreground">
-            Busca apoyo y acompaña en el mismo tema, sin conversación entre ellos. Pulsa un alias para escribirle
-            desde el equipo.
-          </p>
+          <TituloSeccion
+            descripcion={
+              <>
+              Busca apoyo y acompaña en el mismo tema, sin conversación entre ellos. Pulsa un alias para escribirle
+              desde el equipo.
+              </>
+            }
+          >
+            Posibles parejas
+          </TituloSeccion>
           {parejas.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
               Ahora mismo no hay ninguna: todas las que podían hablar ya lo han hecho.
@@ -278,10 +279,15 @@ export default async function AdminPage() {
         {/* Quién puede crear grupos. Se marca a mano: nadie se hace pasar por
             una asociación. */}
         <section>
-          <h2 className="mb-1 text-lg font-semibold">Organizaciones</h2>
-          <p className="mb-4 text-xs text-muted-foreground">
-            Pueden crear grupos de un tema y moderarlos. No salen como voluntario ni como quien busca.
-          </p>
+          <TituloSeccion
+            descripcion={
+              <>
+              Pueden crear grupos de un tema y moderarlos. No salen como voluntario ni como quien busca.
+              </>
+            }
+          >
+            Organizaciones
+          </TituloSeccion>
           <Organizaciones
             organizaciones={((organizaciones ?? []) as { profile_id: string; nombre: string }[]).map((o) => ({
               ...o,
@@ -296,10 +302,15 @@ export default async function AdminPage() {
 
         {/* El embudo, arriba de todo: es la pregunta de cada día. */}
         <section>
-          <h2 className="mb-1 text-lg font-semibold">Embudo</h2>
-          <p className="mb-4 text-xs text-muted-foreground">
-            Personas reales (sin cuentas @test.local), desde el principio.
-          </p>
+          <TituloSeccion
+            descripcion={
+              <>
+              Personas reales (sin cuentas @test.local), desde el principio.
+              </>
+            }
+          >
+            Embudo
+          </TituloSeccion>
           <ol className="space-y-2">
             {embudo.map((p, i) => {
               const anterior = i > 0 ? embudo[i - 1].personas : null
@@ -345,12 +356,12 @@ export default async function AdminPage() {
         {/* Reports */}
         {pendingReports > 0 && (
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+            <TituloSeccion>
               Reportes pendientes
               <span className="rounded-full bg-destructive px-2 py-0.5 text-xs text-white">
                 {pendingReports}
               </span>
-            </h2>
+            </TituloSeccion>
             <div className="space-y-3">
               {reports
                 ?.filter((r) => !r.resolved)
@@ -368,9 +379,7 @@ export default async function AdminPage() {
                         )}
                         <p className="text-xs text-muted-foreground">
                           {r.created_at
-                            ? new Date(r.created_at).toLocaleDateString('es-ES', {
-                                day: 'numeric', month: 'short', year: 'numeric',
-                              })
+                            ? fecha(r.created_at)
                             : '—'}
                         </p>
                       </div>
@@ -396,12 +405,12 @@ export default async function AdminPage() {
             moderación tiene que poder deshacerse. */}
         {(aportaciones?.length ?? 0) > 0 && (
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+            <TituloSeccion>
               Guías
               <span className="text-sm font-normal text-muted-foreground">
                 ({aportaciones?.length})
               </span>
-            </h2>
+            </TituloSeccion>
             <div className="space-y-2">
               {gruposGuias.map((g) => (
                 <details key={g.clave} className="group rounded-xl border border-border">
@@ -454,9 +463,7 @@ export default async function AdminPage() {
                         <p className="mt-2 text-xs text-muted-foreground">
                           {a.profiles?.alias ?? 'cuenta eliminada'} ·{' '}
                           {a.creada_en
-                            ? new Date(a.creada_en).toLocaleDateString('es-ES', {
-                                day: 'numeric', month: 'short', year: 'numeric',
-                              })
+                            ? fecha(a.creada_en)
                             : '—'}
                           {a.oculta && (
                             <span className="text-destructive">
@@ -476,7 +483,7 @@ export default async function AdminPage() {
         {/* Lo que escribe la gente: antes se guardaba y no lo leía nadie */}
         {((feedback?.length ?? 0) > 0 || (suggestions?.length ?? 0) > 0) && (
           <section>
-            <h2 className="mb-4 text-lg font-semibold">Lo que nos cuentan</h2>
+            <TituloSeccion>Lo que nos cuentan</TituloSeccion>
             <div className="space-y-3">
               {(feedback ?? []).map((f: any) => (
                 <div key={`f-${f.id}`} className="rounded-xl border border-border p-4">
@@ -489,9 +496,7 @@ export default async function AdminPage() {
                   <p className="mt-2 text-xs text-muted-foreground">
                     {(f.profiles as any)?.alias ?? 'cuenta eliminada'} ·{' '}
                     {f.created_at
-                      ? new Date(f.created_at).toLocaleDateString('es-ES', {
-                          day: 'numeric', month: 'short', year: 'numeric',
-                        })
+                      ? fecha(f.created_at)
                       : '—'}
                   </p>
                 </div>
@@ -510,9 +515,7 @@ export default async function AdminPage() {
                   <p className="mt-2 text-xs text-muted-foreground">
                     {(s.profiles as any)?.alias ?? 'cuenta eliminada'} ·{' '}
                     {s.created_at
-                      ? new Date(s.created_at).toLocaleDateString('es-ES', {
-                          day: 'numeric', month: 'short', year: 'numeric',
-                        })
+                      ? fecha(s.created_at)
                       : '—'}
                   </p>
                 </div>

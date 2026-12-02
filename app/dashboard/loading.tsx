@@ -1,11 +1,9 @@
+import { MarcoAppEsqueleto } from '@/components/marco-app'
 import { Pagina } from '@/components/pagina'
-import { SiteHeaderShell } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
 
 export default function DashboardLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeaderShell />
+    <MarcoAppEsqueleto>
       <Pagina ancho="ancho" abajo="burbuja">
         {/* Profile card skeleton */}
         <div className="rounded-xl border border-border bg-muted/30 p-4 sm:p-6 animate-pulse">
@@ -37,7 +35,6 @@ export default function DashboardLoading() {
 
       {/* Navegación real: durante la carga se puede cambiar de pestaña.
           Los contadores llegan a 0 y se rellenan cuando la página resuelve. */}
-      <BottomNav />
-    </div>
+    </MarcoAppEsqueleto>
   )
 }

@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils'
 import { mesYAno } from '@/lib/guias'
 import { GuiasShell } from '@/components/guias-shell'
 import type { Metadata } from 'next'
-import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
+import { EstadoVacio } from '@/components/estado-vacio'
 
 export const metadata: Metadata = {
   title: 'Guías',
@@ -50,16 +51,15 @@ export default async function GuiasPage() {
         </CabeceraPagina>
 
         <div>
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <TituloSeccion>
             <BookOpen className="size-5" />
             Guías ya elaboradas
-          </h2>
+          </TituloSeccion>
 
           {guias.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              <p className="mb-2 text-3xl">🌱</p>
+            <EstadoVacio icono="🌱">
               <p>Todavía no hay ninguna guía escrita. Puedes ser la primera persona.</p>
-            </div>
+            </EstadoVacio>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {guias.map((g) => (
@@ -83,10 +83,10 @@ export default async function GuiasPage() {
         {/* Redactar va después de leer: es leyendo guías cuando se le ocurre a
             alguien que podría añadir la suya. */}
         <div>
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <TituloSeccion>
             <PenLine className="size-5" />
             Redacta tu guía
-          </h2>
+          </TituloSeccion>
           <div className="rounded-xl border border-border p-4">
             <p className="text-sm leading-relaxed text-muted-foreground">
               Si has pasado por algo parecido, lo que aprendiste le puede ahorrar horas a

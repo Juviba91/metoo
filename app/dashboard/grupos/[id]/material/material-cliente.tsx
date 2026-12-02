@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { LIMITE_TITULO_MATERIAL } from '@/lib/grupos'
 import { borrarMaterial, revisarMaterial, subirMaterial } from '../../actions'
+import { CAMPO } from '@/components/ui/campo'
 
-const CAMPO =
-  'w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20'
 
 export function SubirMaterial({ grupoId, soyDueno, organizacion }: { grupoId: string; soyDueno: boolean; organizacion: string }) {
   const router = useRouter()

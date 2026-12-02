@@ -1,16 +1,14 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { getHiddenUserIds, contarSolicitudesPendientes } from '@/app/safety/actions'
+import { getHiddenUserIds } from '@/app/safety/actions'
 import { PostComposer } from './post-composer'
 import { PostList } from './post-list'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import Link from 'next/link'
 import { X } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Feed' }
 
@@ -23,6 +21,7 @@ export default async function FeedPage({
 
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   // El perfil y los bloqueos no dependen entre sí: encadenarlos añadía una
   // ida y vuelta antes de poder empezar a pedir los posts.
@@ -54,18 +53,12 @@ export default async function FeedPage({
     return q
   }
 
-  const [postsResult, pendingCount, { data: unreadData }] = await Promise.all([
-    buildPostsQuery(),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
+  const postsResult = await buildPostsQuery()
 
   const posts = (postsResult.data ?? []) as any[]
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina abajo="burbuja" className="space-y-6">
         <CabeceraPagina titulo="Feed de la comunidad">
           Comparte tu experiencia, un pensamiento o un recurso que te haya ayudado. Usa <strong className="text-foreground">#hashtags</strong> para que otros puedan encontrarte.
@@ -87,10 +80,6 @@ export default async function FeedPage({
         <PostComposer alias={profile.alias} />
         <PostList posts={posts} currentUserId={user.id} activeTag={activeTag ?? null} initialLimit={50} />
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }

@@ -1,15 +1,13 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import type { Rol } from '@/lib/connections'
 import { partirTemas, textosTema, textoPublicaciones, type Tema } from '@/lib/temas'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Temas' }
 
@@ -17,6 +15,7 @@ export default async function TemasPage() {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -28,19 +27,13 @@ export default async function TemasPage() {
 
   const rol = profile.role as Rol
 
-  const [{ data: temasData }, { data: unreadData }, pendingCount] = await Promise.all([
-    supabase.rpc('temas_con_actividad'),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-    contarSolicitudesPendientes(),
-  ])
+  const { data: temasData } = await supabase.rpc('temas_con_actividad')
 
   const t = textosTema(rol)
   const { conVida, vacios } = partirTemas((temasData ?? []) as Tema[])
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina ancho="ancho" abajo="burbuja">
         <Volver href="/feed">Feed</Volver>
 
@@ -50,17 +43,16 @@ export default async function TemasPage() {
         </CabeceraPagina>
 
         {conVida.length === 0 ? (
-          <div className="rounded-xl border border-border p-12 text-center text-muted-foreground">
-            <p className="mb-2 text-3xl">🌱</p>
+          <EstadoVacio icono="🌱">
             <p>Todavía no hay movimiento en ningún tema.</p>
-            <p className="mt-1 text-sm">
+            <p>
               Añade los tuyos desde{' '}
               <Link href="/dashboard/perfil/editar" className="text-foreground underline underline-offset-2">
                 tu perfil
               </Link>{' '}
               y serás el primero.
             </p>
-          </div>
+          </EstadoVacio>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {conVida.map((tema) => (
@@ -122,10 +114,6 @@ export default async function TemasPage() {
           </div>
         )}
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }

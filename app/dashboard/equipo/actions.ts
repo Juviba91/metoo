@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { validarMensajeEquipo } from '@/lib/equipo'
+import { validarMensaje } from '@/lib/mensajes'
 
 /**
  * La persona escribe al equipo. Va con su propia sesión (no con la clave de
@@ -13,7 +13,7 @@ export async function enviarAlEquipo(contenido: string): Promise<{ success?: boo
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
-  const mensaje = validarMensajeEquipo(contenido)
+  const mensaje = validarMensaje(contenido)
   if (!mensaje.ok) return { error: mensaje.error }
 
   const supabase = await createClient()

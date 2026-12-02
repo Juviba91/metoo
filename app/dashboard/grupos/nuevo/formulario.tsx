@@ -4,9 +4,8 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { LIMITE_DESCRIPCION_GRUPO, LIMITE_NOMBRE_GRUPO } from '@/lib/grupos'
 import { crearGrupo } from '../actions'
+import { AREA, CAMPO } from '@/components/ui/campo'
 
-const CAMPO =
-  'w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20'
 
 export function FormularioGrupo({ temas }: { temas: { id: string; label: string }[] }) {
   const [hashtagId, setHashtagId] = useState('')
@@ -60,7 +59,7 @@ export function FormularioGrupo({ temas }: { temas: { id: string; label: string 
           maxLength={LIMITE_DESCRIPCION_GRUPO}
           rows={3}
           placeholder="Una o dos frases: a quién va dirigido y qué se hace aquí."
-          className={`${CAMPO} resize-none`}
+          className={AREA}
         />
       </label>
 

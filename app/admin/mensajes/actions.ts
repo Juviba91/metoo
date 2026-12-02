@@ -1,18 +1,9 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-import { getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { validarMensajeEquipo } from '@/lib/equipo'
-
-const ADMIN_EMAIL = 'baygual91@gmail.com'
-
-async function requireAdmin() {
-  const user = await getUser()
-  if (!user || user.email !== ADMIN_EMAIL) redirect('/')
-  return user
-}
+import { validarMensaje } from '@/lib/mensajes'
+import { exigirAdmin } from '@/lib/admin'
 
 /**
  * Escribe como equipo a una persona, la haya escrito antes o no. Va con la clave
@@ -23,9 +14,9 @@ export async function responderComoEquipo(
   usuarioId: string,
   contenido: string,
 ): Promise<{ success?: boolean; error?: string }> {
-  await requireAdmin()
+  await exigirAdmin()
 
-  const mensaje = validarMensajeEquipo(contenido)
+  const mensaje = validarMensaje(contenido)
   if (!mensaje.ok) return { error: mensaje.error }
 
   const admin = createAdminClient()

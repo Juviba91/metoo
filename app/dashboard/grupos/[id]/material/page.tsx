@@ -1,12 +1,14 @@
 import { notFound, redirect } from 'next/navigation'
 import { ExternalLink, FileText } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { SiteHeader } from '@/components/site-header'
+import { MarcoChat } from '@/components/chat/marco-chat'
 import { CabeceraGrupo } from '@/components/cabecera-grupo'
-import { Pagina } from '@/components/pagina'
+import { Pagina, TituloSeccion } from '@/components/pagina'
 import { cargarGrupo } from '@/lib/grupos-servidor'
 import { SubirMaterial, AccionesMaterial } from './material-cliente'
+import { fecha } from '@/lib/fechas'
 import type { Metadata } from 'next'
+import { EstadoVacio } from '@/components/estado-vacio'
 
 export const metadata: Metadata = { title: 'Material del grupo' }
 
@@ -17,8 +19,6 @@ function dominio(url: string) {
     return url
   }
 }
-
-const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
 
 /**
  * Enlaces y archivos del grupo. Lo que sube la organización sale publicado; lo
@@ -58,7 +58,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
             </a>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
               {m.url ? dominio(m.url) : m.archivo_nombre} · {deLaOrg ? grupo.organizacion : (m.profiles?.alias ?? 'Alguien')} ·{' '}
-              {FECHA.format(new Date(m.creado_en))}
+              {fecha(m.creado_en)}
             </p>
           </div>
         </div>
@@ -74,9 +74,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col md:border-x md:border-border/60">
+    <MarcoChat pantalla={false}>
         <CabeceraGrupo
           grupoId={id}
           nombre={grupo.nombre}
@@ -88,22 +86,27 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
         <Pagina>
           {pendientes.length > 0 && (
             <section>
-              <h2 className="mb-1 text-lg font-semibold">{grupo.soyDueno ? 'Pendiente de aprobar' : 'Lo que has subido'}</h2>
-              <p className="mb-3 text-xs text-muted-foreground">
-                {grupo.soyDueno
-                  ? 'Nadie más lo ve hasta que lo publiques.'
-                  : `Solo lo ves tú hasta que ${grupo.organizacion} lo apruebe.`}
-              </p>
+              <TituloSeccion
+                descripcion={
+                  <>
+                  {grupo.soyDueno
+                    ? 'Nadie más lo ve hasta que lo publiques.'
+                    : `Solo lo ves tú hasta que ${grupo.organizacion} lo apruebe.`}
+                  </>
+                }
+              >
+                {grupo.soyDueno ? 'Pendiente de aprobar' : 'Lo que has subido'}
+              </TituloSeccion>
               <ul className="space-y-3">{pendientes.map(fila)}</ul>
             </section>
           )}
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold">Material del grupo</h2>
+            <TituloSeccion>Material del grupo</TituloSeccion>
             {publicados.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              <EstadoVacio>
                 Todavía no hay nada. Puede ser una guía, un folleto o un enlace que te sirvió.
-              </p>
+              </EstadoVacio>
             ) : (
               <ul className="space-y-3">{publicados.map(fila)}</ul>
             )}
@@ -111,7 +114,6 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
 
           <SubirMaterial grupoId={id} soyDueno={grupo.soyDueno} organizacion={grupo.organizacion} />
         </Pagina>
-      </div>
-    </div>
+    </MarcoChat>
   )
 }

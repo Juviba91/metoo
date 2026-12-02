@@ -1,11 +1,9 @@
+import { MarcoAppEsqueleto } from '@/components/marco-app'
 import { Pagina } from '@/components/pagina'
-import { SiteHeaderShell } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
 
 export default function ChatsLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeaderShell />
+    <MarcoAppEsqueleto>
       <Pagina ancho="ancho" abajo="burbuja">
         <div className="grid gap-3 sm:grid-cols-2">
           {[...Array(4)].map((_, i) => (
@@ -22,7 +20,6 @@ export default function ChatsLoading() {
 
       {/* Navegación real: durante la carga se puede cambiar de pestaña.
           Los contadores llegan a 0 y se rellenan cuando la página resuelve. */}
-      <BottomNav />
-    </div>
+    </MarcoAppEsqueleto>
   )
 }

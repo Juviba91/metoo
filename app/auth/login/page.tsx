@@ -10,6 +10,8 @@ import { SiteFooter } from '@/components/site-footer'
 import { Logo } from '@/components/logo'
 import { destinoSeguro } from '@/lib/destino'
 import { destinoConRol, rolDeParam } from '@/lib/alta'
+import { CAMPO } from '@/components/ui/campo'
+import { cn } from '@/lib/utils'
 
 type Mode = 'enlace' | 'codigo' | 'login' | 'register' | 'forgot'
 
@@ -151,7 +153,7 @@ function LoginForm() {
                   placeholder="tu@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  className={CAMPO}
                 />
               </div>
             ) : (
@@ -165,7 +167,7 @@ function LoginForm() {
                   maxLength={10}
                   value={codigo}
                   onChange={(e) => setCodigo(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-center text-lg tracking-[0.4em] outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  className={cn(CAMPO, 'text-center text-lg tracking-[0.4em]')}
                 />
               </div>
             )}
@@ -245,7 +247,7 @@ function LoginForm() {
                 placeholder="tu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={CAMPO}
               />
             </div>
             <div>
@@ -258,7 +260,7 @@ function LoginForm() {
                   placeholder={mode === 'register' ? 'Mínimo 6 caracteres' : '••••••••'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-3 pr-11 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                  className={cn(CAMPO, 'pr-11')}
                 />
                 <button
                   type="button"
@@ -310,7 +312,7 @@ function LoginForm() {
                 placeholder="tu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={CAMPO}
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}

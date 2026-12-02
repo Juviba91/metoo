@@ -1,14 +1,13 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
-import { BottomNav } from '@/components/bottom-nav'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import { CajaPregunta, Selectores } from './guia-form'
 import { AvisoPublicacion } from './aviso-publicacion'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Redacta tu guía' }
 
@@ -20,6 +19,7 @@ export default async function EscribirGuiaPage({
   const supabase = await createClient()
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   const { tema: temaSlug = null } = await searchParams
 
@@ -44,8 +44,6 @@ export default async function EscribirGuiaPage({
     { data: todosLosTemas },
     { data: preguntas },
     { data: yaHay },
-    pendingCount,
-    { data: unreadData },
   ] = await Promise.all([
       supabase.from('hashtags').select('slug, label').order('label'),
       temaSlug
@@ -58,8 +56,6 @@ export default async function EscribirGuiaPage({
       temaSlug
         ? supabase.from('guias_publicas').select('pregunta_id').eq('tema_slug', temaSlug)
         : Promise.resolve({ data: [] }),
-      contarSolicitudesPendientes(),
-      supabase.rpc('get_unread_count', { user_uuid: user.id }),
     ])
 
   // Los tuyos arriba: es lo que vas a elegir nueve de cada diez veces.
@@ -87,9 +83,7 @@ export default async function EscribirGuiaPage({
   }, {})
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp>
       <Pagina>
         <Volver href="/guias">Guías</Volver>
 
@@ -99,9 +93,9 @@ export default async function EscribirGuiaPage({
         </CabeceraPagina>
 
         {temas.length === 0 ? (
-          <div className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">
+          <EstadoVacio>
             <p>Todavía no hay temas en el catálogo.</p>
-          </div>
+          </EstadoVacio>
         ) : (
           <>
             {/* Se dice ANTES de escribir, y hay que marcarlo: lo que se
@@ -146,17 +140,14 @@ export default async function EscribirGuiaPage({
                   )}
                 </div>
               ) : (
-                <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                <EstadoVacio>
                   Elige un tema para ver las preguntas.
-                </p>
+                </EstadoVacio>
               )}
             </AvisoPublicacion>
           </>
         )}
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }
