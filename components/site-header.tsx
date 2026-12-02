@@ -6,8 +6,7 @@ import { NavLinks } from './nav-links'
 import { Logo } from '@/components/logo'
 import { HeaderTitle } from '@/components/header-title'
 import { getUser } from '@/lib/supabase/server'
-
-const ADMIN_EMAIL = 'baygual91@gmail.com'
+import { esAdmin } from '@/lib/admin'
 
 /**
  * La cabecera sin nada que esperar.
@@ -81,7 +80,7 @@ export async function SiteHeader() {
   // getUser() está memoizada por petición: si la página que envuelve a este
   // header ya la llamó, aquí no se repite la validación contra Supabase Auth.
   const user = await getUser()
-  const isAdmin = user?.email === ADMIN_EMAIL
+  const isAdmin = esAdmin(user?.email)
 
   return (
     <SiteHeaderShell

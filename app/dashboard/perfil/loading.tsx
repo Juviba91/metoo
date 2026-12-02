@@ -1,11 +1,9 @@
+import { MarcoAppEsqueleto } from '@/components/marco-app'
 import { Pagina } from '@/components/pagina'
-import { SiteHeaderShell } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
 
 export default function PerfilLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeaderShell />
+    <MarcoAppEsqueleto>
       <Pagina abajo="burbuja">
         <div>
           <div className="mb-3 h-4 w-48 animate-pulse rounded bg-muted" />
@@ -28,8 +26,6 @@ export default function PerfilLoading() {
           </div>
         </div>
       </Pagina>
-
-      <BottomNav />
-    </div>
+    </MarcoAppEsqueleto>
   )
 }

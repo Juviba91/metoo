@@ -1,11 +1,9 @@
+import { MarcoAppEsqueleto } from '@/components/marco-app'
 import { Pagina } from '@/components/pagina'
-import { SiteHeaderShell } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
 
 export default function FeedLoading() {
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeaderShell />
+    <MarcoAppEsqueleto>
       <Pagina abajo="burbuja" className="space-y-6">
         <div className="h-6 w-48 rounded bg-muted animate-pulse" />
         {/* Composer skeleton */}
@@ -30,7 +28,6 @@ export default function FeedLoading() {
 
       {/* Navegación real: durante la carga se puede cambiar de pestaña.
           Los contadores llegan a 0 y se rellenan cuando la página resuelve. */}
-      <BottomNav />
-    </div>
+    </MarcoAppEsqueleto>
   )
 }

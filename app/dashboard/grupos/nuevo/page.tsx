@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { SiteHeader } from '@/components/site-header'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
 import { FormularioGrupo } from './formulario'
 import type { Metadata } from 'next'
+import { MarcoApp } from '@/components/marco-app'
 
 export const metadata: Metadata = { title: 'Crear un grupo' }
 
@@ -20,8 +20,7 @@ export default async function NuevoGrupoPage() {
   if (!org) redirect('/dashboard/grupos')
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+    <MarcoApp barra={false}>
       <Pagina ancho="estrecho" abajo="nada">
         <Volver href="/dashboard/grupos">Grupos</Volver>
         <CabeceraPagina titulo="Crear un grupo" siempreVisible>
@@ -30,6 +29,6 @@ export default async function NuevoGrupoPage() {
         </CabeceraPagina>
         <FormularioGrupo temas={(temas ?? []) as { id: string; label: string }[]} />
       </Pagina>
-    </div>
+    </MarcoApp>
   )
 }

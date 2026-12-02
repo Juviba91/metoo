@@ -1,13 +1,11 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { EditForm } from '../edit-form'
-import { SiteHeader } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
-import { SiteFooter } from '@/components/site-footer'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
 import type { UserRole } from '@/types/database'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Editar perfil' }
 
@@ -16,16 +14,15 @@ export default async function EditarPerfilPage() {
   const user = await getUser()
 
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
-  const [{ data: profile }, { data: allHashtags }, pendingCount, { data: unreadData }] = await Promise.all([
+  const [{ data: profile }, { data: allHashtags }] = await Promise.all([
     supabase
       .from('profiles')
       .select('alias, city, bio, role, is_active, stage, support_modes, profile_hashtags(hashtag_id, role, hashtags(id, slug, label))')
       .eq('id', user.id)
       .single(),
     supabase.from('hashtags').select('id, slug, label').order('label'),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
   ])
 
   if (!profile) redirect('/onboarding')
@@ -42,9 +39,7 @@ export default async function EditarPerfilPage() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp>
       <Pagina ancho="estrecho">
         <Volver href="/dashboard/perfil">Perfil</Volver>
 
@@ -65,12 +60,6 @@ export default async function EditarPerfilPage() {
           suggestions={allHashtags ?? []}
         />
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav
-        pendingCount={pendingCount}
-        chatUnread={(unreadData as number) ?? 0}
-      />
-    </div>
+    </MarcoApp>
   )
 }

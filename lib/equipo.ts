@@ -3,19 +3,6 @@
  * y cada persona. Una por persona. Ver la migración 20261108.
  */
 export const NOMBRE_EQUIPO = 'Equipo metoo'
-export const LIMITE_MENSAJE_EQUIPO = 2000
-
-export type ResultadoMensaje = { ok: true; valor: string } | { ok: false; error: string }
-
-export function validarMensajeEquipo(texto: unknown): ResultadoMensaje {
-  if (typeof texto !== 'string' || !texto.trim()) return { ok: false, error: 'Escribe un mensaje.' }
-  const valor = texto.trim()
-  if (valor.length > LIMITE_MENSAJE_EQUIPO) {
-    return { ok: false, error: `El mensaje es demasiado largo (máximo ${LIMITE_MENSAJE_EQUIPO} caracteres).` }
-  }
-  return { ok: true, valor }
-}
-
 export type MensajeEquipo = { usuario_id: string; del_equipo: boolean; contenido: string; creado_en: string }
 export type PerfilEquipo = { id: string; alias: string; role: string | null; city: string | null }
 

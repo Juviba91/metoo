@@ -6,15 +6,12 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ProfileCard } from '@/components/profile-card'
 import { GuiasDePerfil } from '@/components/guias-de-perfil'
-import { SiteHeader } from '@/components/site-header'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteFooter } from '@/components/site-footer'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
 import { HowItWorks } from '@/components/how-it-works'
 import { esDoble, ladoQueInvitar, ladosDe } from '@/lib/lados'
 import type { Metadata } from 'next'
 import { Pagina } from '@/components/pagina'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -30,16 +27,13 @@ export default async function PerfilPage() {
   const user = await getUser()
 
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
-  const [{ data: profile }, pendingCount, { data: unreadData }] = await Promise.all([
-    supabase
+  const { data: profile } = await supabase
       .from('profiles')
       .select('alias, city, bio, role, is_active, stage, support_modes, created_at, profile_hashtags(hashtag_id, role, hashtags(id, slug, label))')
       .eq('id', user.id)
-      .single(),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
+      .single()
 
   if (!profile) redirect('/onboarding')
 
@@ -52,9 +46,7 @@ export default async function PerfilPage() {
   const invitar = ladoQueInvitar(lados, profile.created_at)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina abajo="burbuja">
         <div>
           <p className="mb-3 text-sm text-muted-foreground">
@@ -111,13 +103,6 @@ export default async function PerfilPage() {
           <HowItWorks />
         </div>
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav
-        pendingCount={pendingCount}
-        chatUnread={(unreadData as number) ?? 0}
-      />
-    </div>
+    </MarcoApp>
   )
 }

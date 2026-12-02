@@ -9,7 +9,6 @@ import {
   textoConsentimiento,
   validarGrupo,
   validarMaterial,
-  validarMensajeGrupo,
   type GrupoVisible,
 } from '@/lib/grupos'
 
@@ -58,7 +57,7 @@ describe('rutaArchivo', () => {
   })
 })
 
-describe('validarGrupo y validarMensajeGrupo', () => {
+describe('validarGrupo', () => {
   it('pide tema y un nombre de al menos 3 letras', () => {
     expect(validarGrupo({ hashtagId: '', nombre: 'Duelo' }).ok).toBe(false)
     expect(validarGrupo({ hashtagId: 't1', nombre: 'Du' }).ok).toBe(false)
@@ -66,12 +65,6 @@ describe('validarGrupo y validarMensajeGrupo', () => {
       ok: true,
       valor: { hashtagId: 't1', nombre: 'Duelo', descripcion: null, abierto: false },
     })
-  })
-
-  it('un mensaje vacío o enorme no vale', () => {
-    expect(validarMensajeGrupo('  ').ok).toBe(false)
-    expect(validarMensajeGrupo('a'.repeat(2001)).ok).toBe(false)
-    expect(validarMensajeGrupo(' hola ')).toEqual({ ok: true, valor: 'hola' })
   })
 })
 

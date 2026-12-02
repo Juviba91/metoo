@@ -96,3 +96,28 @@ export function Volver({ href, children }: { href: string; children: React.React
     </Link>
   )
 }
+
+/**
+ * El título de una sección dentro de una pantalla, con su explicación debajo
+ * si la tiene y, a la derecha, un enlace (p. ej. «Ver todos»). Había cinco
+ * márgenes distintos para lo mismo.
+ */
+export function TituloSeccion({
+  children,
+  descripcion,
+  accion,
+}: {
+  children: React.ReactNode
+  descripcion?: React.ReactNode
+  accion?: React.ReactNode
+}) {
+  return (
+    <div className="mb-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold [&_svg]:size-5">{children}</h2>
+        {accion}
+      </div>
+      {descripcion && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{descripcion}</p>}
+    </div>
+  )
+}

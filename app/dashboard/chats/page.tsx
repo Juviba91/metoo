@@ -1,20 +1,21 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { getHiddenUserIds, contarSolicitudesPendientes } from '@/app/safety/actions'
+import { getHiddenUserIds } from '@/app/safety/actions'
 import { conversacionesVisiblesDe, ladosDe, otraPersonaDe } from '@/lib/lados'
 import { MapPin } from 'lucide-react'
 import Link from 'next/link'
-import { BottomNav } from '@/components/bottom-nav'
-import { FeedbackBubble } from '@/components/feedback-bubble'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import { NOMBRE_EQUIPO } from '@/lib/equipo'
 import { conversacionSinLeer } from '@/lib/sin-leer'
 import type { Metadata } from 'next'
-import { Pagina, CabeceraPagina } from '@/components/pagina'
+import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { TarjetaGrupo } from '@/components/tarjeta-grupo'
 import { repartirGrupos, type GrupoVisible } from '@/lib/grupos'
 import { Users } from 'lucide-react'
+import { Etiqueta } from '@/components/etiqueta'
+import { TarjetaConversacion } from '@/components/tarjeta-conversacion'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Chats' }
 
@@ -24,10 +25,17 @@ const statusLabel: Record<string, string> = {
   rejected: 'Cerrada',
 }
 
+const COLOR_ESTADO: Record<string, string> = {
+  pending: 'text-muted-foreground',
+  accepted: 'text-green-600',
+  rejected: 'text-destructive',
+}
+
 export default async function ChatsPage() {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -54,9 +62,8 @@ export default async function ChatsPage() {
     .or(`seeker_id.eq.${user.id},volunteer_id.eq.${user.id}`)
     .order('created_at', { ascending: false })
 
-  const [{ data: allConnections }, { data: unreadData }, hiddenIds, { data: ultimoEquipo }, { data: gruposData }] = await Promise.all([
+  const [{ data: allConnections }, hiddenIds, { data: ultimoEquipo }, { data: gruposData }] = await Promise.all([
     connectionsQuery,
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
     getHiddenUserIds(),
     // El chat con el equipo de metoo. Si la migración aún no está aplicada,
     // `data` es null y simplemente no se enseña.
@@ -82,7 +89,6 @@ export default async function ChatsPage() {
 
   // Sin condicionar al papel: quien está a los dos lados recibe solicitudes
   // aunque se registrara buscando, y para quien no las recibe devuelve 0.
-  const pendingCount = await contarSolicitudesPendientes()
 
   // Último mensaje de cada conversación. Antes se lanzaba una consulta por
   // conversación (N+1): con la lista abierta eso son N idas y vueltas, y esta
@@ -108,9 +114,7 @@ export default async function ChatsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp burbuja>
       <Pagina ancho="ancho" abajo="burbuja">
         <CabeceraPagina titulo="Tus conversaciones" />
 
@@ -119,38 +123,25 @@ export default async function ChatsPage() {
         <div className="space-y-3">
           {/* Solo cuando el equipo ya te ha escrito o tú a él. */}
           {equipo && (
-            <Link
+            <TarjetaConversacion
               href="/dashboard/equipo"
-              className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:bg-muted/50"
-            >
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-2 font-semibold">
-                    {NOMBRE_EQUIPO}
-                    {/* Para que no se confunda con alguien de la comunidad: aquí escribe
-                        metoo primero, y en el resto de chats escribe quien busca apoyo. */}
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-                      Equipo
-                    </span>
-                  </p>
-                  {equipoSinLeer && <span className="size-2.5 shrink-0 rounded-full bg-primary" aria-label="Sin leer" />}
-                </div>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {equipo.del_equipo ? '' : 'Tú: '}
-                  {equipo.contenido}
-                </p>
-              </div>
-            </Link>
+              titulo={NOMBRE_EQUIPO}
+              // Para que no se confunda con alguien de la comunidad: aquí escribe
+              // metoo primero, y en el resto de chats escribe quien busca apoyo.
+              junto={<Etiqueta>Equipo</Etiqueta>}
+              sinLeer={equipoSinLeer}
+              linea={`${equipo.del_equipo ? '' : 'Tú: '}${equipo.contenido}`}
+              destacada
+            />
           )}
 
           {connections.length === 0 ? (
-            <div className="rounded-xl border border-border p-12 text-center text-muted-foreground">
-              <p className="mb-2 text-3xl">💬</p>
+            <EstadoVacio icono="💬">
               <p>{equipo ? 'Todavía no has hablado con nadie de la comunidad.' : 'Todavía no tienes conversaciones.'}</p>
-              <p className="mt-1 text-sm">
+              <p>
                 {mensajeVacio}
               </p>
-            </div>
+            </EstadoVacio>
           ) : (
             // `grid-cols-1` y `min-w-0`: sin ellos la columna crece con el texto del
             // último mensaje en vez de recortarlo, y la tarjeta se salía de la
@@ -163,44 +154,26 @@ export default async function ChatsPage() {
                 const seFue = Boolean(other?.deleted_at)
                 const sinLeer = !seFue && conversacionSinLeer(conn, last, user.id)
                 return (
-                  <Link
+                  <TarjetaConversacion
                     key={conn.id}
                     href={`/dashboard/chat/${conn.id}`}
-                    className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
-                  >
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold">{other?.alias ?? 'Usuario'}</p>
-                        <span className="flex shrink-0 items-center gap-2">
-                        <span
-                          className={`shrink-0 text-xs font-medium ${
-                            seFue
-                              ? 'text-muted-foreground'
-                              : conn.status === 'accepted'
-                                ? 'text-green-600'
-                                : conn.status === 'rejected'
-                                  ? 'text-destructive'
-                                  : 'text-muted-foreground'
-                          }`}
-                        >
-                          {seFue ? 'Cuenta eliminada' : (statusLabel[conn.status] ?? conn.status)}
-                        </span>
-                        {/* El mismo punto que el chat del Equipo: antes solo la barra
-                            de abajo decía que había algo nuevo, no en qué conversación. */}
-                        {sinLeer && <span className="size-2.5 rounded-full bg-primary" aria-label="Sin leer" />}
-                        </span>
-                      </div>
-                      {last ? (
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          {lastIsMe ? 'Tú: ' : ''}{last.content}
-                        </p>
+                    titulo={other?.alias ?? 'Usuario'}
+                    estado={
+                      <span className={seFue ? 'text-muted-foreground' : COLOR_ESTADO[conn.status]}>
+                        {seFue ? 'Cuenta eliminada' : (statusLabel[conn.status] ?? conn.status)}
+                      </span>
+                    }
+                    sinLeer={sinLeer}
+                    linea={
+                      last ? (
+                        `${lastIsMe ? 'Tú: ' : ''}${last.content}`
                       ) : other?.city ? (
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
                           <MapPin className="size-3" /> {other.city}
-                        </p>
-                      ) : null}
-                    </div>
-                  </Link>
+                        </span>
+                      ) : null
+                    }
+                  />
                 )
               })}
             </div>
@@ -211,14 +184,15 @@ export default async function ChatsPage() {
             cosa (varias personas y una organización que modera). */}
         {(misGrupos.length > 0 || hayGrupos) && (
           <section>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <Users className="size-5" /> Grupos
-              </h2>
-              <Link href="/dashboard/grupos" className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-                {misGrupos.length > 0 ? 'Ver todos' : 'Ver grupos'}
-              </Link>
-            </div>
+            <TituloSeccion
+              accion={
+                <Link href="/dashboard/grupos" className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                  {misGrupos.length > 0 ? 'Ver todos' : 'Ver grupos'}
+                </Link>
+              }
+            >
+              <Users /> Grupos
+            </TituloSeccion>
             {misGrupos.length > 0 ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {misGrupos.map((g) => (
@@ -233,10 +207,6 @@ export default async function ChatsPage() {
           </section>
         )}
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <FeedbackBubble />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }

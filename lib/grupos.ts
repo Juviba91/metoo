@@ -6,23 +6,15 @@
  * escribe, y aprueba el material antes de que lo vean los demás. Lo que aquí
  * hay es lo que no depende de la base: validaciones y textos.
  */
+import type { Resultado } from '@/lib/mensajes'
+import { sinTildes } from '@/lib/slug'
 
-export const LIMITE_MENSAJE_GRUPO = 2000
 export const LIMITE_NOMBRE_GRUPO = 80
 export const LIMITE_DESCRIPCION_GRUPO = 500
 export const LIMITE_TITULO_MATERIAL = 120
 /** Lo mismo que el almacenamiento (`file_size_limit`) y por debajo del de Vercel. */
 export const LIMITE_ARCHIVO = 4 * 1024 * 1024
 export const TIPOS_ARCHIVO = ['application/pdf', 'image/png', 'image/jpeg'] as const
-
-export const MOTIVOS_REPORTE_GRUPO = [
-  'Puede estar en riesgo (su vida o la de otra persona)',
-  'Contenido inapropiado',
-  'Acoso o amenazas',
-  'Información falsa o engañosa',
-  'Publicidad o spam',
-  'Otro',
-] as const
 
 /**
  * Lo que se acepta al entrar. Va en la pantalla, con casilla, y la base apunta
@@ -38,19 +30,8 @@ export function textoConsentimiento(organizacion: string): string[] {
   ]
 }
 
-export type Resultado<T> = { ok: true; valor: T } | { ok: false; error: string }
-
 function texto(v: unknown): string {
   return typeof v === 'string' ? v.trim() : ''
-}
-
-export function validarMensajeGrupo(v: unknown): Resultado<string> {
-  const valor = texto(v)
-  if (!valor) return { ok: false, error: 'Escribe un mensaje.' }
-  if (valor.length > LIMITE_MENSAJE_GRUPO) {
-    return { ok: false, error: `El mensaje es demasiado largo (máximo ${LIMITE_MENSAJE_GRUPO} caracteres).` }
-  }
-  return { ok: true, valor }
 }
 
 export type DatosGrupo = { hashtagId: string; nombre: string; descripcion: string | null; abierto: boolean }
@@ -117,9 +98,7 @@ export function validarMaterial(v: {
  */
 export function rutaArchivo(grupoId: string, nombre: string, aleatorio: string): string {
   const limpio =
-    nombre
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
+    sinTildes(nombre)
       .toLowerCase()
       .replace(/[^a-z0-9.]+/g, '-')
       .replace(/\.{2,}/g, '.')

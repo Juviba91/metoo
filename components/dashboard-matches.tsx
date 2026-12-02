@@ -6,6 +6,8 @@ import { HeartHandshake, MapPin, Search } from 'lucide-react'
 import { ContactButton } from '@/components/contact-button'
 import { modeLabels, stageLabel } from '@/lib/profile-fields'
 import Link from 'next/link'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { TituloSeccion } from '@/components/pagina'
 
 type Hashtag = { id: string; slug: string; label: string }
 type Match = {
@@ -89,20 +91,14 @@ export function DashboardMatches({
   const visible = filtered.slice(0, visibleCount)
 
   const cabecera = (
-      <div className="mb-4 flex items-center gap-2">
+      <TituloSeccion>
         {/* Con icono, igual que «Guías»: si una sección lo lleva y la de al
             lado no, parece que falta algo. */}
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <HeartHandshake className="size-5" />
-          {role === 'seeker' ? 'Voluntarios disponibles' : 'Personas que buscan apoyo'}
-        </h2>
-        {/* Sin el «(0)»: un cero al lado del titulo no informa de nada y lo
-            unico que hace es subrayar que no hay nadie. El estado vacio de
-            abajo ya lo dice, y con palabras. */}
-        {filtered.length > 0 && (
-          <span className="text-sm text-muted-foreground">({filtered.length})</span>
-        )}
-      </div>
+        <HeartHandshake />
+        {role === 'seeker' ? 'Voluntarios disponibles' : 'Personas que buscan apoyo'}
+        {/* Sin el «(0)»: un cero al lado del título no informa de nada. */}
+        {filtered.length > 0 && <span className="text-sm font-normal text-muted-foreground">({filtered.length})</span>}
+      </TituloSeccion>
   )
 
   // Sin nadie en la lista, ni buscador ni filtros (no hay nada que buscar) y
@@ -297,15 +293,14 @@ export function DashboardMatches({
           )}
         </>
       ) : (
-        <div className="rounded-xl border border-border p-12 text-center text-muted-foreground">
-          <p className="mb-2 text-3xl">{query || activeHashtag ? '🔍' : '👥'}</p>
+        <EstadoVacio icono={query || activeHashtag ? '🔍' : '👥'}>
           <p>
             {query || activeHashtag
               ? 'Sin resultados con esos filtros.'
               : 'Todavía no hay personas disponibles.'}
           </p>
           {!query && !activeHashtag && (
-            <p className="mt-1 text-sm">La comunidad está creciendo, vuelve pronto.</p>
+            <p>La comunidad está creciendo, vuelve pronto.</p>
           )}
           {(query || activeHashtag) && (
             <button
@@ -318,7 +313,7 @@ export function DashboardMatches({
               Quitar los filtros
             </button>
           )}
-        </div>
+        </EstadoVacio>
       )}
     </div>
   )

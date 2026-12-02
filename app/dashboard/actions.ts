@@ -1,5 +1,7 @@
 'use server'
 
+import { validarMensaje } from '@/lib/mensajes'
+import { validarReporte } from '@/lib/reportes'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { avisarMensaje, avisarSolicitud, enSegundoPlano } from '@/lib/push'
@@ -263,6 +265,10 @@ export async function reportUser(
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
+  // La lista es la del botón, pero a una server action se la puede llamar directa.
+  const invalido = validarReporte(reason, description)
+  if (invalido) return { error: invalido }
+
   const { data: conn } = await supabase
     .from('connections')
     .select('seeker_id, volunteer_id')
@@ -339,8 +345,9 @@ export async function sendMessage(connectionId: string, content: string) {
 
   if (!user) return { error: 'No autenticado' }
 
-  const trimmed = content.trim()
-  if (!trimmed || trimmed.length > 2000) return { error: 'Mensaje no válido' }
+  const valido = validarMensaje(content)
+  if (!valido.ok) return { error: valido.error }
+  const trimmed = valido.valor
 
   // Auto-accept if the volunteer replies to a pending request
   const { data: conn } = await supabase

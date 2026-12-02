@@ -1,4 +1,6 @@
 import { ToggleActiveBtn, DeleteUserBtn } from './admin-buttons'
+import { fechaSinAno } from '@/lib/fechas'
+import { TituloSeccion } from '@/components/pagina'
 
 export type UsuarioAdmin = {
   id: string
@@ -15,8 +17,6 @@ export type UsuarioAdmin = {
   busca: string[]
 }
 
-const fecha = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 
 /**
  * En qué acompaña y en qué busca apoyo cada cuenta. Va por tema, no por el
@@ -68,9 +68,9 @@ function Estado({ activo }: { activo: boolean }) {
 export function UsersSection({ usuarios }: { usuarios: UsuarioAdmin[] }) {
   return (
     <section>
-      <h2 className="mb-4 text-lg font-semibold">
+      <TituloSeccion>
         Usuarios ({usuarios.length}) — {usuarios.filter((u) => u.is_active).length} activos
-      </h2>
+      </TituloSeccion>
 
       {/* Móvil: fichas */}
       <div className="space-y-3 sm:hidden">
@@ -93,7 +93,7 @@ export function UsersSection({ usuarios }: { usuarios: UsuarioAdmin[] }) {
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Estado activo={u.is_active ?? true} />
               {u.city && <span>{u.city}</span>}
-              <span>· {fecha(u.created_at)}</span>
+              <span>· {fechaSinAno(u.created_at)}</span>
             </div>
 
             <div className="mt-3 flex gap-2">
@@ -131,7 +131,7 @@ export function UsersSection({ usuarios }: { usuarios: UsuarioAdmin[] }) {
                 </td>
                 <td className="px-4 py-3"><Estado activo={u.is_active ?? true} /></td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
-                  {fecha(u.created_at)}
+                  {fechaSinAno(u.created_at)}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">

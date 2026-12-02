@@ -1,13 +1,13 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
-import { getBlockedUsers, contarSolicitudesPendientes } from '@/app/safety/actions'
-import { BottomNav } from '@/components/bottom-nav'
+import { getBlockedUsers } from '@/app/safety/actions'
 import { BlockButton } from '@/components/block-button'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 import type { Metadata } from 'next'
+import { EstadoVacio } from '@/components/estado-vacio'
+import { MarcoApp } from '@/components/marco-app'
+import { precargarBarra } from '@/lib/barra'
 
 export const metadata: Metadata = { title: 'Usuarios bloqueados' }
 
@@ -16,12 +16,9 @@ export default async function BlockedUsersPage() {
   const user = await getUser()
 
   if (!user) redirect('/auth/login')
+  precargarBarra()
 
-  const [blockedIds, pendingCount, { data: unreadData }] = await Promise.all([
-    getBlockedUsers(),
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
+  const blockedIds = await getBlockedUsers()
 
   let blockedProfiles: any[] = []
   if (blockedIds.length > 0) {
@@ -34,9 +31,7 @@ export default async function BlockedUsersPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-
+    <MarcoApp>
       <Pagina ancho="estrecho">
         <Volver href="/dashboard/perfil">Perfil</Volver>
 
@@ -65,20 +60,16 @@ export default async function BlockedUsersPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-border p-12 text-center">
-            <Shield className="mx-auto mb-4 size-8 text-muted-foreground" />
-            <p className="text-muted-foreground">
+          <EstadoVacio icono={<Shield />}>
+            <p>
               No tienes usuarios bloqueados
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p>
               Los usuarios que bloquees aparecerán aquí
             </p>
-          </div>
+          </EstadoVacio>
         )}
       </Pagina>
-
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
+    </MarcoApp>
   )
 }

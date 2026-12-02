@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
 import { fusionarPosts } from '@/lib/feed'
+import { toSlug } from '@/lib/slug'
+import { haceTiempo } from '@/lib/fechas'
 
 type Hashtag = { id: string; slug: string; label: string }
 
@@ -17,32 +19,13 @@ type Post = {
   post_reactions: { profile_id: string }[]
 }
 
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const minutes = Math.floor(diff / 60000)
-  if (minutes < 1) return 'ahora'
-  if (minutes < 60) return `hace ${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `hace ${hours}h`
-  return `hace ${Math.floor(hours / 24)}d`
-}
-
-function labelToSlug(label: string): string {
-  return label
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
 function renderContent(content: string) {
   const parts = content.split(/(#[a-záéíóúüñA-ZÁÉÍÓÚÜÑ0-9_-]+)/g)
   return parts.map((part, i) =>
     part.startsWith('#') ? (
       <Link
         key={i}
-        href={`/feed?tag=${encodeURIComponent(labelToSlug(part.slice(1)))}`}
+        href={`/feed?tag=${encodeURIComponent(toSlug(part.slice(1)))}`}
         className="font-medium text-primary hover:underline"
       >
         {part}
@@ -157,7 +140,7 @@ export function PostList({
               <span className="text-sm font-semibold">
                 {post.author?.alias ?? 'Anónimo'}
               </span>
-              <span className="text-xs text-muted-foreground">{timeAgo(post.created_at)}</span>
+              <span className="text-xs text-muted-foreground">{haceTiempo(post.created_at)}</span>
             </div>
 
             <p className="text-sm leading-relaxed">{renderContent(post.content)}</p>

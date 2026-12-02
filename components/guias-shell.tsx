@@ -1,9 +1,7 @@
-import { createClient, getUser } from '@/lib/supabase/server'
-import { contarSolicitudesPendientes } from '@/app/safety/actions'
-import { SiteHeader } from '@/components/site-header'
+import { getUser } from '@/lib/supabase/server'
+import { MarcoApp } from '@/components/marco-app'
 import { SiteHeaderPublic } from '@/components/site-header-public'
 import { SiteFooter } from '@/components/site-footer'
-import { BottomNav } from '@/components/bottom-nav'
 
 /**
  * El marco de las páginas de guías.
@@ -25,18 +23,5 @@ export async function GuiasShell({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const supabase = await createClient()
-  const [pendingCount, { data: unreadData }] = await Promise.all([
-    contarSolicitudesPendientes(),
-    supabase.rpc('get_unread_count', { user_uuid: user.id }),
-  ])
-
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      {children}
-      <SiteFooter className="hidden sm:block" />
-      <BottomNav pendingCount={pendingCount} chatUnread={(unreadData as number) ?? 0} />
-    </div>
-  )
+  return <MarcoApp>{children}</MarcoApp>
 }

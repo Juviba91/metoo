@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MessageSquareHeart, X } from 'lucide-react'
 import { submitFeedback } from '@/app/actions'
+import { AREA } from '@/components/ui/campo'
 
 /**
  * Burbuja flotante para mandar feedback desde cualquier pantalla de la app.
@@ -92,7 +93,7 @@ export function FeedbackBubble() {
                 maxLength={1000}
                 rows={4}
                 placeholder="Qué mejorarías, qué echas de menos o qué no funciona bien..."
-                className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className={AREA}
               />
               {error && <p className="text-xs text-destructive">{error}</p>}
               <div className="flex items-center justify-between">

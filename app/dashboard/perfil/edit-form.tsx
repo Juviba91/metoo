@@ -10,6 +10,7 @@ import { LIMITES } from '@/lib/profile-fields'
 import { ladosDe, type Rol } from '@/lib/lados'
 import { PapelPorTema } from '@/components/papel-por-tema'
 import { Check } from 'lucide-react'
+import { AREA, CAMPO } from '@/components/ui/campo'
 
 export function EditForm({
   initial,
@@ -102,9 +103,7 @@ export function EditForm({
     setLoading(false)
   }
 
-  const inputClass =
-    'w-full rounded-lg border border-border bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20'
-
+  
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
@@ -115,7 +114,7 @@ export function EditForm({
           onChange={(e) => setAlias(e.target.value)}
           maxLength={LIMITES.alias}
           required
-          className={inputClass}
+          className={CAMPO}
         />
         <p className="mt-1 text-xs text-muted-foreground">Tu nombre real nunca se mostrará</p>
       </div>
@@ -128,7 +127,7 @@ export function EditForm({
           onChange={(e) => setCity(e.target.value)}
           maxLength={LIMITES.city}
           required
-          className={inputClass}
+          className={CAMPO}
         />
       </div>
 
@@ -146,7 +145,7 @@ export function EditForm({
               ? 'Cuéntanos brevemente qué has vivido y cómo puedes ayudar...'
               : 'Cuéntanos brevemente qué estás atravesando...'
           }
-          className={`${inputClass} resize-none`}
+          className={AREA}
         />
         <p className="mt-1 text-xs text-muted-foreground">{bio.length}/{LIMITES.bio}</p>
       </div>

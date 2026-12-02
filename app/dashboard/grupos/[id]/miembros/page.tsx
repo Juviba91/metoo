@@ -1,16 +1,16 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { SiteHeader } from '@/components/site-header'
+import { MarcoChat } from '@/components/chat/marco-chat'
 import { CabeceraGrupo } from '@/components/cabecera-grupo'
-import { Pagina } from '@/components/pagina'
+import { Pagina, TituloSeccion } from '@/components/pagina'
 import { cargarGrupo } from '@/lib/grupos-servidor'
 import { URL_SITIO } from '@/lib/sitio'
 import { EnlaceInvitacion, Expulsar, SalirDelGrupo } from './miembros-cliente'
+import { fecha } from '@/lib/fechas'
 import type { Metadata } from 'next'
+import { Etiqueta } from '@/components/etiqueta'
 
 export const metadata: Metadata = { title: 'Miembros del grupo' }
-
-const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
 
 /**
  * Quién está en el grupo (por alias). La organización ve además el enlace de
@@ -41,9 +41,7 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
   const miembros = ((filas ?? []) as any[]).filter((m) => !m.profiles?.deleted_at)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col md:border-x md:border-border/60">
+    <MarcoChat pantalla={false}>
         <CabeceraGrupo grupoId={id} nombre={grupo.nombre} detalle={grupo.detalle} volver={`/dashboard/grupos/${id}`} activa="miembros" />
         <Pagina>
           {grupo.descripcion && <p className="text-sm leading-relaxed text-muted-foreground">{grupo.descripcion}</p>}
@@ -54,16 +52,21 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
 
           {grupo.soyDueno && reportes.length > 0 && (
             <section>
-              <h2 className="mb-1 text-lg font-semibold">Reportes sin resolver</h2>
-              <p className="mb-3 text-xs text-muted-foreground">
-                Puedes ocultar el mensaje desde el chat. También le llegan al equipo de metoo.
-              </p>
+              <TituloSeccion
+                descripcion={
+                  <>
+                  Puedes ocultar el mensaje desde el chat. También le llegan al equipo de metoo.
+                  </>
+                }
+              >
+                Reportes sin resolver
+              </TituloSeccion>
               <ul className="space-y-2">
                 {reportes.map((r) => (
                   <li key={r.id} className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
                     <p className="font-medium">{r.reason}</p>
                     {r.description && <p className="mt-0.5 text-muted-foreground">{r.description}</p>}
-                    <p className="mt-1 text-xs text-muted-foreground">{FECHA.format(new Date(r.created_at))}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{fecha(r.created_at)}</p>
                   </li>
                 ))}
               </ul>
@@ -71,9 +74,9 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
           )}
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold">
+            <TituloSeccion>
               {miembros.length} {miembros.length === 1 ? 'persona' : 'personas'}
-            </h2>
+            </TituloSeccion>
             <ul className="divide-y divide-border rounded-xl border border-border">
               {miembros.map((m) => {
                 const esOrg = m.profile_id === grupo.organizacionId
@@ -84,13 +87,11 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
                       <p className="flex items-center gap-2 truncate text-sm font-medium">
                         {esOrg ? grupo.organizacion : (m.profiles?.alias ?? 'Alguien')}
                         {esOrg && (
-                          <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-medium text-primary-foreground">
-                            Organización
-                          </span>
+                          <Etiqueta>Organización</Etiqueta>
                         )}
                         {soyYo && !esOrg && <span className="text-xs font-normal text-muted-foreground">(tú)</span>}
                       </p>
-                      <p className="text-xs text-muted-foreground">Desde el {FECHA.format(new Date(m.unido_en))}</p>
+                      <p className="text-xs text-muted-foreground">Desde el {fecha(m.unido_en)}</p>
                     </div>
                     {grupo.soyDueno && !esOrg && <Expulsar grupoId={id} perfilId={m.profile_id} alias={m.profiles?.alias ?? 'esta persona'} />}
                   </li>
@@ -101,7 +102,6 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
 
           {!grupo.soyDueno && <SalirDelGrupo grupoId={id} />}
         </Pagina>
-      </div>
-    </div>
+    </MarcoChat>
   )
 }

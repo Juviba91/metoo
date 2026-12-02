@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { aportar } from './actions'
+import { AREA, CAMPO } from '@/components/ui/campo'
+import { cn } from '@/lib/utils'
 
 /** El selector de tema. Va por la URL para que la página siga siendo servidor. */
 export function Selectores({
@@ -19,16 +21,13 @@ export function Selectores({
     router.push(tema ? `/dashboard/guias?tema=${tema}` : '/dashboard/guias')
   }
 
-  const selectClass =
-    'w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20'
-
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">¿Sobre qué tema?</span>
       <select
         value={temaSlug ?? ''}
         onChange={(e) => ir(e.target.value || null)}
-        className={selectClass}
+        className={CAMPO}
       >
         <option value="">Elige un tema…</option>
         {temas.map((t) => (
@@ -105,7 +104,7 @@ export function CajaPregunta({
         maxLength={MAX}
         rows={3}
         placeholder="Dos o tres líneas bastan…"
-        className="mt-3 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+        className={cn(AREA, 'mt-3')}
       />
 
       <div className="mt-2 flex items-center justify-between gap-3">

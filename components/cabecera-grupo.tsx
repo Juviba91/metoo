@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { ArrowLeft, FileText, Users } from 'lucide-react'
+import { FileText, Users } from 'lucide-react'
+import { CabeceraChat } from '@/components/chat/cabecera-chat'
 
 /**
- * La cabecera de un grupo, igual en el chat, el material y los miembros: volver,
- * el nombre, y los accesos a lo demás. La pestaña en la que estás va marcada.
+ * La cabecera de un grupo: la de cualquier chat, con los accesos al material y
+ * a los miembros a la derecha. La misma en las tres pantallas del grupo.
  */
 export function CabeceraGrupo({
   grupoId,
@@ -26,33 +27,28 @@ export function CabeceraGrupo({
       activa === clave ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
     }`
   return (
-    <header className="flex shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 px-4 py-2.5 backdrop-blur-sm">
-      <Link
-        href={volver}
-        aria-label="Volver"
-        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <ArrowLeft className="size-5" />
-      </Link>
-      <Link href={`/dashboard/grupos/${grupoId}`} className="min-w-0 flex-1">
-        <p className="truncate font-semibold leading-tight">{nombre}</p>
-        <p className="truncate text-xs text-muted-foreground">{detalle}</p>
-      </Link>
-      <nav className="flex shrink-0 items-center gap-1" aria-label="Secciones del grupo">
-        <Link href={`/dashboard/grupos/${grupoId}/material`} className={pestana('material')}>
-          <FileText className="size-4" />
-          <span className="hidden sm:inline">Material</span>
-          {pendientes > 0 && (
-            <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
-              {pendientes > 9 ? '9+' : pendientes}
-            </span>
-          )}
-        </Link>
-        <Link href={`/dashboard/grupos/${grupoId}/miembros`} className={pestana('miembros')}>
-          <Users className="size-4" />
-          <span className="hidden sm:inline">Miembros</span>
-        </Link>
-      </nav>
-    </header>
+    <CabeceraChat
+      volver={volver}
+      titulo={nombre}
+      subtitulo={detalle}
+      enlace={activa === 'chat' ? undefined : `/dashboard/grupos/${grupoId}`}
+      acciones={
+        <nav className="flex items-center gap-1" aria-label="Secciones del grupo">
+          <Link href={`/dashboard/grupos/${grupoId}/material`} className={pestana('material')}>
+            <FileText className="size-4" />
+            <span className="hidden sm:inline">Material</span>
+            {pendientes > 0 && (
+              <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                {pendientes > 9 ? '9+' : pendientes}
+              </span>
+            )}
+          </Link>
+          <Link href={`/dashboard/grupos/${grupoId}/miembros`} className={pestana('miembros')}>
+            <Users className="size-4" />
+            <span className="hidden sm:inline">Miembros</span>
+          </Link>
+        </nav>
+      }
+    />
   )
 }
