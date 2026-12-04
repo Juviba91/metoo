@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
+import { INSTAGRAM } from '@/lib/titular'
 
 /**
  * Ficha de la app y avisos legales, al final de Mi perfil.
@@ -24,6 +25,14 @@ export function AppAbout() {
           que han vivido lo mismo. Nadie aquí es profesional: son personas que
           han estado donde tú estás.
         </p>
+        <a
+          href={INSTAGRAM.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm underline text-muted-foreground hover:text-foreground"
+        >
+          Síguenos en Instagram · @{INSTAGRAM.usuario}
+        </a>
       </div>
 
       <div className="border-t border-border/60 pt-6 text-center sm:hidden">

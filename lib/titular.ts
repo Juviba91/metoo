@@ -18,3 +18,6 @@ export const TITULAR = {
   registro: 'Registro Nacional de Asociaciones, sección 1ª, número nacional 615964',
   email: 'juan@bay-apps.com',
 }
+
+/** El perfil de metoo en Instagram. Un solo sitio para el pie y «Acerca de». */
+export const INSTAGRAM = { usuario: 'metoonetwork', url: 'https://www.instagram.com/metoonetwork/' }
