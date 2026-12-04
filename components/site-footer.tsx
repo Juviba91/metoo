@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { INSTAGRAM } from '@/lib/titular'
 
 export function SiteFooter({ className }: { className?: string }) {
   return (
@@ -16,7 +17,7 @@ export function SiteFooter({ className }: { className?: string }) {
             Bay Apps
           </a>
         </span>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
           <Link href="/guias" className="transition-colors hover:text-foreground">
             Guías
           </Link>
@@ -26,6 +27,14 @@ export function SiteFooter({ className }: { className?: string }) {
           <Link href="/terminos" className="transition-colors hover:text-foreground">
             Términos
           </Link>
+          <a
+            href={INSTAGRAM.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-foreground"
+          >
+            Instagram
+          </a>
           <a href="mailto:juan@bay-apps.com" className="transition-colors hover:text-foreground">
             Contacto
           </a>
