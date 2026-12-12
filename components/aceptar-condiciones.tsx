@@ -6,8 +6,7 @@ import { MensajeError } from '@/components/ui/mensaje-error'
 import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
- * Lo que se acepta antes de entrar en algo (un grupo, el equipo de una
- * asociación), con su casilla y antes del botón. No es letra pequeña: es lo que
+ * Lo que se acepta antes de entrar en algo (un grupo), con su casilla y antes del botón. No es letra pequeña: es lo que
  * cambia respecto al resto de metoo, así que va entero.
  *
  * `aceptar` recibe si se marcó la casilla: la acción lo vuelve a comprobar en

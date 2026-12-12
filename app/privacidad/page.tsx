@@ -153,15 +153,15 @@ export default function PrivacidadPage() {
                 <strong className="text-foreground">Si entras en un grupo</strong>: que estás en
                 él y desde cuándo, cuándo aceptaste sus condiciones, los mensajes que escribes y el
                 material que compartes (enlaces y archivos). Lo ven las demás personas del grupo
-                (con tu alias) y la asociación que lo lleva con su equipo, que además ven los
-                mensajes que ocultan y el material antes de aprobarlo (punto 6). Al salir del grupo dejas de
+                (con tu alias) y la asociación que lo lleva, que además ve los
+                mensajes que oculta y el material antes de aprobarlo (punto 6). Al salir del grupo dejas de
                 estar; al darte de baja se borran tus mensajes en los grupos y el material que
                 tuvieras sin aprobar, y lo ya publicado se queda sin tu alias.
               </li>
               <li>
                 <strong className="text-foreground">Si pides entrar en un grupo</strong>: que lo
-                pediste y cuándo aceptaste sus condiciones. Lo ven la asociación y su equipo. Si la
-                rechazan, se guarda para que no se pueda volver a pedir; se borra al darte de baja.
+                pediste y cuándo aceptaste sus condiciones. Lo ve la asociación. Si la
+                rechaza, se guarda para que no se pueda volver a pedir; se borra al darte de baja.
               </li>
               <li>
                 <strong className="text-foreground">Si votas en una encuesta de un grupo</strong>:
@@ -175,16 +175,9 @@ export default function PrivacidadPage() {
               </li>
               <li>
                 <strong className="text-foreground">Si escribes en un grupo algo que suena a riesgo</strong>
-                : avisamos por correo a la asociación y a su equipo de que hay un mensaje así en su
+                : avisamos por correo a la asociación de que hay un mensaje así en su
                 grupo, sin copiar el texto en el correo, para que puedan acompañarte. Es la misma
                 detección que te enseña el 112 al escribir; no la hace ninguna persona.
-              </li>
-              <li>
-                <strong className="text-foreground">Si formas parte del equipo de una asociación</strong>
-                : de cuál y desde cuándo. Lo ven la asociación y las personas de sus grupos, por la
-                insignia que acompaña a tu alias. Si además lo activas, «Equipo de…» sale en tu
-                perfil y en tu tarjeta para quien busca apoyo. Se borra al salir del equipo o al darte
-                de baja.
               </li>
               <li>
                 <strong className="text-foreground">Si das de alta una asociación</strong>: los
@@ -459,7 +452,7 @@ export default function PrivacidadPage() {
               <Link href="/asociaciones" className="underline">
                 /asociaciones
               </Link>
-              . Ella y su equipo (personas de la entidad, que salen con su insignia) ven quién está
+              . Ella ve quién está
               en el grupo (por alias) y todo lo que se escribe y se comparte en él, para moderarlo.
               No ven tu correo ni nada de fuera de sus grupos. Los archivos que se comparten se
               guardan en Supabase, en un espacio privado al que solo se accede desde metoo.

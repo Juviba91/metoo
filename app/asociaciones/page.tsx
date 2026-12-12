@@ -32,7 +32,7 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
     <MarcoPublico>
       <Pagina ancho="ancho">
         <CabeceraPagina titulo="Asociaciones" siempreVisible={!user}>
-          Entidades que acompañan en metoo. Cada una lleva sus grupos, con su equipo, y los revisamos antes de que
+          Entidades que acompañan en metoo. Cada una lleva sus propios grupos y las revisamos antes de que
           aparezcan aquí.
         </CabeceraPagina>
 
@@ -75,7 +75,7 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
         <div className="rounded-xl border border-dashed border-border p-5">
           <p className="font-semibold">¿Lleváis una asociación?</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Cread grupos para la gente que acompañáis, llevadlos con vuestro equipo y tened aquí vuestra ficha.
+            Cread grupos para la gente que acompañáis, convocad encuentros y tened aquí vuestra ficha.
           </p>
           <Link href="/asociaciones/alta" className={cn(buttonVariants({ size: 'sm' }), 'mt-3')}>
             Cómo funciona

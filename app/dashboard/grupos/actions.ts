@@ -108,7 +108,7 @@ export async function enviarAGrupo(grupoId: string, contenido: string): Promise<
     return { error: mensajeDe(error, 'No se pudo enviar. Inténtalo de nuevo en un rato.') }
   }
 
-  // Si suena a riesgo, la asociación y su equipo se enteran por correo (sin el
+  // Si suena a riesgo, la asociación se entera por correo (sin el
   // texto). La detección es la misma que enseña el aviso del 112 al escribir.
   if (fila && hayRiesgo(v.valor)) {
     const { error: e } = await supabase.rpc('avisar_riesgo_grupo', { p_mensaje: fila.id })

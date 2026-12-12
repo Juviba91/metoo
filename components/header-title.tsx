@@ -37,7 +37,6 @@ const TITLES: [test: (p: string) => boolean, title: string][] = [
   [(p) => p === '/dashboard/encuentros', 'Encuentros'],
   [(p) => p === '/dashboard/encuentros/nuevo', 'Convocar'],
   [(p) => p.startsWith('/dashboard/encuentros/'), 'Encuentro'],
-  [(p) => p.startsWith('/dashboard/asociacion/unirse/'), 'Equipo'],
   [(p) => p === '/asociaciones', 'Asociaciones'],
   [(p) => p.startsWith('/asociaciones/'), 'Asociación'],
   [(p) => p === '/admin', 'Admin'],

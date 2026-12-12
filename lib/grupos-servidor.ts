@@ -11,7 +11,7 @@ export async function cargarGrupo(grupoId: string, userId: string) {
     supabase.rpc('es_miembro_grupo', { p_grupo: grupoId }),
     supabase
       .from('grupos')
-      .select('id, nombre, descripcion, abierto, solicitud, aviso, aviso_en, bienvenida, organizacion_id, organizaciones(nombre, organizacion_equipo(profile_id)), hashtags(label)')
+      .select('id, nombre, descripcion, abierto, solicitud, aviso, aviso_en, bienvenida, organizacion_id, organizaciones(nombre), hashtags(label)')
       .eq('id', grupoId)
       .maybeSingle(),
     supabase.from('grupo_miembros').select('profile_id', { count: 'exact', head: true }).eq('grupo_id', grupoId).is('expulsado_en', null),
@@ -19,13 +19,9 @@ export async function cargarGrupo(grupoId: string, userId: string) {
 
   if (!grupo) return { dentro: false as const, grupo: null }
 
-  const org = grupo.organizaciones as unknown as { nombre: string; organizacion_equipo: { profile_id: string }[] | null } | null
-  const organizacion = org?.nombre ?? 'La asociación'
-  // Quién lleva el grupo además de la cuenta de la asociación (sale con su
-  // insignia). Solo lo ve quien está dentro: fuera, la política lo deja vacío.
-  const equipo = (org?.organizacion_equipo ?? []).map((e) => e.profile_id)
+  const organizacion = (grupo.organizaciones as unknown as { nombre: string } | null)?.nombre ?? 'La asociación'
   const tema = (grupo.hashtags as unknown as { label: string } | null)?.label ?? ''
-  const soyDueno = grupo.organizacion_id === userId || equipo.includes(userId)
+  const soyDueno = grupo.organizacion_id === userId
   const n = miembros ?? 0
   return {
     dentro: Boolean(dentro),
@@ -40,7 +36,6 @@ export async function cargarGrupo(grupoId: string, userId: string) {
       bienvenida: grupo.bienvenida,
       organizacionId: grupo.organizacion_id,
       organizacion,
-      equipo,
       tema,
       soyDueno,
       detalle: `#${tema} · ${organizacion} · ${n} ${n === 1 ? 'persona' : 'personas'}`,

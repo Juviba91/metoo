@@ -88,68 +88,6 @@ export async function actualizarFicha(datos: { web: string; email: string; descr
   return { success: true }
 }
 
-/** El enlace para invitar al equipo. Renovarlo deja sin valor el anterior. */
-export async function enlaceEquipo(renovar: boolean): Promise<{ codigo?: string; error?: string }> {
-  const user = await getUser()
-  if (!user) return { error: 'No autenticado' }
-
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('codigo_equipo', { p_renovar: renovar })
-  if (error || !data) {
-    console.error('codigo_equipo failed:', error)
-    return { error: mensajeDe(error, 'No se pudo preparar el enlace.') }
-  }
-  return { codigo: data as string }
-}
-
-/** La cuenta de la asociación saca a alguien de su equipo. */
-export async function quitarDelEquipo(perfilId: string): Promise<ResultadoAccion> {
-  const user = await getUser()
-  if (!user) return { error: 'No autenticado' }
-
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('quitar_del_equipo', { p_org: user.id, p_perfil: perfilId })
-  if (error) {
-    console.error('quitar_del_equipo failed:', error)
-    return { error: mensajeDe(error, 'No se pudo sacar del equipo.') }
-  }
-  rutas()
-  return { success: true }
-}
-
-/** Alguien del equipo se va. */
-export async function salirDelEquipo(organizacionId: string): Promise<ResultadoAccion> {
-  const user = await getUser()
-  if (!user) return { error: 'No autenticado' }
-
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('quitar_del_equipo', { p_org: organizacionId, p_perfil: user.id })
-  if (error) {
-    console.error('quitar_del_equipo failed:', error)
-    return { error: mensajeDe(error, 'No se pudo salir del equipo.') }
-  }
-  rutas()
-  revalidatePath('/dashboard/chats')
-  return { success: true }
-}
-
-/** Entrar en el equipo exige haber leído y aceptado lo que implica. */
-export async function unirseAEquipo(codigo: string, acepto: boolean): Promise<ResultadoAccion> {
-  const user = await getUser()
-  if (!user) return { error: 'No autenticado' }
-  if (!acepto) return { error: 'Para entrar tienes que aceptar cómo funciona el equipo.' }
-
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('unirse_a_equipo', { p_codigo: codigo })
-  if (error) {
-    console.error('unirse_a_equipo failed:', error)
-    return { error: mensajeDe(error, 'No se pudo entrar en el equipo.') }
-  }
-  rutas()
-  revalidatePath('/dashboard/chats')
-  redirect('/dashboard/grupos')
-}
-
 export async function guardarRecursos(lista: { titulo: string; url: string }[]): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -162,17 +100,5 @@ export async function guardarRecursos(lista: { titulo: string; url: string }[]):
     return { error: mensajeDe(error, 'No se pudo guardar.') }
   }
   rutas((await miAsociacion(user.id))?.slug)
-  return { success: true }
-}
-
-/** La insignia «Equipo de …» en el perfil: solo si la persona la activa. */
-export async function mostrarInsignia(organizacionId: string, mostrar: boolean): Promise<ResultadoAccion> {
-  const user = await getUser()
-  if (!user) return { error: 'No autenticado' }
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('mostrar_insignia', { p_org: organizacionId, p_mostrar: mostrar })
-  if (error) return { error: mensajeDe(error, 'No se pudo cambiar.') }
-  revalidatePath('/dashboard/grupos')
-  revalidatePath('/dashboard/perfil')
   return { success: true }
 }

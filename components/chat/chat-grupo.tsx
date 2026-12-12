@@ -15,8 +15,7 @@ const BOTON_ICONO = 'rounded-lg p-1.5 text-muted-foreground transition-colors ho
 
 /**
  * El chat de un grupo: varias personas, cada mensaje ajeno con su alias. Los de
- * la cuenta de la asociación salen con su nombre, y los de su equipo con su
- * alias y la insignia de la asociación. Quien modera ve también lo
+ * la asociación salen con su nombre y una etiqueta. Quien modera ve también lo
  * oculto (atenuado) y lo oculta o lo vuelve a mostrar; los demás reportan.
  */
 export function ChatGrupo({
@@ -25,7 +24,6 @@ export function ChatGrupo({
   soyDueno,
   organizacionId,
   organizacion,
-  equipo,
   nombres,
   mensajes,
 }: {
@@ -34,8 +32,6 @@ export function ChatGrupo({
   soyDueno: boolean
   organizacionId: string
   organizacion: string
-  /** Quién es del equipo de la asociación. */
-  equipo: string[]
   /** Alias de quien ha escrito, por id. */
   nombres: Record<string, string>
   mensajes: MensajeChat[]
@@ -61,10 +57,6 @@ export function ChatGrupo({
           m.autorId === organizacionId ? (
             <span className="flex items-center gap-1.5">
               {organizacion} <Etiqueta>Asociación</Etiqueta>
-            </span>
-          ) : equipo.includes(m.autorId) ? (
-            <span className="flex items-center gap-1.5">
-              {nombres[m.autorId] ?? 'Alguien'} <Etiqueta>{organizacion}</Etiqueta>
             </span>
           ) : (
             (nombres[m.autorId] ?? 'Alguien')
@@ -93,7 +85,7 @@ export function ChatGrupo({
         placeholder="Escribe al grupo..."
         nota={
           <>
-            {organizacion} y su equipo moderan este grupo. Aquí no hay profesionales. Si es urgente: <strong className="font-medium">112</strong>.
+            {organizacion} modera este grupo. Aquí no hay profesionales. Si es urgente: <strong className="font-medium">112</strong>.
           </>
         }
       />
