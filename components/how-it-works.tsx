@@ -1,4 +1,4 @@
-import { Search, MessageCircle, Eye, ShieldCheck } from 'lucide-react'
+import { Search, MessageCircle, Eye, ShieldCheck, Users, CalendarDays, AlertTriangle, EyeOff, FileText } from 'lucide-react'
 
 /**
  * Cómo funciona metoo, en cuatro puntos.
@@ -34,12 +34,56 @@ const PUNTOS = [
   },
 ]
 
-export function HowItWorks() {
+/**
+ * Lo mismo, para una cuenta de asociación: no busca ni acompaña, lleva grupos.
+ * Pautas concretas de qué hace cada cosa y qué se espera de la entidad.
+ */
+const PUNTOS_ASOCIACION = [
+  {
+    icon: Users,
+    titulo: 'Vuestros grupos, por tema',
+    texto:
+      'Creáis un grupo por tema y elegís cómo se entra: abierto, pidiendo entrar (lo aceptáis vosotros) o solo con enlace de invitación. Podéis fijar un aviso arriba, dejar un mensaje de bienvenida y lanzar encuestas.',
+  },
+  {
+    icon: ShieldCheck,
+    titulo: 'Moderáis vosotros',
+    texto:
+      'Podéis ocultar mensajes y sacar a alguien del grupo. El material que suban las personas queda pendiente hasta que lo reviséis. Entrad a los grupos con frecuencia: sin nadie moderando, un grupo se apaga.',
+  },
+  {
+    icon: AlertTriangle,
+    titulo: 'Si alguien está en riesgo',
+    texto:
+      'Si alguien escribe algo que suena a riesgo, os llega un correo con el aviso. Abrid el grupo enseguida. Si hay peligro inmediato, 112; para pensamientos de quitarse la vida, 024 (24 horas).',
+  },
+  {
+    icon: EyeOff,
+    titulo: 'Anonimato siempre',
+    texto:
+      'No pidáis nombre, foto ni datos que identifiquen a nadie, ni dentro ni fuera de metoo. Lo que se escribe en los grupos es confidencial. El informe de actividad sale sin nombres.',
+  },
+  {
+    icon: CalendarDays,
+    titulo: 'Encuentros con plazas',
+    texto:
+      'Convocad encuentros con fecha y plazas; la gente se apunta desde el grupo. Si cambia algo, cancelad el encuentro: se avisa a quien se había apuntado.',
+  },
+  {
+    icon: FileText,
+    titulo: 'Ficha pública e informe',
+    texto:
+      'Vuestra ficha en metoo es pública y se encuentra en Google: cuidad el nombre, la descripción y el correo de contacto. El informe de actividad, por meses y en PDF, sirve para la memoria o una subvención.',
+  },
+]
+
+export function HowItWorks({ variante = 'persona' }: { variante?: 'persona' | 'asociacion' }) {
+  const puntos = variante === 'asociacion' ? PUNTOS_ASOCIACION : PUNTOS
   return (
     <section>
       <h2 className="mb-4 text-sm font-semibold">Cómo funciona metoo</h2>
       <ul className="space-y-4">
-        {PUNTOS.map(({ icon: Icon, titulo, texto }) => (
+        {puntos.map(({ icon: Icon, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">
             <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div>

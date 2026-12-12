@@ -1,7 +1,7 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { HandHeart, Pencil } from 'lucide-react'
+import { ExternalLink, HandHeart, Pencil } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ProfileCard } from '@/components/profile-card'
@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import { Pagina } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -40,6 +41,56 @@ export default async function PerfilPage() {
   const hashtags = ((profile.profile_hashtags ?? []) as any[])
     .filter((ph) => ph.hashtags)
     .map((ph) => ({ ...ph.hashtags, role: ph.role }))
+
+  // La cuenta de una asociación no busca ni acompaña: lleva grupos. Su perfil es
+  // su ficha, con sus temas, y no lleva nada de lo que es para personas (ofrecer
+  // ayuda, pasar al otro lado, cómo acompañar).
+  const org = await miAsociacion(user.id)
+  if (org) {
+    const { data: temasOrg } = await supabase
+      .from('organizacion_temas')
+      .select('hashtags(id, label)')
+      .eq('organizacion_id', user.id)
+    const temas = ((temasOrg ?? []) as any[]).map((t) => t.hashtags).filter(Boolean)
+
+    return (
+      <MarcoApp burbuja>
+        <Pagina abajo="burbuja">
+          <div>
+            <p className="mb-3 text-sm text-muted-foreground">Así os ve la gente en metoo.</p>
+            <ProfileCard
+              perfil={{ ...profile, hashtags: temas }}
+              etiqueta="🏛️ Asociación"
+              mostrarEtapaYModos={false}
+            >
+              {org.estado === 'aprobada' && org.slug ? (
+                <Link
+                  href={`/asociaciones/${org.slug}`}
+                  className={cn(buttonVariants({ variant: 'outline' }), 'w-full gap-2')}
+                >
+                  <ExternalLink className="size-4" /> Ver la ficha pública
+                </Link>
+              ) : (
+                <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+                  Tendréis ficha pública en cuanto aprobemos el alta.
+                </p>
+              )}
+              <Link
+                href="/dashboard/asociacion"
+                className={cn(buttonVariants({ variant: 'outline' }), 'w-full gap-2')}
+              >
+                <Pencil className="size-4" /> Editar la ficha
+              </Link>
+            </ProfileCard>
+          </div>
+
+          <div className="border-t border-border/60 pt-8">
+            <HowItWorks variante="asociacion" />
+          </div>
+        </Pagina>
+      </MarcoApp>
+    )
+  }
 
   const lados = ladosDe(profile.role, profile.profile_hashtags ?? [])
   const doble = esDoble(lados)
