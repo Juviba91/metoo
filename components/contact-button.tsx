@@ -12,10 +12,13 @@ export function ContactButton({
   volunteerId,
   alreadySent,
   connectionId: initialConnectionId,
+  etiqueta = 'Contactar',
 }: {
   volunteerId: string
   alreadySent: boolean
   connectionId?: string
+  /** Lo que dice el botón: «Contactar» (quien busca) o «Escribir» (quien acompaña). */
+  etiqueta?: string
 }) {
   const [connectionId, setConnectionId] = useState<string | undefined>(initialConnectionId)
   const [sent, setSent] = useState(alreadySent)
@@ -63,7 +66,7 @@ export function ContactButton({
     <>
       <Button size="sm" className="w-full gap-1.5" onClick={handleClick} disabled={loading}>
         {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Heart className="size-3.5" />}
-        {loading ? 'Enviando...' : 'Contactar'}
+        {loading ? 'Enviando...' : etiqueta}
       </Button>
       <MensajeError pequeno className="mt-1 text-center">{error}</MensajeError>
     </>

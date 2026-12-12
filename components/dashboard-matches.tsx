@@ -252,29 +252,13 @@ export function DashboardMatches({
                   )}
 
                   <div className="mt-auto flex flex-col gap-2">
-                    {role === 'seeker' ? (
-                      <ContactButton
-                        volunteerId={match.id}
-                        alreadySent={!!connectedTo[match.id]}
-                        connectionId={connectedTo[match.id]}
-                      />
-                    ) : connectedTo[match.id] ? (
-                      <Link
-                        href={`/dashboard/chat/${connectedTo[match.id]}`}
-                        className="flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-80"
-                      >
-                        Ver conversación →
-                      </Link>
-                    ) : (
-                      <div className="space-y-1">
-                        <div className="flex w-full items-center justify-center rounded-lg border border-border py-2 text-sm text-muted-foreground">
-                          Esperando contacto
-                        </div>
-                        <p className="text-center text-xs text-muted-foreground/70">
-                          Esta persona aún no te ha escrito. Las personas que buscan apoyo inician el contacto.
-                        </p>
-                      </div>
-                    )}
+                    {/* Los dos lados pueden abrir la conversación; la acepta la otra persona. */}
+                    <ContactButton
+                      volunteerId={match.id}
+                      alreadySent={!!connectedTo[match.id]}
+                      connectionId={connectedTo[match.id]}
+                      etiqueta={role === 'seeker' ? 'Contactar' : 'Escribir'}
+                    />
                     <Link
                       href={`/dashboard/perfil/${match.id}`}
                       className="text-center text-xs text-muted-foreground hover:text-foreground hover:underline"

@@ -2,11 +2,14 @@ import { describe, it, expect } from 'vitest'
 import {
   candidatosPara,
   conversacionesVisiblesDe,
+  destinatarioDe,
   esDoble,
+  ladoConElQueAbre,
   ladosDe,
   otraPersonaDe,
   puedeIniciar,
   puedenConectar,
+  quienAbrio,
   rolEn,
   temasDelLado,
   temasVisibles,
@@ -41,9 +44,28 @@ describe('ladosDe', () => {
 })
 
 describe('quién puede escribir a quién', () => {
-  it('quien busca inicia con quien acompaña, y no al revés', () => {
+  it('quien busca puede abrir con quien acompaña, y quien acompaña con quien busca', () => {
     expect(puedeIniciar(solo('seeker'), solo('volunteer'))).toBe(true)
-    expect(puedeIniciar(solo('volunteer'), solo('seeker'))).toBe(false)
+    expect(puedeIniciar(solo('volunteer'), solo('seeker'))).toBe(true)
+  })
+
+  it('con qué lado abre cada uno: se prefiere el de siempre (busco, el otro acompaña)', () => {
+    expect(ladoConElQueAbre(solo('seeker'), solo('volunteer'))).toBe('seeker')
+    expect(ladoConElQueAbre(solo('volunteer'), solo('seeker'))).toBe('volunteer')
+    expect(ladoConElQueAbre(doble, doble)).toBe('seeker')
+    expect(ladoConElQueAbre(solo('seeker'), solo('seeker'))).toBeNull()
+    expect(ladoConElQueAbre(solo('volunteer'), solo('volunteer'))).toBeNull()
+  })
+
+  it('la solicitud la responde la otra persona, la haya abierto quien la haya abierto', () => {
+    const abreBusca = { seeker_id: 's', volunteer_id: 'v', abre_voluntario: false }
+    const abreAcompana = { seeker_id: 's', volunteer_id: 'v', abre_voluntario: true }
+    expect(destinatarioDe(abreBusca)).toBe('v')
+    expect(quienAbrio(abreBusca)).toBe('s')
+    expect(destinatarioDe(abreAcompana)).toBe('s')
+    expect(quienAbrio(abreAcompana)).toBe('v')
+    // Las filas de antes no tienen la columna: las abrió quien busca.
+    expect(destinatarioDe({ seeker_id: 's', volunteer_id: 'v' })).toBe('v')
   })
 
   it('dos del mismo lado no se pueden escribir', () => {

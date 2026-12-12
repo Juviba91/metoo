@@ -33,6 +33,17 @@ describe('conversacionesVisibles', () => {
     expect(visibles.map((c) => c.id)).toEqual(['a', 'b'])
   })
 
+  it('si la abrió quien acompaña, es a él a quien no se le enseña la rechazada', () => {
+    const abiertas = [
+      { ...conexion('a', 'accepted'), abre_voluntario: true },
+      { ...conexion('b', 'rejected'), abre_voluntario: true },
+    ]
+
+    // Quien la abrió (el voluntario) no ve el rechazo; quien rechazó (quien busca) sí.
+    expect(conversacionesVisibles(abiertas, 'volunteer', []).map((c) => c.id)).toEqual(['a'])
+    expect(conversacionesVisibles(abiertas, 'seeker', []).map((c) => c.id)).toEqual(['a', 'b'])
+  })
+
   it('esconde las de gente bloqueada, mire quien mire', () => {
     const conexiones = [conexion('a', 'accepted')]
 

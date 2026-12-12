@@ -16,9 +16,9 @@ const PUNTOS = [
   },
   {
     icon: MessageCircle,
-    titulo: 'Quien busca apoyo da el primer paso',
+    titulo: 'Cualquiera puede dar el primer paso',
     texto:
-      'La conversación la inicia siempre quien necesita ayuda. El voluntario la acepta al responder, y a partir de ahí habláis en privado.',
+      'Puede escribir primero quien busca apoyo o quien acompaña. La otra persona decide si acepta, y a partir de ahí habláis en privado. Si no quiere, no pasa nada: no se le insiste.',
   },
   {
     icon: Eye,

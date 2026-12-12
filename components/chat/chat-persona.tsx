@@ -6,7 +6,12 @@ import { X } from 'lucide-react'
 import { sendMessage, markConnectionRead, reportUser } from '@/app/dashboard/actions'
 import { BotonReportar } from '@/components/boton-reportar'
 import { PautasChat } from '@/components/pautas-chat'
-import { FRASES_APERTURA, FRASES_RESPUESTA } from '@/lib/frases-chat'
+import {
+  FRASES_APERTURA,
+  FRASES_APERTURA_VOLUNTARIO,
+  FRASES_RESPUESTA,
+  FRASES_RESPUESTA_BUSCA,
+} from '@/lib/frases-chat'
 import { aMensajeChat } from '@/lib/conversaciones'
 import type { MensajeChat } from '@/lib/mensajes'
 import { CabeceraChat } from './cabecera-chat'
@@ -31,6 +36,7 @@ export function ChatPersona({
   otraSeFue,
   estado: estadoServidor,
   soyVoluntario,
+  soyQuienResponde,
 }: {
   conexionId: string
   mensajes: MensajeChat[]
@@ -40,7 +46,10 @@ export function ChatPersona({
   /** La otra persona se dio de baja: queda para leer, no para escribir. */
   otraSeFue: boolean
   estado: Estado
+  /** Mi lado en esta conversación (no el de mi cuenta). */
   soyVoluntario: boolean
+  /** La solicitud me la hicieron a mí: al responder, la acepto. */
+  soyQuienResponde: boolean
 }) {
   // Responder acepta la solicitud: se ve al momento, sin esperar al servidor.
   // Lo que diga el servidor manda en cuanto deja de estar pendiente.
@@ -89,7 +98,7 @@ export function ChatPersona({
 
       {estado === 'pending' && (
         <div className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-          {soyVoluntario ? 'Al responder aceptarás esta solicitud automáticamente.' : 'Tu solicitud está pendiente de respuesta.'}
+          {soyQuienResponde ? 'Al responder aceptarás esta solicitud automáticamente.' : 'Tu solicitud está pendiente de respuesta.'}
         </div>
       )}
 
@@ -99,7 +108,7 @@ export function ChatPersona({
         enviar={async (texto) => {
           const res = await sendMessage(conexionId, texto)
           if (res.error) return { error: res.error }
-          if (soyVoluntario) setAceptadaAqui(true)
+          if (soyQuienResponde) setAceptadaAqui(true)
           return { mensaje: res.message ? aMensajeChat.persona(res.message) : undefined }
         }}
         alVer={() => markConnectionRead(conexionId)}
@@ -115,8 +124,14 @@ export function ChatPersona({
         // El chat vacío es justo cuando sirven: antes de la primera frase.
         vacio={<PautasChat rol={rol} />}
         sugerencias={{
-          titulo: soyVoluntario ? 'Para contestar, si te ayuda:' : 'Para empezar, si te ayuda:',
-          frases: soyVoluntario ? FRASES_RESPUESTA : FRASES_APERTURA,
+          titulo: soyQuienResponde ? 'Para contestar, si te ayuda:' : 'Para empezar, si te ayuda:',
+          frases: soyQuienResponde
+            ? soyVoluntario
+              ? FRASES_RESPUESTA
+              : FRASES_RESPUESTA_BUSCA
+            : soyVoluntario
+              ? FRASES_APERTURA_VOLUNTARIO
+              : FRASES_APERTURA,
         }}
         cerrada={
           otraSeFue ? (

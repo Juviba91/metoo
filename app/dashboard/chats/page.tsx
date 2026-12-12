@@ -57,7 +57,7 @@ export default async function ChatsPage() {
   const connectionsQuery = supabase
     .from('connections')
     .select(
-      'id, status, seeker_id, volunteer_id, seeker_last_read_at, volunteer_last_read_at, seeker:seeker_id(alias, city, deleted_at), volunteer:volunteer_id(alias, city, deleted_at)',
+      'id, status, seeker_id, volunteer_id, abre_voluntario, seeker_last_read_at, volunteer_last_read_at, seeker:seeker_id(alias, city, deleted_at), volunteer:volunteer_id(alias, city, deleted_at)',
     )
     .or(`seeker_id.eq.${user.id},volunteer_id.eq.${user.id}`)
     .order('created_at', { ascending: false })

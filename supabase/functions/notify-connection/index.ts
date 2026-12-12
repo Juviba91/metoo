@@ -12,8 +12,11 @@ const FROM_EMAIL = Deno.env.get('FROM_EMAIL') ?? 'metoo <onboarding@resend.dev>'
 /**
  * Un único webhook sobre `connections` cubre las dos mitades de la conversación:
  *
- * - INSERT  → alguien pide apoyo. Se avisa al voluntario.
- * - UPDATE  → el voluntario acepta. Se avisa a quien lo pidió.
+ * - INSERT  → alguien abre la conversación. Se avisa a la otra persona.
+ * - UPDATE  → quien la recibió acepta. Se avisa a quien la abrió.
+ *
+ * La abre quien busca apoyo (`abre_voluntario` = false) o quien acompaña (true);
+ * `seeker_id` y `volunteer_id` son el lado de cada uno, no quién la abrió.
  *
  * Sin la segunda, quien pide apoyo no se entera de que le han aceptado hasta
  * que vuelve a abrir la app por su cuenta, que es justo lo que no va a hacer
@@ -49,37 +52,56 @@ Deno.serve(async (req: Request) => {
   return new Response('ok', { status: 200 })
 })
 
-/** Solicitud nueva: se avisa al voluntario de que alguien le ha escrito. */
+/** Solicitud nueva: se avisa a quien la recibe de que alguien le ha escrito. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function avisarSolicitud(supabase: any, conexion: any) {
-  const { data: seeker, error: seekerError } = await supabase
+  const abreVoluntario = conexion.abre_voluntario === true
+  const quienAbre = abreVoluntario ? conexion.volunteer_id : conexion.seeker_id
+  const destinatario = abreVoluntario ? conexion.seeker_id : conexion.volunteer_id
+
+  if (await hayBloqueo(supabase, quienAbre, destinatario)) {
+    return new Response('blocked', { status: 200 })
+  }
+
+  const { data: remitente, error: remitenteError } = await supabase
     .from('profiles')
     .select('alias')
-    .eq('id', conexion.seeker_id)
+    .eq('id', quienAbre)
     .single()
 
-  if (seekerError) {
-    console.error('Seeker not found:', seekerError)
-    return new Response('Seeker not found', { status: 200 })
+  if (remitenteError) {
+    console.error('Remitente not found:', remitenteError)
+    return new Response('Sender not found', { status: 200 })
   }
 
-  const { data: { user: volunteer }, error: volunteerError } =
-    await supabase.auth.admin.getUserById(conexion.volunteer_id)
-  if (volunteerError || !volunteer?.email) {
-    console.error('Volunteer not found:', volunteerError)
-    return new Response('No volunteer email', { status: 200 })
+  const { data: { user: receptor }, error: receptorError } =
+    await supabase.auth.admin.getUserById(destinatario)
+  if (receptorError || !receptor?.email) {
+    console.error('Destinatario not found:', receptorError)
+    return new Response('No recipient email', { status: 200 })
   }
 
-  const alias = seeker?.alias ?? 'Alguien'
+  const alias = remitente?.alias ?? 'Alguien'
   // El alias lo elige el usuario: se escapa antes de meterlo en el HTML
   const aliasSeguro = escapeHtml(alias)
 
+  // Quien busca apoyo recibe algo más suave: no hay nada que hacer con prisa y
+  // no se cuenta el contenido, solo que alguien ha escrito.
   const result = await deliverEmail(supabase, RESEND_API_KEY, {
-    to: volunteer.email,
+    to: receptor.email,
     from: FROM_EMAIL,
-    recipientUserId: conexion.volunteer_id,
-    subject: `${alias} quiere conectar contigo en metoo`,
-    html: `
+    recipientUserId: destinatario,
+    subject: abreVoluntario
+      ? `${alias} te ha escrito en metoo`
+      : `${alias} quiere conectar contigo en metoo`,
+    html: abreVoluntario
+      ? `
+      <p>Hola,</p>
+      <p><strong>${aliasSeguro}</strong>, que ha pasado por algo parecido, te ha escrito en metoo.</p>
+      <p>Entra a la app cuando quieras para aceptar o rechazar. Si no te apetece hablar, puedes rechazar sin más.</p>
+      <p><a href="${APP_URL}/dashboard">Ver solicitud →</a></p>
+    `
+      : `
       <p>Hola,</p>
       <p><strong>${aliasSeguro}</strong> ha pedido contactar contigo en metoo.</p>
       <p>Entra a la app para aceptar o rechazar la solicitud.</p>
@@ -94,18 +116,21 @@ async function avisarSolicitud(supabase: any, conexion: any) {
   return new Response('ok', { status: 200 })
 }
 
-/** El voluntario ha aceptado: se avisa a quien pidió el apoyo. */
+/** Quien recibió la solicitud ha aceptado: se avisa a quien la abrió. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function avisarAceptacion(supabase: any, conexion: any) {
-  // Si el voluntario acepta respondiendo, `sendMessage` inserta el mensaje
-  // antes de marcar la conexión como aceptada. Cuando eso ha pasado, el correo
-  // de mensaje nuevo ya cuenta lo mismo: dos avisos
-  // seguidos por lo mismo sobrarían.
+  const abreVoluntario = conexion.abre_voluntario === true
+  const quienAbrio = abreVoluntario ? conexion.volunteer_id : conexion.seeker_id
+  const quienAcepta = abreVoluntario ? conexion.seeker_id : conexion.volunteer_id
+
+  // Si acepta respondiendo, `sendMessage` inserta el mensaje antes de marcar la
+  // conexión como aceptada. Cuando eso ha pasado, el correo de mensaje nuevo ya
+  // cuenta lo mismo: dos avisos seguidos por lo mismo sobrarían.
   const { data: yaEscribio } = await supabase
     .from('messages')
     .select('id')
     .eq('connection_id', conexion.id)
-    .eq('sender_id', conexion.volunteer_id)
+    .eq('sender_id', quienAcepta)
     .limit(1)
     .maybeSingle()
 
@@ -115,37 +140,39 @@ async function avisarAceptacion(supabase: any, conexion: any) {
     return new Response('blocked', { status: 200 })
   }
 
-  const { data: volunteer, error: volunteerError } = await supabase
+  const { data: acepta, error: aceptaError } = await supabase
     .from('profiles')
     .select('alias')
-    .eq('id', conexion.volunteer_id)
+    .eq('id', quienAcepta)
     .single()
 
-  if (volunteerError) {
-    console.error('Volunteer profile not found:', volunteerError)
-    return new Response('Volunteer not found', { status: 200 })
+  if (aceptaError) {
+    console.error('Perfil de quien acepta not found:', aceptaError)
+    return new Response('Acceptor not found', { status: 200 })
   }
 
-  const { data: { user: seeker }, error: seekerError } =
-    await supabase.auth.admin.getUserById(conexion.seeker_id)
-  if (seekerError || !seeker?.email) {
-    console.error('Seeker not found:', seekerError)
-    return new Response('No seeker email', { status: 200 })
+  const { data: { user: origen }, error: origenError } =
+    await supabase.auth.admin.getUserById(quienAbrio)
+  if (origenError || !origen?.email) {
+    console.error('Quien abrió not found:', origenError)
+    return new Response('No sender email', { status: 200 })
   }
 
-  const alias = volunteer?.alias ?? 'Un voluntario'
+  const alias = acepta?.alias ?? (abreVoluntario ? 'Alguien' : 'Un voluntario')
   const aliasSeguro = escapeHtml(alias)
   const chatUrl = `${APP_URL}/dashboard/chat/${conexion.id}`
 
   const result = await deliverEmail(supabase, RESEND_API_KEY, {
-    to: seeker.email,
+    to: origen.email,
     from: FROM_EMAIL,
-    recipientUserId: conexion.seeker_id,
-    subject: `${alias} ha aceptado acompañarte en metoo`,
+    recipientUserId: quienAbrio,
+    subject: abreVoluntario
+      ? `${alias} ha aceptado hablar contigo en metoo`
+      : `${alias} ha aceptado acompañarte en metoo`,
     html: `
       <p>Hola,</p>
       <p><strong>${aliasSeguro}</strong> ha aceptado tu solicitud. Ya podéis hablar.</p>
-      <p>No hay prisa ni forma correcta de empezar: cuenta lo que te apetezca contar.</p>
+      ${abreVoluntario ? '' : '<p>No hay prisa ni forma correcta de empezar: cuenta lo que te apetezca contar.</p>'}
       <p><a href="${chatUrl}">Abrir la conversación →</a></p>
     `,
   })

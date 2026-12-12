@@ -206,6 +206,44 @@ describe('requestConnection: cada cual solo escribe del lado que le toca', () =>
     expect(mock.didCall('connections', 'insert')).toBe(false)
   })
 
+  it('quien acompaña puede escribir a quien busca: la fila lleva cada uno en su lado y marca que la abrió él', async () => {
+    const mock = setup({
+      user: { id: 'vol-1' },
+      responses: {
+        'profiles.select': { data: [ELLA_ACOMPANA, YO_BUSCO] },
+        'connections.select': { data: null },
+        'connections.insert': { data: { id: 'conn-nueva' } },
+      },
+    })
+
+    const res = await requestConnection('seeker-1')
+
+    expect(res).toEqual({ success: true, connectionId: 'conn-nueva' })
+    expect(mock.payloadOf('connections', 'insert')).toMatchObject({
+      seeker_id: 'seeker-1',
+      volunteer_id: 'vol-1',
+      abre_voluntario: true,
+      status: 'pending',
+    })
+  })
+
+  it('quien busca sigue abriendo con su lado de siempre', async () => {
+    const mock = setup({
+      responses: {
+        'connections.select': { data: null },
+        'connections.insert': { data: { id: 'conn-nueva' } },
+      },
+    })
+
+    await requestConnection('vol-1')
+
+    expect(mock.payloadOf('connections', 'insert')).toMatchObject({
+      seeker_id: 'seeker-1',
+      volunteer_id: 'vol-1',
+      abre_voluntario: false,
+    })
+  })
+
   it('quien busca no puede iniciar con quien también busca', async () => {
     const mock = setup({
       responses: {

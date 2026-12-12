@@ -6,7 +6,7 @@ import { BlockButton } from '@/components/block-button'
 import { isUserBlocked, canInteractWith } from '@/app/safety/actions'
 import { ProfileCard } from '@/components/profile-card'
 import { GuiasDePerfil } from '@/components/guias-de-perfil'
-import { ladosDe, puedeIniciar, puedenConectar, temasVisibles } from '@/lib/lados'
+import { ladoConElQueAbre, ladosDe, puedenConectar, temasVisibles } from '@/lib/lados'
 import type { Metadata } from 'next'
 import { Pagina, Volver } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -111,19 +111,19 @@ export default async function PublicProfilePage({
             >
               Ver conversación →
             </Link>
-          ) : puedeIniciar(ladosViewer, ladosOtro) ? (
+          ) : ladoConElQueAbre(ladosViewer, ladosOtro) ? (
             profile.is_active ? (
-              <ContactButton volunteerId={id} alreadySent={false} />
+              <ContactButton
+                volunteerId={id}
+                alreadySent={false}
+                etiqueta={ladoConElQueAbre(ladosViewer, ladosOtro) === 'volunteer' ? 'Escribir' : 'Contactar'}
+              />
             ) : (
               <div className="flex w-full items-center justify-center rounded-lg border border-border py-2 text-sm text-muted-foreground">
                 No disponible en este momento
               </div>
             )
-          ) : (
-            <div className="flex w-full items-center justify-center rounded-lg border border-border py-2 text-sm text-muted-foreground">
-              Esperando contacto
-            </div>
-          )}
+          ) : null}
           <BlockButton userId={id} isBlocked={isBlocked} />
         </ProfileCard>
 
