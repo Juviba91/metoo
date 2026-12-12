@@ -235,6 +235,7 @@ export type Database = {
       }
       connections: {
         Row: {
+          abre_voluntario: boolean
           category_id: string | null
           created_at: string
           id: string
@@ -247,6 +248,7 @@ export type Database = {
           volunteer_last_read_at: string | null
         }
         Insert: {
+          abre_voluntario?: boolean
           category_id?: string | null
           created_at?: string
           id?: string
@@ -259,6 +261,7 @@ export type Database = {
           volunteer_last_read_at?: string | null
         }
         Update: {
+          abre_voluntario?: boolean
           category_id?: string | null
           created_at?: string
           id?: string

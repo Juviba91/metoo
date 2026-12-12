@@ -12,6 +12,7 @@ import {
   candidatosPara,
   contrario,
   conversacionesVisiblesDe,
+  destinatarioDe,
   ladosDe,
   otraPersonaDe,
   temasDelLado,
@@ -90,7 +91,7 @@ export default async function DashboardPage({
     supabase
       .from('connections')
       .select(
-        'id, status, seeker_id, volunteer_id, seeker:seeker_id(alias, city, deleted_at, bio, profile_hashtags(hashtag_id, role, hashtags(id, slug, label))), volunteer:volunteer_id(alias, city, deleted_at)',
+        'id, status, seeker_id, volunteer_id, abre_voluntario, seeker:seeker_id(alias, city, deleted_at, bio, profile_hashtags(hashtag_id, role, hashtags(id, slug, label))), volunteer:volunteer_id(alias, city, deleted_at, bio, profile_hashtags(hashtag_id, role, hashtags(id, slug, label)))',
       )
       .or(`seeker_id.eq.${user.id},volunteer_id.eq.${user.id}`)
       .order('created_at', { ascending: false }),
@@ -171,12 +172,12 @@ export default async function DashboardPage({
   // Solo para saber si falta añadir temas al perfil.
   const ownHashtags = (profile.profile_hashtags as any[])?.filter((ph: any) => ph.hashtags) ?? []
 
-  // Una solicitud sin contestar (soy voluntario y quien escribe sigue en metoo)
+  // Una solicitud sin contestar (me la hicieron a mí y quien escribe sigue en metoo)
   // pide una acción; el resto son conversaciones. Mezcladas, la solicitud se
   // perdía entre las demás tarjetas.
   const esSolicitud = (c: any) =>
     c.status === 'pending' &&
-    otraPersonaDe(c, user.id).rol === 'volunteer' &&
+    destinatarioDe(c) === user.id &&
     !otraPersonaDe(c, user.id).ficha?.deleted_at
   const solicitudes = (visibleConnections as any[]).filter(esSolicitud)
   const conversaciones = (visibleConnections as any[]).filter((c) => !esSolicitud(c))
@@ -252,12 +253,12 @@ export default async function DashboardPage({
             <div className="grid gap-3 sm:grid-cols-2">
               {(solicitudes as any[]).map((conn) => {
                 // Mi lado en ESTA conversación, que no es el de mi cuenta.
-                const { ficha: other, rol: miRol } = otraPersonaDe(conn, user.id)
+                const { ficha: other } = otraPersonaDe(conn, user.id)
                 const seFue = Boolean(other?.deleted_at)
                 // Una solicitud de quien ya no está no se puede aceptar: se
                 // enseña la conversación, pero sin botones que no hacen nada.
                 const isPendingVolunteer =
-                  conn.status === 'pending' && miRol === 'volunteer' && !seFue
+                  conn.status === 'pending' && destinatarioDe(conn) === user.id && !seFue
 
                 if (isPendingVolunteer) {
                   const seekerTags = ((other as any)?.profile_hashtags ?? [])

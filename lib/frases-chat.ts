@@ -23,3 +23,20 @@ export const FRASES_RESPUESTA = [
   'Hola. Siento mucho que estés pasando por esto. Cuéntame lo que quieras, sin prisa.',
   'Hola. Me alegra que hayas escrito. ¿Cómo estás hoy?',
 ] as const
+
+/**
+ * Quien acompaña abre la conversación. Sin presionar: la otra persona decide si
+ * la acepta, y la frase tiene que dejarlo claro.
+ */
+export const FRASES_APERTURA_VOLUNTARIO = [
+  'Hola. Yo pasé por algo parecido a lo tuyo. Si te apetece hablar, aquí estoy; y si no, no pasa nada.',
+  'Hola. No tienes que contestar si no te apetece. Solo quería que supieras que hay alguien que lo ha vivido.',
+  'Hola. Si en algún momento quieres hablar con alguien que ha pasado por esto, cuenta conmigo.',
+] as const
+
+/** Quien busca apoyo contesta a alguien que le ha escrito primero. */
+export const FRASES_RESPUESTA_BUSCA = [
+  'Hola, gracias por escribirme. Ahora mismo estoy pasando por algo parecido y me viene bien hablar.',
+  'Hola. Gracias por acercarte. No sé muy bien por dónde empezar.',
+  'Hola, gracias. ¿Cómo fueron para ti los primeros días?',
+] as const

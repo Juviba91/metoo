@@ -9,6 +9,8 @@ export type ConexionListada = {
   status: string
   seeker_id?: string | null
   volunteer_id?: string | null
+  /** Quién la abrió: true = quien acompaña; false (o ausente) = quien busca. */
+  abre_voluntario?: boolean | null
   seeker?: ParteConexion
   volunteer?: ParteConexion
 }
@@ -54,13 +56,13 @@ export function conversacionAbierta(conexion: ConexionListada, rol: Rol): boolea
  *
  * 1. Fuera las de gente bloqueada, en cualquiera de los dos sentidos.
  *
- * 2. A quien busca apoyo no se le enseñan las rechazadas. `requestConnection`
- *    ya evita nombrar el rechazo a propósito —«Esta persona no está disponible
- *    ahora mismo»—, pero luego le quedaba en el inicio una tarjeta roja que
- *    ponía «Cerrada», para siempre y sin nada que hacer con ella. El cuidado de
- *    no señalar a nadie se perdía en la pantalla siguiente.
+ * 2. A quien abrió la conversación no se le enseñan las rechazadas.
+ *    `requestConnection` ya evita nombrar el rechazo a propósito —«Esta persona
+ *    no está disponible ahora mismo»—, pero luego le quedaba en el inicio una
+ *    tarjeta roja que ponía «Cerrada», para siempre y sin nada que hacer con
+ *    ella. El cuidado de no señalar a nadie se perdía en la pantalla siguiente.
  *
- *    Al voluntario sí se le siguen enseñando: es una decisión que tomó él.
+ *    A quien rechazó sí se le siguen enseñando: es una decisión que tomó él.
  *
  * Que la otra persona se haya dado de baja NO esconde nada: justo lo que se
  * busca es que la conversación siga ahí, con su aviso, en vez de desaparecer.
@@ -73,7 +75,8 @@ export function conversacionesVisibles<T extends ConexionListada>(
   const bloqueados = new Set(ocultos)
 
   return conexiones.filter((conexion) => {
-    if (rol === 'seeker' && conexion.status === 'rejected') return false
+    const quienAbrio: Rol = conexion.abre_voluntario ? 'volunteer' : 'seeker'
+    if (rol === quienAbrio && conexion.status === 'rejected') return false
 
     const otro = otraParte(conexion, rol)
     return !otro || !bloqueados.has(otro)

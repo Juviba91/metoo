@@ -79,7 +79,7 @@ export async function avisarSolicitud(connectionId: string, deId: string, paraId
   const alias = await aliasDe(deId)
   await enviarPush(paraId, {
     titulo: 'Alguien quiere hablar contigo',
-    cuerpo: `${alias} te ha pedido contacto en metoo`,
+    cuerpo: `${alias} quiere hablar contigo en metoo`,
     url: `/dashboard/chat/${connectionId}`,
     etiqueta: `chat-${connectionId}`,
   })

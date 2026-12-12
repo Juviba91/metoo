@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { avisarMensaje, avisarSolicitud, enSegundoPlano } from '@/lib/push'
 import { checkRateLimit, canInteractWith } from '@/app/safety/actions'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
-import { ladosDe, puedeIniciar, type Rol } from '@/lib/lados'
+import { destinatarioDe, ladoConElQueAbre, ladosDe, type Rol } from '@/lib/lados'
 import type { ResultadoAccion } from '@/lib/acciones'
 
 export async function acceptConnection(connectionId: string): Promise<void> {
@@ -15,11 +15,19 @@ export async function acceptConnection(connectionId: string): Promise<void> {
   const user = await getUser()
   if (!user) return
 
+  // Responde quien RECIBE la solicitud, la haya abierto quien busca apoyo o quien
+  // acompaña. La RLS lo impone también; esto evita un UPDATE vacío en silencio.
+  const { data: conn } = await supabase
+    .from('connections')
+    .select('seeker_id, volunteer_id, abre_voluntario')
+    .eq('id', connectionId)
+    .maybeSingle()
+  if (!conn || destinatarioDe(conn) !== user.id) return
+
   const { error } = await supabase
     .from('connections')
     .update({ status: 'accepted' })
     .eq('id', connectionId)
-    .eq('volunteer_id', user.id)
 
   if (error) {
     console.error('Error accepting connection:', error)
@@ -35,11 +43,19 @@ export async function rejectConnection(connectionId: string): Promise<void> {
   const user = await getUser()
   if (!user) return
 
+  // Responde quien RECIBE la solicitud, la haya abierto quien busca apoyo o quien
+  // acompaña. La RLS lo impone también; esto evita un UPDATE vacío en silencio.
+  const { data: conn } = await supabase
+    .from('connections')
+    .select('seeker_id, volunteer_id, abre_voluntario')
+    .eq('id', connectionId)
+    .maybeSingle()
+  if (!conn || destinatarioDe(conn) !== user.id) return
+
   const { error } = await supabase
     .from('connections')
     .update({ status: 'rejected' })
     .eq('id', connectionId)
-    .eq('volunteer_id', user.id)
 
   if (error) {
     console.error('Error rejecting connection:', error)
@@ -50,14 +66,15 @@ export async function rejectConnection(connectionId: string): Promise<void> {
   revalidatePath('/dashboard/chats')
 }
 
-export async function requestConnection(volunteerId: string) {
+/** Abre una conversación con `otraId`: la acepta o la rechaza esa persona. */
+export async function requestConnection(otraId: string) {
   const supabase = await createClient()
   const user = await getUser()
 
   if (!user) return { error: 'No autenticado' }
-  if (user.id === volunteerId) return { error: 'No puedes contactarte a ti mismo' }
+  if (user.id === otraId) return { error: 'No puedes contactarte a ti mismo' }
 
-  if (!(await canInteractWith(volunteerId))) {
+  if (!(await canInteractWith(otraId))) {
     return { error: 'No puedes contactar con este usuario' }
   }
 
@@ -66,28 +83,32 @@ export async function requestConnection(volunteerId: string) {
   // puede empezar una nueva: en los listados no sale (queda `is_active = false`)
   // y esto cubre la llamada directa.
   //
-  // Los lados también se comprueban aquí. Hasta ahora «quien busca inicia, quien
-  // acompaña acepta» lo imponía solo la interfaz, y a una server action se la
-  // puede llamar directa: cualquiera podía escribir a cualquiera. Con cuentas a
+  // Los lados también se comprueban aquí. Que solo se pueda abrir una
+  // conversación entre quien busca y quien acompaña lo imponía solo la
+  // interfaz, y a una server action se la puede llamar directa: cualquiera
+  // podía escribir a cualquiera. Con cuentas a
   // los dos lados la regla se decide por los temas de cada una, no por su papel
   // de registro.
   const { data: fichas } = await supabase
     .from('profiles')
     .select('id, role, deleted_at, profile_hashtags(role)')
-    .in('id', [user.id, volunteerId])
+    .in('id', [user.id, otraId])
 
-  const destino = fichas?.find((f) => f.id === volunteerId)
+  const destino = fichas?.find((f) => f.id === otraId)
   const yo = fichas?.find((f) => f.id === user.id)
 
   if (!destino || destino.deleted_at) {
     return { error: 'Esta persona ya no está en metoo.' }
   }
-  if (
-    !yo ||
-    !puedeIniciar(ladosDe(yo.role, yo.profile_hashtags), ladosDe(destino.role, destino.profile_hashtags))
-  ) {
+  // Con qué lado abro yo: busco y el otro acompaña, o acompaño y el otro busca.
+  // La acepta o rechaza siempre la otra persona.
+  const miLado = yo
+    ? ladoConElQueAbre(ladosDe(yo.role, yo.profile_hashtags), ladosDe(destino.role, destino.profile_hashtags))
+    : null
+  if (!miLado) {
     return { error: 'No puedes contactar con este usuario' }
   }
+  const abreVoluntario = miLado === 'volunteer'
 
   // Solo puede haber una conversación por pareja, en el sentido que sea. La
   // restricción de la base (connections_unique_pair) es direccional: sin mirar
@@ -98,8 +119,8 @@ export async function requestConnection(volunteerId: string) {
   const { data: existing } = await supabase
     .from('connections')
     .select('id, status')
-    .in('seeker_id', [user.id, volunteerId])
-    .in('volunteer_id', [user.id, volunteerId])
+    .in('seeker_id', [user.id, otraId])
+    .in('volunteer_id', [user.id, otraId])
     .limit(1)
     .maybeSingle()
 
@@ -116,9 +137,12 @@ export async function requestConnection(volunteerId: string) {
   const { allowed } = await checkRateLimit('connection_request')
   if (!allowed) return { error: 'Has alcanzado el límite de solicitudes. Intenta más tarde.' }
 
+  const seekerId = abreVoluntario ? otraId : user.id
+  const volunteerId = abreVoluntario ? user.id : otraId
   const { data, error } = await supabase.from('connections').insert({
-    seeker_id: user.id,
+    seeker_id: seekerId,
     volunteer_id: volunteerId,
+    abre_voluntario: abreVoluntario,
     status: 'pending',
   }).select('id').single()
 
@@ -127,7 +151,7 @@ export async function requestConnection(volunteerId: string) {
     const { data: raced } = await supabase
       .from('connections')
       .select('id')
-      .eq('seeker_id', user.id)
+      .eq('seeker_id', seekerId)
       .eq('volunteer_id', volunteerId)
       .maybeSingle()
 
@@ -137,7 +161,7 @@ export async function requestConnection(volunteerId: string) {
   if (error || !data) return { error: error?.message || 'Error al enviar solicitud' }
 
   // Aviso push a quien acompaña, después de responder: nunca retrasa esto.
-  enSegundoPlano(() => avisarSolicitud(data.id as string, user.id, volunteerId))
+  enSegundoPlano(() => avisarSolicitud(data.id as string, user.id, otraId))
 
   revalidatePath('/dashboard')
   return { success: true, connectionId: data.id as string }
@@ -350,14 +374,14 @@ export async function sendMessage(connectionId: string, content: string) {
   if (!valido.ok) return { error: valido.error }
   const trimmed = valido.valor
 
-  // Auto-accept if the volunteer replies to a pending request
+  // Auto-accept if the recipient replies to a pending request
   const { data: conn } = await supabase
     .from('connections')
     // El embed va con el nombre de la clave ajena, no con el de la columna:
     // `connections` apunta dos veces a `profiles` y sin la pista ni PostgREST
     // ni los tipos generados saben por cuál de las dos entrar.
     .select(
-      'status, volunteer_id, seeker_id, seeker:profiles!connections_seeker_id_fkey(deleted_at), volunteer:profiles!connections_volunteer_id_fkey(deleted_at)',
+      'status, volunteer_id, seeker_id, abre_voluntario, seeker:profiles!connections_seeker_id_fkey(deleted_at), volunteer:profiles!connections_volunteer_id_fkey(deleted_at)',
     )
     .eq('id', connectionId)
     .single()
@@ -412,7 +436,7 @@ export async function sendMessage(connectionId: string, content: string) {
   // `connections` avisa por correo de que han aceptado, y comprueba si el
   // voluntario ya ha escrito para no mandar dos correos por lo mismo: si el
   // UPDATE fuese primero, ese mensaje aún no existiría y el aviso se duplicaría.
-  if (conn.status === 'pending' && conn.volunteer_id === user.id) {
+  if (conn.status === 'pending' && destinatarioDe(conn) === user.id) {
     const { error: updateError } = await supabase
       .from('connections')
       .update({ status: 'accepted' })

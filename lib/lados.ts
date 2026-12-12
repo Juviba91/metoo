@@ -40,9 +40,40 @@ export function esDoble(lados: Lados): boolean {
   return lados.busca && lados.acompana
 }
 
-/** Quien busca apoyo inicia siempre la conversación: ¿puede `yo` escribir a `otro`? */
+/**
+ * ¿Puede `yo` abrir una conversación con `otro`? Quien busca apoyo puede pedirla
+ * a quien acompaña, y quien acompaña, a quien busca. La acepta o la rechaza
+ * siempre la otra persona (ver `destinatarioDe`).
+ */
 export function puedeIniciar(yo: Lados, otro: Lados): boolean {
-  return yo.busca && otro.acompana
+  return (yo.busca && otro.acompana) || (yo.acompana && otro.busca)
+}
+
+/**
+ * Con qué lado abre `yo` la conversación con `otro`, o null si no puede.
+ * Si cabe de las dos formas (cuentas a los dos lados), se prefiere la de
+ * siempre: yo busco, el otro acompaña.
+ */
+export function ladoConElQueAbre(yo: Lados, otro: Lados): Rol | null {
+  if (yo.busca && otro.acompana) return 'seeker'
+  if (yo.acompana && otro.busca) return 'volunteer'
+  return null
+}
+
+type QuienAbre = {
+  seeker_id?: string | null
+  volunteer_id?: string | null
+  abre_voluntario?: boolean | null
+}
+
+/** Quien recibe la solicitud, y por tanto quien la acepta o la rechaza. */
+export function destinatarioDe(conexion: QuienAbre): string | null {
+  return (conexion.abre_voluntario ? conexion.seeker_id : conexion.volunteer_id) ?? null
+}
+
+/** Quien la abrió. */
+export function quienAbrio(conexion: QuienAbre): string | null {
+  return (conexion.abre_voluntario ? conexion.volunteer_id : conexion.seeker_id) ?? null
 }
 
 /** ¿Hay alguna forma de que estas dos cuentas hablen, en un sentido o en otro? */

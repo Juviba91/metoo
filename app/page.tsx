@@ -46,8 +46,8 @@ const steps = [
   },
   {
     n: '03',
-    title: 'Escribes tú, cuando quieras',
-    desc: 'La conversación la abres tú. Nadie puede escribirte primero, y puedes parar cuando quieras.',
+    title: 'Hablas cuando quieras',
+    desc: 'Puedes escribir tú, o que alguien te escriba. Nadie habla contigo si no lo aceptas, y puedes parar cuando quieras.',
   },
   {
     n: '04',

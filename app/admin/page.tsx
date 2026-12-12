@@ -234,8 +234,8 @@ export default async function AdminPage() {
           </Link>
         </section>
 
-        {/* Gente que se podría ayudar y aún no se ha escrito. Quien busca es
-            quien da el primer paso: el empujón se le da a esa persona. */}
+        {/* Gente que se podría ayudar y aún no se ha escrito. El empujón se le da
+            a quien busca, que es quien suele dar el primer paso. */}
         <section>
           <TituloSeccion
             descripcion={

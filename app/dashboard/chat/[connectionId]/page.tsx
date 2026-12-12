@@ -4,6 +4,7 @@ import { canInteractWith } from '@/app/safety/actions'
 import { MarcoChat } from '@/components/chat/marco-chat'
 import { ChatPersona } from '@/components/chat/chat-persona'
 import { aMensajeChat } from '@/lib/conversaciones'
+import { destinatarioDe } from '@/lib/lados'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Chat' }
@@ -22,7 +23,7 @@ export default async function ChatPage({
   const { data: connection } = await supabase
     .from('connections')
     .select(
-      'id, status, seeker_id, volunteer_id, seeker:seeker_id(alias, deleted_at), volunteer:volunteer_id(alias, deleted_at)',
+      'id, status, seeker_id, volunteer_id, abre_voluntario, seeker:seeker_id(alias, deleted_at), volunteer:volunteer_id(alias, deleted_at)',
     )
     .eq('id', connectionId)
     .single()
@@ -67,6 +68,7 @@ export default async function ChatPage({
         otraSeFue={otherDeleted}
         estado={connection.status as 'pending' | 'accepted' | 'rejected'}
         soyVoluntario={user.id === connection.volunteer_id}
+        soyQuienResponde={user.id === destinatarioDe(connection)}
       />
     </MarcoChat>
   )

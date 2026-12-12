@@ -278,8 +278,8 @@ export function OnboardingWizard({
           <h1 className="mb-3 text-2xl font-bold">Ya estás dentro, {alias}</h1>
           <p className="mb-3 text-muted-foreground">
             {role === 'volunteer'
-              ? 'Gracias por querer acompañar. Te avisaremos cuando alguien que está pasando por lo que tú viviste quiera hablar contigo.'
-              : 'En Inicio verás a personas que ya pasaron por lo mismo. Escríbeles cuando quieras: aquí el primer paso lo das tú.'}
+              ? 'Gracias por querer acompañar. Te avisaremos cuando alguien que está pasando por lo que tú viviste quiera hablar contigo. También puedes escribir tú a quien busca apoyo: tendrá que aceptar.'
+              : 'En Inicio verás a personas que ya pasaron por lo mismo. Escríbeles cuando quieras. Si alguien te escribe a ti, eres tú quien decide si aceptas.'}
           </p>
           <p className="mb-8 text-sm text-muted-foreground">
             Te hemos dejado un mensaje de bienvenida en Chats.
