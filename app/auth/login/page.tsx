@@ -359,7 +359,7 @@ function LoginForm() {
             <p className="text-sm text-muted-foreground">
               ¿Buscas apoyo o quieres acompañar?{' '}
               <Link href="/auth/login" className="font-medium text-foreground underline underline-offset-2">
-                Entra como persona
+                Entra como particular
               </Link>
             </p>
           ) : rol ? (
