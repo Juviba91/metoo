@@ -159,17 +159,41 @@ export default function PrivacidadPage() {
                 tuvieras sin aprobar, y lo ya publicado se queda sin tu alias.
               </li>
               <li>
+                <strong className="text-foreground">Si pides entrar en un grupo</strong>: que lo
+                pediste y cuándo aceptaste sus condiciones. Lo ven la asociación y su equipo. Si la
+                rechazan, se guarda para que no se pueda volver a pedir; se borra al darte de baja.
+              </li>
+              <li>
+                <strong className="text-foreground">Si votas en una encuesta de un grupo</strong>:
+                tu voto. Nadie, tampoco la asociación, ve quién votó qué: solo los recuentos. Se
+                borra al darte de baja.
+              </li>
+              <li>
+                <strong className="text-foreground">Si te apuntas a un encuentro</strong>: que vas.
+                Lo ven la asociación y las demás personas apuntadas (con tu alias). La dirección o el
+                enlace solo se enseña a quien se apunta. Se borra al quitarte o al darte de baja.
+              </li>
+              <li>
+                <strong className="text-foreground">Si escribes en un grupo algo que suena a riesgo</strong>
+                : avisamos por correo a la asociación y a su equipo de que hay un mensaje así en su
+                grupo, sin copiar el texto en el correo, para que puedan acompañarte. Es la misma
+                detección que te enseña el 112 al escribir; no la hace ninguna persona.
+              </li>
+              <li>
                 <strong className="text-foreground">Si formas parte del equipo de una asociación</strong>
                 : de cuál y desde cuándo. Lo ven la asociación y las personas de sus grupos, por la
-                insignia que acompaña a tu alias. Se borra al salir del equipo o al darte de baja.
+                insignia que acompaña a tu alias. Si además lo activas, «Equipo de…» sale en tu
+                perfil y en tu tarjeta para quien busca apoyo. Se borra al salir del equipo o al darte
+                de baja.
               </li>
               <li>
                 <strong className="text-foreground">Si das de alta una asociación</strong>: los
                 datos de la entidad (nombre, nombre legal, CIF, web, correo de contacto, presentación
                 y temas) y el correo de la cuenta. Los de la entidad salen en su ficha pública,
                 que cualquiera puede ver y que encuentran los buscadores; el correo de la cuenta no.
-                Si la cuenta se da de baja, se borran el correo de contacto, la web y la
-                presentación, y se conserva el nombre para que sus grupos cerrados sigan diciendo de
+                Igual con los recursos y los encuentros abiertos que publique (sin la dirección).
+                Si la cuenta se da de baja, se borran el correo de contacto, la web, la presentación
+                y los recursos, sus encuentros se cancelan, y se conserva el nombre para que sus grupos cerrados sigan diciendo de
                 quién eran.
               </li>
               <li>

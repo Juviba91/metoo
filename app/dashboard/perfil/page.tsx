@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import { Pagina } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { insigniasDe } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -56,6 +57,7 @@ export default async function PerfilPage() {
           </p>
 
           <ProfileCard
+            insignia={(await insigniasDe([user.id]))[user.id] ?? null}
             perfil={{ ...profile, hashtags }}
             etiqueta={doble ? '💛 Acompañando · 🤝 Buscando apoyo' : undefined}
             marcarLado={doble}

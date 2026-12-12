@@ -1,10 +1,10 @@
 import Link from 'next/link'
-import { FileText, Users } from 'lucide-react'
+import { FileText, Megaphone, Users } from 'lucide-react'
 import { CabeceraChat } from '@/components/chat/cabecera-chat'
 
 /**
- * La cabecera de un grupo: la de cualquier chat, con los accesos al material y
- * a los miembros a la derecha. La misma en las tres pantallas del grupo.
+ * La cabecera de un grupo: la de cualquier chat, con los accesos al tablón
+ * (aviso, encuestas, encuentros), al material y a los miembros a la derecha. La misma en las tres pantallas del grupo.
  */
 export function CabeceraGrupo({
   grupoId,
@@ -18,7 +18,7 @@ export function CabeceraGrupo({
   nombre: string
   detalle: string
   volver: string
-  activa: 'chat' | 'material' | 'miembros'
+  activa: 'chat' | 'tablon' | 'material' | 'miembros'
   /** Material pendiente de aprobar (solo se lo pasa la organización). */
   pendientes?: number
 }) {
@@ -34,6 +34,10 @@ export function CabeceraGrupo({
       enlace={activa === 'chat' ? undefined : `/dashboard/grupos/${grupoId}`}
       acciones={
         <nav className="flex items-center gap-1" aria-label="Secciones del grupo">
+          <Link href={`/dashboard/grupos/${grupoId}/tablon`} className={pestana('tablon')}>
+            <Megaphone className="size-4" />
+            <span className="hidden sm:inline">Tablón</span>
+          </Link>
           <Link href={`/dashboard/grupos/${grupoId}/material`} className={pestana('material')}>
             <FileText className="size-4" />
             <span className="hidden sm:inline">Material</span>

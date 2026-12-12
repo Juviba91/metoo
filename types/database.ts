@@ -8,6 +8,26 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+/** Una fila de `encuentros_visibles` (y la base de `ficha_encuentro`). */
+export type EncuentroFila = {
+  id: string
+  titulo: string
+  descripcion: string | null
+  empieza_en: string
+  duracion_min: number
+  modalidad: 'presencial' | 'online'
+  plazas: number | null
+  apuntados: number
+  me_apunte: boolean
+  organizacion_id: string
+  organizacion: string
+  slug: string | null
+  grupo_id: string | null
+  grupo: string | null
+  soy_dueno: boolean
+  cancelado: boolean
+}
+
 export type Database = {
   __InternalSupabase: {
     PostgrestVersion: '14.15'
@@ -60,6 +80,11 @@ export type Database = {
           nombre: string
           descripcion: string | null
           abierto: boolean
+          solicitud: boolean
+          aviso: string | null
+          aviso_en: string | null
+          aviso_correo_en: string | null
+          bienvenida: string | null
           creado_en: string
           archivado_en: string | null
         }
@@ -864,6 +889,8 @@ export type Database = {
           verificada_en: string | null
           temas: Json
           grupos: Json
+          recursos: Json
+          encuentros: Json
         }
         Relationships: []
       }
@@ -926,9 +953,54 @@ export type Database = {
       }
       es_miembro_grupo: { Args: { p_grupo: string }; Returns: boolean }
       crear_grupo: {
-        Args: { p_organizacion: string; p_hashtag: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
+        Args: {
+          p_organizacion: string
+          p_hashtag: string
+          p_nombre: string
+          p_descripcion: string | null
+          p_abierto: boolean
+          p_solicitud?: boolean
+          p_bienvenida?: string | null
+        }
         Returns: string
       }
+      ajustes_grupo: { Args: { p_grupo: string; p_abierto: boolean; p_solicitud: boolean; p_bienvenida: string | null }; Returns: undefined }
+      solicitar_entrada_grupo: { Args: { p_grupo: string }; Returns: undefined }
+      retirar_solicitud_grupo: { Args: { p_grupo: string }; Returns: undefined }
+      solicitudes_de_grupo: { Args: { p_grupo: string }; Returns: { profile_id: string; alias: string; creada_en: string }[] }
+      responder_solicitud_grupo: { Args: { p_grupo: string; p_perfil: string; p_aceptar: boolean }; Returns: undefined }
+      fijar_aviso_grupo: { Args: { p_grupo: string; p_texto: string | null; p_correo: boolean }; Returns: number }
+      avisar_riesgo_grupo: { Args: { p_mensaje: number }; Returns: undefined }
+      crear_encuesta_grupo: { Args: { p_grupo: string; p_pregunta: string; p_opciones: string[] }; Returns: string }
+      votar_encuesta: { Args: { p_encuesta: string; p_opcion: number }; Returns: undefined }
+      cerrar_encuesta: { Args: { p_encuesta: string }; Returns: undefined }
+      encuestas_de_grupo: {
+        Args: { p_grupo: string }
+        Returns: { id: string; pregunta: string; opciones: string[]; votos: number[]; total: number; mi_voto: number | null; cerrada: boolean; creada_en: string }[]
+      }
+      crear_encuentro: {
+        Args: {
+          p_organizacion: string
+          p_grupo: string | null
+          p_titulo: string
+          p_descripcion: string | null
+          p_empieza: string
+          p_duracion: number
+          p_modalidad: string
+          p_lugar: string
+          p_plazas: number | null
+        }
+        Returns: string
+      }
+      cancelar_encuentro: { Args: { p_encuentro: string }; Returns: undefined }
+      apuntarse_encuentro: { Args: { p_encuentro: string }; Returns: undefined }
+      desapuntarse_encuentro: { Args: { p_encuentro: string }; Returns: undefined }
+      encuentros_visibles: { Args: Record<string, never>; Returns: EncuentroFila[] }
+      ficha_encuentro: { Args: { p_encuentro: string }; Returns: (EncuentroFila & { lugar: string | null; asistentes: string[] | null })[] }
+      guardar_recursos: { Args: { p_recursos: Json }; Returns: undefined }
+      mostrar_insignia: { Args: { p_org: string; p_mostrar: boolean }; Returns: undefined }
+      insignias: { Args: { p_perfiles: string[] }; Returns: { profile_id: string; nombre: string; slug: string | null }[] }
+      informe_asociacion: { Args: { p_org: string; p_desde: string; p_hasta: string }; Returns: Json }
       es_de_organizacion: { Args: { p_org: string }; Returns: boolean }
       solicitar_alta_asociacion: {
         Args: {
@@ -987,8 +1059,10 @@ export type Database = {
           tema: string
           organizacion: string
           miembros: number
+          solicitud: boolean
           soy_miembro: boolean
           soy_dueno: boolean
+          pedida: boolean
           sin_leer: boolean
           ultimo_mensaje_en: string | null
         }[]
@@ -1004,6 +1078,10 @@ export type Database = {
           organizacion: string
           miembros: number
           invitacion_valida: boolean
+          solicitud: boolean
+          bienvenida: string | null
+          pedida: boolean
+          rechazada: boolean
         }[]
       }
       borrar_aportacion: {

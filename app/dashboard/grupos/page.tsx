@@ -12,7 +12,7 @@ import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { misAsociaciones } from '@/lib/asociaciones-servidor'
-import { SalirDelEquipo } from '@/components/salir-del-equipo'
+import { InsigniaEnPerfil, SalirDelEquipo } from '@/components/equipo-asociacion'
 
 export const metadata: Metadata = { title: 'Grupos' }
 
@@ -56,11 +56,19 @@ export default async function GruposPage() {
         {asociaciones.equipo.length > 0 && (
           <section className="rounded-xl border border-border p-4 text-sm">
             {asociaciones.equipo.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between gap-2">
-                <p>
-                  Formas parte del equipo de <strong className="font-semibold">{a.nombre}</strong>: llevas sus grupos.
-                </p>
-                <SalirDelEquipo organizacionId={a.id} nombre={a.nombre} />
+              <div key={a.id} className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                    Formas parte del equipo de <strong className="font-semibold">{a.nombre}</strong>: llevas sus grupos.
+                  </p>
+                  <SalirDelEquipo organizacionId={a.id} nombre={a.nombre} />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                  <InsigniaEnPerfil organizacionId={a.id} nombre={a.nombre} activa={a.enPerfil} />
+                  <Link href={`/dashboard/asociacion/informe?asociacion=${a.id}`} className="text-sm text-muted-foreground underline hover:text-foreground">
+                    Informe de actividad
+                  </Link>
+                </div>
               </div>
             ))}
           </section>
@@ -77,9 +85,12 @@ export default async function GruposPage() {
         <ListaGrupos titulo="De tus temas" grupos={deMisTemas} />
         <ListaGrupos titulo={deMisTemas.length || mios.length ? 'Otros grupos' : 'Grupos abiertos'} grupos={otros} />
 
-        <p className="text-sm text-muted-foreground">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <Link href="/dashboard/encuentros" prefetch className="underline hover:text-foreground">
+            Encuentros que vienen
+          </Link>
           <Link href="/asociaciones" prefetch className="underline hover:text-foreground">
-            Ver las asociaciones que llevan grupos
+            Las asociaciones que llevan grupos
           </Link>
         </p>
       </Pagina>

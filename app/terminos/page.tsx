@@ -354,10 +354,18 @@ export default function TerminosPage() {
                 un riesgo, remite al 112.
               </li>
               <li>No usa los grupos para captar socios, pedir donativos ni hacer publicidad.</li>
+              <li>
+                Organiza sus encuentros y responde de ellos: el lugar, las plazas y lo que pase
+                allí. metoo solo ayuda a convocarlos.
+              </li>
+              <li>
+                Cuando metoo le avisa de un mensaje que suena a riesgo, lo mira cuanto antes y, si
+                hay peligro inmediato, remite al 112.
+              </li>
             </ul>
             <p className="mt-3">
               La asociación decide quién entra en su equipo y puede sacar a cualquiera. Los datos
-              de su ficha son públicos.
+              de su ficha son públicos. Usar metoo es gratis también para las asociaciones.
             </p>
           </section>
 

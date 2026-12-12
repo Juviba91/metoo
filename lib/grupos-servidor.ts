@@ -11,7 +11,7 @@ export async function cargarGrupo(grupoId: string, userId: string) {
     supabase.rpc('es_miembro_grupo', { p_grupo: grupoId }),
     supabase
       .from('grupos')
-      .select('id, nombre, descripcion, abierto, organizacion_id, organizaciones(nombre, organizacion_equipo(profile_id)), hashtags(label)')
+      .select('id, nombre, descripcion, abierto, solicitud, aviso, aviso_en, bienvenida, organizacion_id, organizaciones(nombre, organizacion_equipo(profile_id)), hashtags(label)')
       .eq('id', grupoId)
       .maybeSingle(),
     supabase.from('grupo_miembros').select('profile_id', { count: 'exact', head: true }).eq('grupo_id', grupoId).is('expulsado_en', null),
@@ -34,6 +34,10 @@ export async function cargarGrupo(grupoId: string, userId: string) {
       nombre: grupo.nombre,
       descripcion: grupo.descripcion,
       abierto: grupo.abierto,
+      solicitud: grupo.solicitud,
+      aviso: grupo.aviso,
+      avisoEn: grupo.aviso_en,
+      bienvenida: grupo.bienvenida,
       organizacionId: grupo.organizacion_id,
       organizacion,
       equipo,

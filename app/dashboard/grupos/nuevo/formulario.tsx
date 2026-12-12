@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { LIMITE_DESCRIPCION_GRUPO, LIMITE_NOMBRE_GRUPO } from '@/lib/grupos'
+import { LIMITE_BIENVENIDA, LIMITE_DESCRIPCION_GRUPO, LIMITE_NOMBRE_GRUPO, type Acceso } from '@/lib/grupos'
+import { ElegirAcceso } from '@/components/elegir-acceso'
 import { crearGrupo } from '../actions'
 import { AREA, CAMPO } from '@/components/ui/campo'
 import { MensajeError } from '@/components/ui/mensaje-error'
@@ -20,7 +21,8 @@ export function FormularioGrupo({
   const [hashtagId, setHashtagId] = useState('')
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
-  const [abierto, setAbierto] = useState(true)
+  const [acceso, setAcceso] = useState<Acceso>('abierto')
+  const [bienvenida, setBienvenida] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -29,7 +31,7 @@ export function FormularioGrupo({
     setEnviando(true)
     setError(null)
     // Si sale bien, la acción redirige al grupo y esto no vuelve.
-    const res = await crearGrupo({ organizacionId, hashtagId, nombre, descripcion, abierto })
+    const res = await crearGrupo({ organizacionId, hashtagId, nombre, descripcion, acceso, bienvenida })
     if (res?.error) setError(res.error)
     setEnviando(false)
   }
@@ -85,24 +87,19 @@ export function FormularioGrupo({
         />
       </label>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-1.5 text-sm font-medium">¿Quién puede entrar?</legend>
-        {[
-          { valor: true, titulo: 'Cualquiera', texto: 'Sale en la lista de grupos y se entra con un toque.' },
-          { valor: false, titulo: 'Solo con invitación', texto: 'No sale en la lista: se entra con el enlace que compartas.' },
-        ].map((o) => (
-          <label
-            key={String(o.valor)}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-          >
-            <input type="radio" name="abierto" checked={abierto === o.valor} onChange={() => setAbierto(o.valor)} className="mt-1" />
-            <span>
-              <span className="block text-sm font-medium">{o.titulo}</span>
-              <span className="block text-xs text-muted-foreground">{o.texto}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <ElegirAcceso valor={acceso} onChange={setAcceso} />
+
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">Bienvenida (opcional)</span>
+        <textarea
+          value={bienvenida}
+          onChange={(e) => setBienvenida(e.target.value)}
+          maxLength={LIMITE_BIENVENIDA}
+          rows={3}
+          placeholder="Lo que leerá cada persona antes de entrar y al llegar: quiénes sois, cómo funciona el grupo."
+          className={AREA}
+        />
+      </label>
 
       <MensajeError>{error}</MensajeError>
 
