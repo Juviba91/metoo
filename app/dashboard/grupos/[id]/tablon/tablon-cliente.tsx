@@ -39,7 +39,7 @@ export function FijarAviso({ grupoId, actual }: { grupoId: string; actual: strin
   }
 
   return (
-    <div className="mt-3 space-y-2 rounded-xl border border-dashed border-border p-4">
+    <div className="space-y-2 rounded-xl border border-dashed border-border p-4">
       <textarea
         value={texto}
         onChange={(e) => setTexto(e.target.value)}

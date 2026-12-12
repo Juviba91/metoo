@@ -50,12 +50,14 @@ export default async function TablonPage({ params }: { params: Promise<{ id: str
           <TituloSeccion descripcion={grupo.avisoEn ? `Publicado el ${fecha(grupo.avisoEn)}.` : undefined}>
             <Megaphone /> Aviso
           </TituloSeccion>
-          {grupo.aviso ? (
+          {/* Quien lo lleva lo ve en el editor; repetirlo arriba lo enseñaba dos veces. */}
+          {grupo.soyDueno ? (
+            <FijarAviso grupoId={id} actual={grupo.aviso ?? ''} />
+          ) : grupo.aviso ? (
             <p className="whitespace-pre-line rounded-xl border border-border p-4 text-sm leading-relaxed">{grupo.aviso}</p>
           ) : (
-            !grupo.soyDueno && <p className="text-sm text-muted-foreground">Ahora mismo no hay ningún aviso.</p>
+            <p className="text-sm text-muted-foreground">Ahora mismo no hay ningún aviso.</p>
           )}
-          {grupo.soyDueno && <FijarAviso grupoId={id} actual={grupo.aviso ?? ''} />}
         </section>
 
         <section>
