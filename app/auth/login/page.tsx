@@ -353,7 +353,7 @@ function LoginForm() {
         </>
       )}
 
-      {(mode === 'enlace' || mode === 'login' || mode === 'register') && (esAsociacion || rol) && (
+      {(mode === 'enlace' || mode === 'login' || mode === 'register') && (
         <div className="mt-8 border-t border-border/60 pt-6 text-center">
           {esAsociacion ? (
             <p className="text-sm text-muted-foreground">
@@ -369,7 +369,14 @@ function LoginForm() {
                 Dad de alta la vuestra
               </Link>
             </p>
-          ) : null}
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              ¿Sois una asociación?{' '}
+              <Link href="/auth/login?rol=asociacion" className="font-medium text-foreground underline underline-offset-2">
+                Entrad o daos de alta aquí
+              </Link>
+            </p>
+          )}
         </div>
       )}
 
