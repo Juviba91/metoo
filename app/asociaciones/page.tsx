@@ -77,9 +77,19 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             Cread grupos para la gente que acompañáis, convocad encuentros y tened aquí vuestra ficha.
           </p>
-          <Link href="/asociaciones/alta" className={cn(buttonVariants({ size: 'sm' }), 'mt-3')}>
-            Cómo funciona
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/asociaciones/alta" className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+              Cómo funciona
+            </Link>
+            {/* Directo al alta: sin cuenta, por «Crear cuenta»; con ella, al
+                formulario (si ya es asociación, de ahí pasa a su panel). */}
+            <Link
+              href={user ? '/onboarding/asociacion' : '/auth/login?rol=asociacion'}
+              className={buttonVariants({ size: 'sm' })}
+            >
+              Registrar mi asociación
+            </Link>
+          </div>
         </div>
       </Pagina>
     </MarcoPublico>
