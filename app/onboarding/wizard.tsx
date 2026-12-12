@@ -131,7 +131,12 @@ export function OnboardingWizard({
               </p>
             </button>
             <button
-              onClick={() => setRole('volunteer')}
+              onClick={() => {
+                // Igual que «Busco apoyo»: tocar avanza. La pantalla siguiente
+                // (qué se espera de un voluntario) tiene su propio «Atrás».
+                setRole('volunteer')
+                setRoleConfirmed(true)
+              }}
               className={`rounded-xl border-2 p-6 text-left transition-all hover:border-primary hover:bg-muted/30 ${role === 'volunteer' ? 'border-primary bg-muted/30' : 'border-border'}`}
             >
               <div className="mb-3 text-3xl">💛</div>
@@ -141,11 +146,6 @@ export function OnboardingWizard({
               </p>
             </button>
           </div>
-          {role === 'volunteer' && (
-            <Button onClick={() => setRoleConfirmed(true)} className="mt-4 w-full gap-2">
-              Continuar <ArrowRight className="size-4" />
-            </Button>
-          )}
         </div>
       )}
 
