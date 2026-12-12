@@ -53,7 +53,7 @@ export default async function AltaAsociacionPage() {
             </form>
           </div>
         ) : (
-          <FormularioAlta temas={(temas ?? []) as { id: string; label: string }[]} />
+          <FormularioAlta temas={(temas ?? []) as { id: string; label: string }[]} emailInicial={user.email ?? ''} />
         )}
       </Pagina>
     </div>

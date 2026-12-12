@@ -33,8 +33,8 @@ const ESTADO: Record<EstadoAsociacion, string> = {
 }
 
 /**
- * Las asociaciones, las pendientes primero. Antes de aprobar: comprobar el CIF
- * (p. ej. en el registro de asociaciones) y que la web y el correo son suyos.
+ * Las asociaciones, las pendientes primero. Antes de aprobar: comprobar el CIF, si
+ * lo han puesto (es opcional), o la entidad por otra vía (p. ej. en el registro de asociaciones) y que la web y el correo son suyos.
  */
 export function Asociaciones({ asociaciones }: { asociaciones: Fila[] }) {
   const orden: EstadoAsociacion[] = ['pendiente', 'aprobada', 'rechazada', 'baja']

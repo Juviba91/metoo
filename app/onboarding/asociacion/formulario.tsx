@@ -9,12 +9,19 @@ import { LIMITES_ASOCIACION } from '@/lib/asociaciones'
 import { altaAsociacion } from '@/app/dashboard/asociacion/actions'
 import { MensajeError } from '@/components/ui/mensaje-error'
 
-export function FormularioAlta({ temas }: { temas: { id: string; label: string }[] }) {
+export function FormularioAlta({
+  temas,
+  emailInicial = '',
+}: {
+  temas: { id: string; label: string }[]
+  /** El correo con el que se ha entrado: de partida, también el de contacto. */
+  emailInicial?: string
+}) {
   const [nombre, setNombre] = useState('')
   const [nombreLegal, setNombreLegal] = useState('')
   const [cif, setCif] = useState('')
   const [web, setWeb] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(emailInicial)
   const [descripcion, setDescripcion] = useState('')
   const [elegidos, setElegidos] = useState<string[]>([])
   const [representa, setRepresenta] = useState(false)
@@ -52,8 +59,8 @@ export function FormularioAlta({ temas }: { temas: { id: string; label: string }
         <Campo etiqueta="Nombre legal" ayuda="Tal como figura en el registro de asociaciones.">
           <input value={nombreLegal} onChange={(e) => setNombreLegal(e.target.value)} maxLength={LIMITES_ASOCIACION.nombreLegal} className={CAMPO} required />
         </Campo>
-        <Campo etiqueta="CIF">
-          <input value={cif} onChange={(e) => setCif(e.target.value)} maxLength={12} placeholder="G12345678" autoCapitalize="characters" className={CAMPO} required />
+        <Campo etiqueta="CIF (opcional)" ayuda="Si lo tenéis a mano. Ayuda a que revisemos el alta más rápido.">
+          <input value={cif} onChange={(e) => setCif(e.target.value)} maxLength={12} placeholder="G12345678" autoCapitalize="characters" className={CAMPO} />
         </Campo>
       </fieldset>
 
@@ -62,7 +69,7 @@ export function FormularioAlta({ temas }: { temas: { id: string; label: string }
         <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
           Todo esto sale en vuestra página en metoo, que cualquiera puede ver y encontrar en Google.
         </p>
-        <Campo etiqueta="Correo de contacto" ayuda="El que queréis que use la gente para escribiros.">
+        <Campo etiqueta="Correo de contacto" ayuda="El que queréis que use la gente para escribiros. Os hemos puesto el de la cuenta; cambiadlo si queréis otro.">
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={CAMPO} required />
         </Campo>
         <Campo etiqueta="Web (opcional)">

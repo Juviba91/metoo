@@ -176,3 +176,19 @@ describe('informe', () => {
     ).toEqual({ nuevas_personas: 3, mensajes: 14, encuentros: 1, asistentes: 5 })
   })
 })
+
+describe('validarAlta: CIF opcional', () => {
+  const base = alta
+
+  it('sin CIF, el alta es válida y el CIF queda a null', () => {
+    const r = validarAlta({ ...base, cif: '' })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.valor.cif).toBeNull()
+  })
+
+  it('con CIF, se sigue comprobando', () => {
+    expect(validarAlta({ ...base, cif: 'G67170341' }).ok).toBe(false)
+    const r = validarAlta({ ...base, cif: 'g67170340' })
+    expect(r.ok && r.valor.cif).toBe('G67170340')
+  })
+})

@@ -94,7 +94,7 @@ export function validarFicha(v: { web?: unknown; email?: unknown; descripcion?: 
   return { ok: true, valor: { web: web.valor, email: email.valor, descripcion: descripcion.valor, temas: temas.valor } }
 }
 
-export type DatosAlta = DatosFicha & { nombre: string; nombreLegal: string; cif: string; slug: string }
+export type DatosAlta = DatosFicha & { nombre: string; nombreLegal: string; cif: string | null; slug: string }
 
 export function validarAlta(v: {
   nombre?: unknown
@@ -117,7 +117,9 @@ export function validarAlta(v: {
   if (nombreLegal.length < 2) return { ok: false, error: 'Escribe el nombre legal, el que sale en el registro.' }
   if (nombreLegal.length > LIMITES_ASOCIACION.nombreLegal) return { ok: false, error: 'El nombre legal es demasiado largo.' }
 
-  const cif = validarCif(v.cif)
+  // El CIF es opcional: no toda entidad lo tiene a mano al darse de alta. Si se
+  // escribe, se comprueba igual (letra, cifras y control) para pillar erratas.
+  const cif: Resultado<string | null> = texto(v.cif) ? validarCif(v.cif) : { ok: true, valor: null }
   if (!cif.ok) return cif
 
   const ficha = validarFicha(v)
