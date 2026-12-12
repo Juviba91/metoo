@@ -68,7 +68,7 @@ const QUE = [
  */
 export default async function ParaAsociacionesPage() {
   const user = await getUser()
-  let destino = '/auth/login?next=/onboarding/asociacion'
+  let destino = '/auth/login?rol=asociacion'
   let boton = 'Dar de alta la asociación'
   if (user) {
     const org = await miAsociacion(user.id)

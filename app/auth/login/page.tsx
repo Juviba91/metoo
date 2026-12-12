@@ -22,7 +22,12 @@ function LoginForm() {
   // «Busco apoyo» / «Quiero ayudar» en la portada: se dice aquí y, al entrar,
   // se va al alta con ese papel ya marcado (lib/alta.ts).
   const rol = rolDeParam(params.get('rol'))
-  const next = destinoConRol(params.get('next'), rol)
+  // «Dar de alta la asociación»: cuenta nueva con el correo de la entidad y, al
+  // acabar, el formulario de alta. Antes el botón mandaba al login corriente
+  // (pestaña «Entrar», sin decir que era para una asociación) y, al crear la
+  // cuenta, se perdía el destino y se caía en el alta de personas.
+  const esAsociacion = params.get('rol') === 'asociacion'
+  const next = destinoConRol(params.get('next'), rol) ?? (esAsociacion ? '/onboarding/asociacion' : null)
   // Por defecto, correo y contraseña (Juan no quería el enlace/código del
   // correo como forma principal). Se crea cuenta directamente si se llega desde
   // «Crear cuenta», «Busco apoyo» o «Quiero ayudar». El enlace por correo queda
@@ -30,7 +35,7 @@ function LoginForm() {
   const [mode, setMode] = useState<Mode>(
     params.get('error') === 'enlace' || params.get('error') === 'auth'
       ? 'enlace'
-      : params.get('tab') === 'register' || rol
+      : params.get('tab') === 'register' || rol || esAsociacion
         ? 'register'
         : 'login',
   )
@@ -101,7 +106,15 @@ function LoginForm() {
 
     // Tras crear la cuenta toca el registro, no el enlace; al entrar, sí se
     // vuelve a donde ibas (p. ej. el enlace de un correo).
-    router.push(mode === 'login' ? destinoSeguro(next) : rol ? `/onboarding?rol=${rol}` : '/dashboard')
+    router.push(
+      mode === 'login'
+        ? destinoSeguro(next)
+        : esAsociacion
+          ? '/onboarding/asociacion'
+          : rol
+            ? `/onboarding?rol=${rol}`
+            : '/dashboard',
+    )
     router.refresh()
   }
 
@@ -201,6 +214,15 @@ function LoginForm() {
         </>
       ) : mode !== 'forgot' ? (
         <>
+          {esAsociacion && (
+            <div className="mb-6 text-center">
+              <h1 className="mb-2 text-xl font-semibold">Alta de asociación</h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Crea la cuenta con el correo de la entidad (no el personal). Después rellenáis los
+                datos de la asociación y lo revisamos a mano. Si ya la creaste, pulsa «Entrar».
+              </p>
+            </div>
+          )}
           {rol && (
             <div className="mb-6 text-center">
               <h1 className="mb-2 text-xl font-semibold">
@@ -333,10 +355,17 @@ function LoginForm() {
 
       {(mode === 'enlace' || mode === 'login' || mode === 'register') && (
         <div className="mt-8 border-t border-border/60 pt-6 text-center">
-          {rol ? (
+          {esAsociacion ? (
+            <p className="text-sm text-muted-foreground">
+              ¿Buscas apoyo o quieres acompañar?{' '}
+              <Link href="/auth/login" className="font-medium text-foreground underline underline-offset-2">
+                Entra como persona
+              </Link>
+            </p>
+          ) : rol ? (
             <p className="text-sm text-muted-foreground">
               ¿Sois una asociación?{' '}
-              <Link href="/asociaciones/alta" className="font-medium text-foreground underline underline-offset-2">
+              <Link href="/auth/login?rol=asociacion" className="font-medium text-foreground underline underline-offset-2">
                 Dad de alta la vuestra
               </Link>
             </p>
@@ -350,7 +379,7 @@ function LoginForm() {
                 <Link href="/auth/login?rol=volunteer" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
                   Quiero ayudar
                 </Link>
-                <Link href="/asociaciones/alta" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                <Link href="/auth/login?rol=asociacion" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
                   Somos una asociación
                 </Link>
               </div>
