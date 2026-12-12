@@ -10,6 +10,7 @@ import { MarcoPublico } from '@/components/marco-publico'
 import { EditarRespuesta } from '@/components/editar-respuesta'
 import { TeHaServido } from './te-ha-servido'
 import type { Metadata } from 'next'
+import { Aviso } from '@/components/ui/aviso'
 
 type Params = Promise<{ tema: string }>
 
@@ -80,16 +81,12 @@ export default async function GuiaPage({ params }: { params: Params }) {
         </CabeceraPagina>
 
         {/* Arriba y no en el pie: hay que leerlo antes que nada. */}
-        <div className="rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 text-sm leading-relaxed dark:border-amber-800/60 dark:bg-amber-950/20">
-          <p className="font-semibold">
-            Esto lo escriben personas que han pasado por algo parecido, no un hospital ni un
-            profesional.
-          </p>
-          <p className="mt-1 text-muted-foreground">
+        <Aviso titulo="Esto lo escriben personas que han pasado por algo parecido, no un hospital ni un profesional.">
+          <p>
             No es información médica ni oficial, y puede haber cambiado. Para cualquier
             duda sobre tu caso, pregunta al equipo que te atiende.
           </p>
-        </div>
+        </Aviso>
 
         <div className="space-y-8">
           {bloques.map((bloque) => (

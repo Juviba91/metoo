@@ -3,6 +3,7 @@
 import { aMensajeChat, AUTOR_EQUIPO } from '@/lib/conversaciones'
 import type { MensajeChat } from '@/lib/mensajes'
 import { Conversacion } from './conversacion'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * La conversación de una persona con el equipo, vista desde cualquiera de los
@@ -23,7 +24,7 @@ export function ChatEquipo({
   usuarioId: string
   soyEquipo: boolean
   mensajes: MensajeChat[]
-  enviar: (contenido: string) => Promise<{ success?: boolean; error?: string }>
+  enviar: (contenido: string) => Promise<ResultadoAccion>
   alVer?: () => void
   placeholder?: string
   vacio: React.ReactNode

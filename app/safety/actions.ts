@@ -2,6 +2,7 @@
 
 import { createClient, getUser } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 const RATE_LIMITS: Record<string, number> = {
   connection_request: 5, // por hora
@@ -32,7 +33,7 @@ export async function checkRateLimit(action: string): Promise<{ allowed: boolean
   return { allowed: row?.allowed ?? true, remaining: row?.remaining ?? -1 }
 }
 
-export async function blockUser(blockedId: string): Promise<{ success?: boolean; error?: string }> {
+export async function blockUser(blockedId: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -56,7 +57,7 @@ export async function blockUser(blockedId: string): Promise<{ success?: boolean;
   return { success: true }
 }
 
-export async function unblockUser(blockedId: string): Promise<{ success?: boolean; error?: string }> {
+export async function unblockUser(blockedId: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -178,7 +179,7 @@ export async function canInteractWith(userId: string): Promise<boolean> {
  */
 export async function toggleDigest(
   enabled: boolean,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -199,7 +200,7 @@ export async function toggleDigest(
 
 export async function toggleEmailNotifications(
   enabled: boolean,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }

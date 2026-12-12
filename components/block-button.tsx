@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { blockUser, unblockUser } from '@/app/safety/actions'
 import { Button } from '@/components/ui/button'
 import { Shield, ShieldOff } from 'lucide-react'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function BlockButton({
   userId,
@@ -51,7 +52,7 @@ export function BlockButton({
         {blocked ? <ShieldOff className="mr-2 size-4" /> : <Shield className="mr-2 size-4" />}
         {busy ? 'Guardando...' : blocked ? 'Desbloquear' : 'Bloquear usuario'}
       </Button>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno>{error}</MensajeError>
     </div>
   )
 }

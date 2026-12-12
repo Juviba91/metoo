@@ -11,6 +11,7 @@ import { ladosDe, type Rol } from '@/lib/lados'
 import { PapelPorTema } from '@/components/papel-por-tema'
 import { Check } from 'lucide-react'
 import { AREA, CAMPO } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function EditForm({
   initial,
@@ -206,7 +207,7 @@ export function EditForm({
         </div>
       )}
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      <MensajeError>{error}</MensajeError>
 
       {/* Con cambios pendientes, el botón se queda fijo abajo (encima de la
           barra de pestañas en el móvil): el formulario es largo y «Guardar»

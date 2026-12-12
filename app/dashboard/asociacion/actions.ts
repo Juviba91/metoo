@@ -5,14 +5,13 @@ import { redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { validarAlta, validarFicha } from '@/lib/asociaciones'
 import { VERSION_TEXTOS_LEGALES } from '@/lib/legal'
-import { mensajeDe } from '@/lib/errores-base'
+import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 /**
  * Todo con la sesión de la persona: las funciones de la base (migración
  * 20261212) deciden quién puede qué.
  */
-type Res = { success?: boolean; error?: string }
-
 function rutas(slug?: string | null) {
   revalidatePath('/dashboard/asociacion')
   revalidatePath('/dashboard/grupos')
@@ -35,7 +34,7 @@ export async function altaAsociacion(datos: {
   temas: string[]
   representa: boolean
   aceptaTextos: boolean
-}): Promise<Res> {
+}): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
   if (datos.representa !== true || datos.aceptaTextos !== true) {
@@ -66,7 +65,7 @@ export async function altaAsociacion(datos: {
   redirect('/dashboard/asociacion')
 }
 
-export async function actualizarFicha(datos: { web: string; email: string; descripcion: string; temas: string[] }): Promise<Res> {
+export async function actualizarFicha(datos: { web: string; email: string; descripcion: string; temas: string[] }): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -85,8 +84,7 @@ export async function actualizarFicha(datos: { web: string; email: string; descr
     return { error: mensajeDe(error, 'No se pudo guardar.') }
   }
 
-  const { data: org } = await supabase.from('organizaciones').select('slug').eq('profile_id', user.id).maybeSingle()
-  rutas(org?.slug)
+  rutas((await miAsociacion(user.id))?.slug)
   return { success: true }
 }
 
@@ -105,7 +103,7 @@ export async function enlaceEquipo(renovar: boolean): Promise<{ codigo?: string;
 }
 
 /** La cuenta de la asociación saca a alguien de su equipo. */
-export async function quitarDelEquipo(perfilId: string): Promise<Res> {
+export async function quitarDelEquipo(perfilId: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -120,7 +118,7 @@ export async function quitarDelEquipo(perfilId: string): Promise<Res> {
 }
 
 /** Alguien del equipo se va. */
-export async function salirDelEquipo(organizacionId: string): Promise<Res> {
+export async function salirDelEquipo(organizacionId: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -136,7 +134,7 @@ export async function salirDelEquipo(organizacionId: string): Promise<Res> {
 }
 
 /** Entrar en el equipo exige haber leído y aceptado lo que implica. */
-export async function unirseAEquipo(codigo: string, acepto: boolean): Promise<Res> {
+export async function unirseAEquipo(codigo: string, acepto: boolean): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
   if (!acepto) return { error: 'Para entrar tienes que aceptar cómo funciona el equipo.' }

@@ -4,20 +4,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
-import { fusionarPosts } from '@/lib/feed'
+import { fusionarPosts, POSTS_POR_PAGINA, type PostFeed } from '@/lib/feed'
 import { toSlug } from '@/lib/slug'
 import { haceTiempo } from '@/lib/fechas'
 
-type Hashtag = { id: string; slug: string; label: string }
-
-type Post = {
-  id: string
-  content: string
-  created_at: string
-  author: { alias: string } | null
-  post_hashtags: { hashtag: Hashtag | null }[]
-  post_reactions: { profile_id: string }[]
-}
+type Post = PostFeed
 
 function renderContent(content: string) {
   const parts = content.split(/(#[a-záéíóúüñA-ZÁÉÍÓÚÜÑ0-9_-]+)/g)
@@ -90,13 +81,13 @@ export function PostList({
     if (loadingMore) return
     setLoadingMore(true)
     const { posts: more } = await fetchMorePosts(posts.length, activeTag)
-    if (more.length < 20) setHasMore(false)
+    if (more.length < POSTS_POR_PAGINA) setHasMore(false)
     // La paginación va por offset: si alguien publica entre la carga inicial y
     // este "Ver más", todo se desplaza y un post puede repetirse (y con él su
     // key de React). Se descartan los que ya estén en la lista.
     setPosts((prev) => {
       const seen = new Set(prev.map((p) => p.id))
-      return [...prev, ...(more as Post[]).filter((p) => !seen.has(p.id))]
+      return [...prev, ...more.filter((p) => !seen.has(p.id))]
     })
     setReactions((prev) => reactionsOf(more as Post[], prev))
     setLoadingMore(false)
@@ -132,7 +123,7 @@ export function PostList({
     <div className="space-y-4">
       {posts.map((post: Post) => {
         const r = reactions[post.id] ?? { count: 0, mine: false }
-        const hashtags = post.post_hashtags.map((ph) => ph.hashtag).filter(Boolean) as Hashtag[]
+        const hashtags = post.post_hashtags.flatMap((ph) => (ph.hashtag ? [ph.hashtag] : []))
 
         return (
           <article key={post.id} className="rounded-xl border border-border p-5">

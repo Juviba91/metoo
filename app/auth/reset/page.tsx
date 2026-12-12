@@ -9,6 +9,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Logo } from '@/components/logo'
 import { CAMPO } from '@/components/ui/campo'
 import { cn } from '@/lib/utils'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -77,7 +78,7 @@ export default function ResetPasswordPage() {
               </button>
             </div>
           </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          <MensajeError>{error}</MensajeError>
           <Button type="submit" className="w-full" disabled={loading || password.length < 6}>
             {loading ? 'Guardando...' : 'Guardar contraseña'}
           </Button>

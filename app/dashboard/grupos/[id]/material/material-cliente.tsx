@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { LIMITE_TITULO_MATERIAL } from '@/lib/grupos'
 import { borrarMaterial, revisarMaterial, subirMaterial } from '../../actions'
 import { CAMPO } from '@/components/ui/campo'
+import { MensajeError, MensajeResultado } from '@/components/ui/mensaje-error'
 
 
 export function SubirMaterial({ grupoId, soyDueno, organizacion }: { grupoId: string; soyDueno: boolean; organizacion: string }) {
@@ -74,11 +75,7 @@ export function SubirMaterial({ grupoId, soyDueno, organizacion }: { grupoId: st
             <p className="text-xs text-muted-foreground">PDF o imagen, hasta 4 MB.</p>
           </div>
         )}
-        {aviso && (
-          <p role={aviso.ok ? 'status' : 'alert'} className={`text-sm ${aviso.ok ? 'text-muted-foreground' : 'text-destructive'}`}>
-            {aviso.texto}
-          </p>
-        )}
+        <MensajeResultado ok={aviso?.ok ?? false}>{aviso?.texto}</MensajeResultado>
         <Button type="submit" disabled={enviando}>
           {enviando ? 'Subiendo…' : soyDueno ? 'Publicar' : 'Enviar para revisar'}
         </Button>
@@ -136,7 +133,7 @@ export function AccionesMaterial({
           {pendiente && puedeRevisar ? 'Rechazar' : 'Quitar'}
         </Button>
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno>{error}</MensajeError>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { avisarMensaje, avisarSolicitud, enSegundoPlano } from '@/lib/push'
 import { checkRateLimit, canInteractWith } from '@/app/safety/actions'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
 import { ladosDe, puedeIniciar, type Rol } from '@/lib/lados'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 export async function acceptConnection(connectionId: string): Promise<void> {
   const supabase = await createClient()
@@ -260,7 +261,7 @@ export async function reportUser(
   connectionId: string,
   reason: string,
   description?: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -433,7 +434,7 @@ export async function sendMessage(connectionId: string, content: string) {
  * encola la base cuando alguien marca ese tema como «lo viví»
  * (`avisar_tema_con_voluntario`); aquí solo se apunta o se borra la petición.
  */
-export async function pedirAvisoTema(hashtagId: string): Promise<{ success?: boolean; error?: string }> {
+export async function pedirAvisoTema(hashtagId: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -450,7 +451,7 @@ export async function pedirAvisoTema(hashtagId: string): Promise<{ success?: boo
   return { success: true }
 }
 
-export async function quitarAvisoTema(hashtagId: string): Promise<{ success?: boolean; error?: string }> {
+export async function quitarAvisoTema(hashtagId: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -470,7 +471,7 @@ export async function quitarAvisoTema(hashtagId: string): Promise<{ success?: bo
 }
 
 /** «Lo he leído» de la guía para quien acompaña. Queda anotado con fecha. */
-export async function marcarGuiaVoluntarioLeida(): Promise<{ success?: boolean; error?: string }> {
+export async function marcarGuiaVoluntarioLeida(): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }

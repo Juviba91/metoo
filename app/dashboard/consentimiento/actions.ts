@@ -8,6 +8,7 @@ import {
   valorCookieConsentimiento,
 } from '@/lib/legal'
 import { declaraEdad } from '@/lib/edad'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * Renueva el consentimiento de una cuenta que ya existe: textos, datos de
@@ -24,7 +25,7 @@ export async function renovarConsentimiento({
   mayorDeEdad: boolean
   aceptaTextos: boolean
   consentimientoSalud: boolean
-}): Promise<{ success?: boolean; error?: string }> {
+}): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }

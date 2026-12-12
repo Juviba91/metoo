@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { BadgeCheck, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
-import { createClient, getUser } from '@/lib/supabase/server'
+import { getUser } from '@/lib/supabase/server'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { buttonVariants } from '@/components/ui/button'
@@ -50,8 +51,7 @@ export default async function ParaAsociacionesPage() {
   let destino = '/auth/login?next=/onboarding/asociacion'
   let boton = 'Dar de alta la asociación'
   if (user) {
-    const supabase = await createClient()
-    const { data: org } = await supabase.from('organizaciones').select('profile_id').eq('profile_id', user.id).maybeSingle()
+    const org = await miAsociacion(user.id)
     destino = org ? '/dashboard/asociacion' : '/onboarding/asociacion'
     if (org) boton = 'Ir al panel de la asociación'
   }

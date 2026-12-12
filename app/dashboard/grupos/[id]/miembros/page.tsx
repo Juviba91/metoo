@@ -38,7 +38,8 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
     grupo.soyDueno ? supabase.rpc('reportes_de_mi_grupo', { p_grupo: id }).then((r) => r.data ?? []) : Promise.resolve([]),
   ])
 
-  const miembros = ((filas ?? []) as any[]).filter((m) => !m.profiles?.deleted_at)
+  type FilaMiembro = { profile_id: string; unido_en: string; profiles: { alias: string; deleted_at: string | null } | null }
+  const miembros = ((filas ?? []) as unknown as FilaMiembro[]).filter((m) => !m.profiles?.deleted_at)
 
   return (
     <MarcoChat pantalla={false}>

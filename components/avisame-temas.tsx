@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Bell, BellOff, Loader2 } from 'lucide-react'
 import { pedirAvisoTema, quitarAvisoTema } from '@/app/dashboard/actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 type Tema = { id: string; label: string }
 
@@ -87,7 +88,7 @@ export function AvisameTemas({ temas, pedidos }: { temas: Tema[]; pedidos: strin
           )
         })}
       </ul>
-      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno className="mt-2">{error}</MensajeError>
     </div>
   )
 }

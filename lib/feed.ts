@@ -1,5 +1,19 @@
 export type PostListado = { id: string }
 
+/** Un post tal como lo pinta el feed. */
+export type PostFeed = {
+  id: string
+  content: string
+  created_at: string
+  author: { alias: string } | null
+  post_hashtags: { hashtag: { id: string; slug: string; label: string } | null }[]
+  post_reactions: { profile_id: string }[]
+}
+
+/** Lo que trae la primera carga y cada «Ver más». */
+export const POSTS_PRIMERA_CARGA = 50
+export const POSTS_POR_PAGINA = 20
+
 /**
  * Junta la lista que acaba de mandar el servidor con la que ya se está viendo.
  *

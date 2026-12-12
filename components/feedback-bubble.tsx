@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MessageSquareHeart, X } from 'lucide-react'
 import { submitFeedback } from '@/app/actions'
 import { AREA } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 /**
  * Burbuja flotante para mandar feedback desde cualquier pantalla de la app.
@@ -95,7 +96,7 @@ export function FeedbackBubble() {
                 placeholder="Qué mejorarías, qué echas de menos o qué no funciona bien..."
                 className={AREA}
               />
-              {error && <p className="text-xs text-destructive">{error}</p>}
+              <MensajeError pequeno>{error}</MensajeError>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{content.length}/1000</span>
                 <button

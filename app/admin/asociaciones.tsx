@@ -8,6 +8,7 @@ import { Etiqueta } from '@/components/etiqueta'
 import { fecha } from '@/lib/fechas'
 import type { EstadoAsociacion } from '@/lib/asociaciones'
 import { revisarAsociacion } from './actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 type Fila = {
   id: string
@@ -118,7 +119,7 @@ function Asociacion({ a }: { a: Fila }) {
           </Link>
         )}
       </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno>{error}</MensajeError>
     </li>
   )
 }

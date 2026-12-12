@@ -4,6 +4,7 @@ import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { destinoSeguro } from '@/lib/destino'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 export async function signOut() {
   const supabase = await createClient()
@@ -11,7 +12,7 @@ export async function signOut() {
   redirect('/')
 }
 
-export async function resendConfirmation(): Promise<{ success?: boolean; error?: string }> {
+export async function resendConfirmation(): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user?.email) return { error: 'No autenticado' }
@@ -35,7 +36,7 @@ export async function resendConfirmation(): Promise<{ success?: boolean; error?:
 export async function signIn(
   email: string,
   password: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return { error: 'Email o contraseña incorrectos.' }
@@ -86,7 +87,7 @@ async function origenDeLaPeticion(): Promise<string> {
 export async function enviarEnlace(
   email: string,
   next?: string | null,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const limpio = email.trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) return { error: 'Revisa el email.' }
 
@@ -119,7 +120,7 @@ export async function enviarEnlace(
 export async function verificarCodigo(
   email: string,
   codigo: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const token = codigo.replace(/\D/g, '')
   if (token.length < 6) return { error: 'El código tiene 6 cifras.' }
 
@@ -131,7 +132,7 @@ export async function verificarCodigo(
 
 export async function requestPasswordReset(
   email: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
 
   // El destino se arma en el servidor a partir de la cabecera de la petición:
@@ -152,7 +153,7 @@ export async function requestPasswordReset(
 
 export async function updatePassword(
   password: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const { error } = await supabase.auth.updateUser({ password })
   if (error) {
@@ -188,7 +189,7 @@ export async function deleteAccount(): Promise<{ error?: string }> {
   redirect('/?cuenta=eliminada')
 }
 
-export async function sendPasswordReset(): Promise<{ success?: boolean; error?: string }> {
+export async function sendPasswordReset(): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user?.email) return { error: 'No autenticado' }

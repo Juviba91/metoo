@@ -9,6 +9,7 @@ import { aMensajeChat } from '@/lib/conversaciones'
 import type { MensajeChat } from '@/lib/mensajes'
 import { enviarAGrupo, marcarGrupoLeido, ocultarMensajeGrupo, reportarMensajeGrupo } from '@/app/dashboard/grupos/actions'
 import { Conversacion } from './conversacion'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 const BOTON_ICONO = 'rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
 
@@ -44,11 +45,7 @@ export function ChatGrupo({
 
   return (
     <>
-      {error && (
-        <p role="alert" className="shrink-0 px-4 pt-2 text-xs text-destructive">
-          {error}
-        </p>
-      )}
+      <MensajeError pequeno className="shrink-0 px-4 pt-2">{error}</MensajeError>
       <Conversacion
         yo={yo}
         mensajes={mensajes}

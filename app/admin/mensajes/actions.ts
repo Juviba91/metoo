@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { validarMensaje } from '@/lib/mensajes'
 import { exigirAdmin } from '@/lib/admin'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * Escribe como equipo a una persona, la haya escrito antes o no. Va con la clave
@@ -13,7 +14,7 @@ import { exigirAdmin } from '@/lib/admin'
 export async function responderComoEquipo(
   usuarioId: string,
   contenido: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   await exigirAdmin()
 
   const mensaje = validarMensaje(contenido)

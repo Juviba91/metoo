@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { borrarAportacion, editarAportacion } from '@/app/dashboard/guias/actions'
 import { AREA } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 const MAX = 600
 
@@ -129,7 +130,7 @@ export function EditarRespuesta({
             </span>
           </div>
         )}
-        {error && !editando && <p className="mt-2 text-xs text-destructive">{error}</p>}
+        {!editando && <MensajeError pequeno className="mt-2">{error}</MensajeError>}
       </>
     )
   }

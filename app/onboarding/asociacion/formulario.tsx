@@ -7,6 +7,7 @@ import { AREA, CAMPO } from '@/components/ui/campo'
 import { ElegirTemas } from '@/components/elegir-temas'
 import { LIMITES_ASOCIACION } from '@/lib/asociaciones'
 import { altaAsociacion } from '@/app/dashboard/asociacion/actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function FormularioAlta({ temas }: { temas: { id: string; label: string }[] }) {
   const [nombre, setNombre] = useState('')
@@ -97,11 +98,7 @@ export function FormularioAlta({ temas }: { temas: { id: string; label: string }
         </label>
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <MensajeError>{error}</MensajeError>
 
       <Button type="submit" className="w-full" disabled={enviando || !representa || !aceptaTextos || elegidos.length === 0}>
         {enviando ? 'Enviando…' : 'Enviar el alta'}
