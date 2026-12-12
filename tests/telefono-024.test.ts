@@ -12,6 +12,7 @@ const PERMITIDOS = [
   'app/guidelines/guidelines-content.tsx', // apartado «Línea 024 — conducta suicida» e ideas de hacerse daño
   'app/onboarding/wizard.tsx', // «si estás pensando en quitarte la vida»
   'app/dashboard/acompanar/page.tsx', // «si habla de quitarse la vida»
+  'components/how-it-works.tsx', // pautas de asociaciones: «para pensamientos de quitarse la vida, 024»
 ]
 
 function ficheros(dir: string): string[] {
