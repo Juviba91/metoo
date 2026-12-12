@@ -115,38 +115,20 @@ export async function ocultarAportacionGuia(
 }
 
 /**
- * Marca una cuenta como organización (o se lo quita). Sin alta propia a
- * propósito: así nadie se hace pasar por una asociación. Al marcarla deja de
- * salir como voluntario o como quien busca: fuera sus temas y fuera de las
- * listas (`is_active`).
+ * Aprobar o rechazar una asociación (o retirarle la aprobación). Lo hace la
+ * base (`revisar_asociacion`, solo con la clave de servicio), que además le
+ * escribe y, si se rechaza, cierra sus grupos.
  */
-export async function marcarOrganizacion(profileId: string, nombre: string): Promise<{ error?: string }> {
-  await exigirAdmin()
-  const limpio = nombre.trim()
-  if (limpio.length < 2 || limpio.length > 120) return { error: 'El nombre tiene que tener entre 2 y 120 letras.' }
-
-  const admin = createAdminClient()
-  const { error } = await admin.from('organizaciones').upsert({ profile_id: profileId, nombre: limpio })
-  if (error) {
-    console.error('marcarOrganizacion failed:', error)
-    return { error: 'No se pudo marcar la organización.' }
-  }
-  await admin.from('profile_hashtags').delete().eq('profile_id', profileId)
-  await admin.from('profiles').update({ is_active: false }).eq('id', profileId)
-
-  revalidatePath('/admin')
-  return {}
-}
-
-export async function quitarOrganizacion(profileId: string): Promise<{ error?: string }> {
+export async function revisarAsociacion(profileId: string, aprobar: boolean): Promise<{ error?: string }> {
   await exigirAdmin()
   const admin = createAdminClient()
-  // La base no deja quitarla si tiene grupos (ON DELETE RESTRICT): se lo llevaría todo.
-  const { error } = await admin.from('organizaciones').delete().eq('profile_id', profileId)
+  const { error } = await admin.rpc('revisar_asociacion', { p_org: profileId, p_aprobar: aprobar })
   if (error) {
-    console.error('quitarOrganizacion failed:', error)
-    return { error: 'No se puede quitar: tiene grupos.' }
+    console.error('revisar_asociacion failed:', error)
+    return { error: 'No se pudo guardar.' }
   }
   revalidatePath('/admin')
+  revalidatePath('/asociaciones')
+  revalidatePath('/asociaciones/[slug]', 'page')
   return {}
 }

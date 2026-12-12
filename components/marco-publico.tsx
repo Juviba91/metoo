@@ -4,13 +4,14 @@ import { SiteHeaderPublic } from '@/components/site-header-public'
 import { SiteFooter } from '@/components/site-footer'
 
 /**
- * El marco de las páginas de guías.
+ * El marco de las páginas públicas que también se abren con sesión (guías,
+ * asociaciones).
  *
  * Son públicas para que se puedan abrir sin cuenta desde un enlace reenviado,
  * pero quien entra con sesión está dentro de la app: con la cabecera pública
  * perdía las pestañas y la barra inferior, y parecía otra web.
  */
-export async function GuiasShell({ children }: { children: React.ReactNode }) {
+export async function MarcoPublico({ children }: { children: React.ReactNode }) {
   const user = await getUser()
 
   if (!user) {

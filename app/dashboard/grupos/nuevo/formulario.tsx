@@ -7,7 +7,15 @@ import { crearGrupo } from '../actions'
 import { AREA, CAMPO } from '@/components/ui/campo'
 
 
-export function FormularioGrupo({ temas }: { temas: { id: string; label: string }[] }) {
+export function FormularioGrupo({
+  temas,
+  asociaciones,
+}: {
+  temas: { id: string; label: string }[]
+  /** Las asociaciones para las que puede crear. Casi siempre una. */
+  asociaciones: { id: string; nombre: string }[]
+}) {
+  const [organizacionId, setOrganizacionId] = useState(asociaciones[0]?.id ?? '')
   const [hashtagId, setHashtagId] = useState('')
   const [nombre, setNombre] = useState('')
   const [descripcion, setDescripcion] = useState('')
@@ -20,13 +28,26 @@ export function FormularioGrupo({ temas }: { temas: { id: string; label: string 
     setEnviando(true)
     setError(null)
     // Si sale bien, la acción redirige al grupo y esto no vuelve.
-    const res = await crearGrupo({ hashtagId, nombre, descripcion, abierto })
+    const res = await crearGrupo({ organizacionId, hashtagId, nombre, descripcion, abierto })
     if (res?.error) setError(res.error)
     setEnviando(false)
   }
 
   return (
     <form onSubmit={enviar} className="space-y-5">
+      {asociaciones.length > 1 && (
+        <label className="block space-y-1.5">
+          <span className="text-sm font-medium">Asociación</span>
+          <select value={organizacionId} onChange={(e) => setOrganizacionId(e.target.value)} className={CAMPO} required>
+            {asociaciones.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Tema</span>
         <select value={hashtagId} onChange={(e) => setHashtagId(e.target.value)} className={CAMPO} required>

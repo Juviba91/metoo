@@ -15,11 +15,41 @@ export type Database = {
   public: {
     Tables: {
       organizaciones: {
-        Row: { profile_id: string; nombre: string; verificada_en: string }
-        Insert: { profile_id: string; nombre: string; verificada_en?: string }
-        Update: { nombre?: string }
+        Row: {
+          profile_id: string
+          nombre: string
+          verificada_en: string | null
+          estado: string
+          slug: string | null
+          nombre_legal: string | null
+          cif: string | null
+          web: string | null
+          email_contacto: string | null
+          descripcion: string | null
+          solicitada_en: string
+        }
+        Insert: { profile_id: string; nombre: string; verificada_en?: string | null; estado?: string; slug?: string | null }
+        Update: { nombre?: string; estado?: string }
         Relationships: [
           { foreignKeyName: 'organizaciones_profile_id_fkey'; columns: ['profile_id']; isOneToOne: true; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      organizacion_temas: {
+        Row: { organizacion_id: string; hashtag_id: string }
+        Insert: { organizacion_id: string; hashtag_id: string }
+        Update: Record<string, never>
+        Relationships: [
+          { foreignKeyName: 'organizacion_temas_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
+          { foreignKeyName: 'organizacion_temas_hashtag_id_fkey'; columns: ['hashtag_id']; isOneToOne: false; referencedRelation: 'hashtags'; referencedColumns: ['id'] },
+        ]
+      }
+      organizacion_equipo: {
+        Row: { organizacion_id: string; profile_id: string; unido_en: string }
+        Insert: { organizacion_id: string; profile_id: string; unido_en?: string }
+        Update: Record<string, never>
+        Relationships: [
+          { foreignKeyName: 'organizacion_equipo_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
+          { foreignKeyName: 'organizacion_equipo_profile_id_fkey'; columns: ['profile_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
         ]
       }
       grupos: {
@@ -822,6 +852,21 @@ export type Database = {
       }
     }
     Views: {
+      asociaciones_publicas: {
+        Row: {
+          slug: string
+          nombre: string
+          nombre_legal: string | null
+          cif: string | null
+          web: string | null
+          email_contacto: string | null
+          descripcion: string | null
+          verificada_en: string | null
+          temas: Json
+          grupos: Json
+        }
+        Relationships: []
+      }
       // Las guías se leen SOLO por vista, nunca por `guia_respuestas`: la vista
       // decide qué sale del autor (alias e id solo si la cuenta sigue activa).
       guias_publicas: {
@@ -881,9 +926,36 @@ export type Database = {
       }
       es_miembro_grupo: { Args: { p_grupo: string }; Returns: boolean }
       crear_grupo: {
-        Args: { p_hashtag: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
+        Args: { p_organizacion: string; p_hashtag: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
         Returns: string
       }
+      es_de_organizacion: { Args: { p_org: string }; Returns: boolean }
+      solicitar_alta_asociacion: {
+        Args: {
+          p_nombre: string
+          p_nombre_legal: string
+          p_cif: string
+          p_web: string | null
+          p_email: string
+          p_descripcion: string | null
+          p_temas: string[]
+          p_slug: string
+          p_version: string
+        }
+        Returns: string
+      }
+      actualizar_asociacion: {
+        Args: { p_web: string | null; p_email: string; p_descripcion: string | null; p_temas: string[] }
+        Returns: undefined
+      }
+      revisar_asociacion: { Args: { p_org: string; p_aprobar: boolean }; Returns: undefined }
+      codigo_equipo: { Args: { p_renovar?: boolean }; Returns: string }
+      ficha_equipo: {
+        Args: { p_codigo: string }
+        Returns: { organizacion_id: string; nombre: string; slug: string | null; ya_dentro: boolean }[]
+      }
+      unirse_a_equipo: { Args: { p_codigo: string }; Returns: string }
+      quitar_del_equipo: { Args: { p_org: string; p_perfil: string }; Returns: undefined }
       actualizar_grupo: {
         Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
         Returns: undefined

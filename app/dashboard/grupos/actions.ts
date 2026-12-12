@@ -8,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { rutaArchivo, validarGrupo, validarMaterial } from '@/lib/grupos'
 import { validarMensaje } from '@/lib/mensajes'
 import { validarReporte } from '@/lib/reportes'
+import { mensajeDe } from '@/lib/errores-base'
 
 /**
  * Todo va con la sesión de la persona: son las políticas y las funciones de la
@@ -25,13 +26,8 @@ function rutas(grupoId: string) {
   revalidatePath('/dashboard/chats')
 }
 
-/** Los errores de las funciones de la base ya vienen en español y para la persona. */
-function mensajeDe(error: { message?: string } | null, porDefecto: string) {
-  const m = error?.message ?? ''
-  return /^[A-ZÁÉÍÓÚ¿]/.test(m) && !m.includes('violates') && m.length < 120 ? m : porDefecto
-}
-
 export async function crearGrupo(datos: {
+  organizacionId: string
   hashtagId: string
   nombre: string
   descripcion: string
@@ -45,6 +41,7 @@ export async function crearGrupo(datos: {
 
   const supabase = await createClient()
   const { data: id, error } = await supabase.rpc('crear_grupo', {
+    p_organizacion: datos.organizacionId,
     p_hashtag: v.valor.hashtagId,
     p_nombre: v.valor.nombre,
     p_descripcion: v.valor.descripcion,

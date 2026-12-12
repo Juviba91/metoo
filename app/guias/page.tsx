@@ -4,7 +4,7 @@ import { BookOpen, PenLine } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { mesYAno } from '@/lib/guias'
-import { GuiasShell } from '@/components/guias-shell'
+import { MarcoPublico } from '@/components/marco-publico'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { EstadoVacio } from '@/components/estado-vacio'
@@ -43,7 +43,7 @@ export default async function GuiasPage() {
   const guias = data ?? []
 
   return (
-    <GuiasShell>
+    <MarcoPublico>
       <Pagina ancho="ancho">
         {/* Con sesión, el título ya está en la cabecera del móvil; sin ella no. */}
         <CabeceraPagina titulo="Guías" siempreVisible={!user}>
@@ -99,6 +99,6 @@ export default async function GuiasPage() {
           </div>
         </div>
       </Pagina>
-    </GuiasShell>
+    </MarcoPublico>
   )
 }

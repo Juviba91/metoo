@@ -322,9 +322,42 @@ export default function TerminosPage() {
               decisiones las toma una persona, no un sistema automático.
             </p>
             <p className="mt-3">
-              Los grupos los modera además la organización que los lleva: ve todo lo que se
-              escribe y se comparte, puede ocultar mensajes, sacar a alguien del grupo y decide
-              qué material se publica. Lo que reportes en un grupo nos llega también a nosotros.
+              Los grupos los modera además la asociación que los lleva, con su equipo: ven todo lo
+              que se escribe y se comparte, pueden ocultar mensajes, sacar a alguien del grupo y
+              deciden qué material se publica. Lo que reportes en un grupo nos llega también a
+              nosotros.
+            </p>
+          </section>
+
+          <section id="asociaciones" className="scroll-mt-20">
+            <h2 className="mb-3 text-lg font-semibold text-foreground">10 bis. Asociaciones</h2>
+            <p>
+              Una entidad registrada puede darse de alta como asociación. Quien lo hace declara que
+              forma parte de ella y puede actuar en su nombre, y que los datos que da (nombre, nombre
+              legal, CIF, contacto) son ciertos. Revisamos cada alta antes de aprobarla y podemos
+              rechazarla o retirar la aprobación, por ejemplo si los datos no cuadran o si no se
+              cumplen estas condiciones. Al retirarla, sus grupos se cierran.
+            </p>
+            <p className="mt-3">Una asociación aprobada, y cada persona de su equipo:</p>
+            <ul className="mt-2 ml-5 list-disc space-y-1.5">
+              <li>Modera sus grupos y responde de cómo lo hace.</li>
+              <li>
+                Trata lo que ve en ellos como confidencial y lo usa solo para acompañar y moderar:
+                no lo copia, no lo publica y no lo comparte fuera de la entidad.
+              </li>
+              <li>
+                No pide a nadie su nombre, su foto, su hospital ni otros datos que le identifiquen,
+                ni le contacta fuera de metoo sin que esa persona lo pida.
+              </li>
+              <li>
+                No presenta los grupos como atención profesional ni como servicio de urgencia. Ante
+                un riesgo, remite al 112.
+              </li>
+              <li>No usa los grupos para captar socios, pedir donativos ni hacer publicidad.</li>
+            </ul>
+            <p className="mt-3">
+              La asociación decide quién entra en su equipo y puede sacar a cualquiera. Los datos
+              de su ficha son públicos.
             </p>
           </section>
 

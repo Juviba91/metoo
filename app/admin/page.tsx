@@ -3,7 +3,7 @@ import { calcularEmbudo } from '@/lib/embudo'
 import { dondeSeQuedan } from '@/lib/alta'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import { posiblesParejas, type PerfilPareja } from '@/lib/posibles-parejas'
-import { Organizaciones } from './organizaciones'
+import { Asociaciones } from './asociaciones'
 import { fecha } from '@/lib/fechas'
 import {
   DeleteUserBtn,
@@ -115,8 +115,11 @@ export default async function AdminPage() {
     // Para no proponer como pareja a dos personas con un bloqueo entre medias.
     admin.from('blocks').select('blocker_id, blocked_id').limit(5000),
     // Sin la migración de grupos, `data` es null y la sección sale vacía.
-    admin.from('organizaciones').select('profile_id, nombre'),
-    admin.from('grupos').select('organizacion_id'),
+    admin
+      .from('organizaciones')
+      .select('profile_id, nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, solicitada_en, organizacion_temas(hashtags(label)), organizacion_equipo(profile_id)')
+      .order('solicitada_en', { ascending: false }),
+    admin.from('grupos').select('organizacion_id').is('archivado_en', null),
   ])
 
   // «¿Te ha servido?» por guía, con la misma clave que los grupos de abajo.
@@ -278,24 +281,25 @@ export default async function AdminPage() {
         {/* Quién puede crear grupos. Se marca a mano: nadie se hace pasar por
             una asociación. */}
         <section>
-          <TituloSeccion
-            descripcion={
-              <>
-              Pueden crear grupos de un tema y moderarlos. No salen como voluntario ni como quien busca.
-              </>
-            }
-          >
-            Organizaciones
+          <TituloSeccion descripcion="Se dan de alta solas en /asociaciones/alta. Las pendientes no pueden crear nada hasta que las apruebes; al aprobar o rechazar les llega un correo.">
+            Asociaciones
           </TituloSeccion>
-          <Organizaciones
-            organizaciones={((organizaciones ?? []) as { profile_id: string; nombre: string }[]).map((o) => ({
-              ...o,
-              alias: (profiles ?? []).find((p) => p.id === o.profile_id)?.alias ?? '—',
+          <Asociaciones
+            asociaciones={((organizaciones ?? []) as any[]).map((o) => ({
+              id: o.profile_id,
+              nombre: o.nombre,
+              nombreLegal: o.nombre_legal,
+              cif: o.cif,
+              web: o.web,
+              email: o.email_contacto,
+              descripcion: o.descripcion,
+              slug: o.slug,
+              estado: o.estado,
+              solicitadaEn: o.solicitada_en,
+              temas: ((o.organizacion_temas ?? []) as any[]).map((t) => t.hashtags?.label).filter(Boolean),
+              equipo: (o.organizacion_equipo ?? []).length,
               grupos: ((gruposOrg ?? []) as { organizacion_id: string }[]).filter((g) => g.organizacion_id === o.profile_id).length,
             }))}
-            perfiles={((profiles ?? []) as { id: string; alias: string }[])
-              .filter((p) => !bajas.get(p.id))
-              .map((p) => ({ id: p.id, alias: p.alias }))}
           />
         </section>
 
