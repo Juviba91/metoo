@@ -78,8 +78,11 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
             Cread grupos para la gente que acompañáis, convocad encuentros y tened aquí vuestra ficha.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/asociaciones/alta" className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-              Cómo funciona
+            <Link
+              href="/asociaciones/alta"
+              className="self-center text-sm font-medium underline underline-offset-2 hover:text-foreground/80"
+            >
+              Mirad lo que ofrecemos, gratis
             </Link>
             {/* Directo al alta: sin cuenta, por «Crear cuenta»; con ella, al
                 formulario (si ya es asociación, de ahí pasa a su panel). */}
