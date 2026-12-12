@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: 'Alta de asociación' }
  */
 export default async function AltaAsociacionPage() {
   const user = await getUser()
-  if (!user) redirect('/auth/login?next=/onboarding/asociacion')
+  if (!user) redirect('/auth/login?rol=asociacion')
 
   const supabase = await createClient()
   const [{ data: perfil }, org, { data: temas }] = await Promise.all([

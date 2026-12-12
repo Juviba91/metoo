@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/logo'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, HeartHandshake } from 'lucide-react'
 
 interface SiteHeaderPublicProps {
   showAuth?: boolean
@@ -28,6 +28,17 @@ export function SiteHeaderPublic({ showAuth = true, ancho = 'max-w-4xl' }: SiteH
           <Link href="/guias" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-1.5')}>
             <BookOpen className="size-4" />
             Guías
+          </Link>
+          {/* Las asociaciones, igual de a mano: es por donde entran las entidades y
+              donde quien busca apoyo ve quién lleva grupos de su tema. En el móvil
+              va solo el icono para que quepan «Guías» y «Entrar». */}
+          <Link
+            href="/asociaciones"
+            aria-label="Asociaciones"
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-1.5 px-2 sm:px-3')}
+          >
+            <HeartHandshake className="size-4" />
+            <span className="hidden sm:inline">Asociaciones</span>
           </Link>
           {showAuth ? (
             <>

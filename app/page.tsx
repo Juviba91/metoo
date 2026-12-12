@@ -97,6 +97,14 @@ export default function Page() {
             <Heart className="size-4" />
           </Link>
         </div>
+        {/* La tercera puerta, más discreta: es para entidades, no para la persona
+            que llega buscando ayuda. */}
+        <p className="mt-6 text-sm text-muted-foreground">
+          ¿Lleváis una asociación?{' '}
+          <Link href="/asociaciones/alta" className="font-medium text-foreground underline underline-offset-2">
+            Mirad lo que ofrecemos, gratis
+          </Link>
+        </p>
       </section>
 
       <TemasConVoluntarios />
