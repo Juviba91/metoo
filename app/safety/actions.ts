@@ -116,7 +116,7 @@ export async function getHiddenUserIds(): Promise<string[]> {
 }
 
 /**
- * Solicitudes pendientes que le salen al voluntario en la barra inferior.
+ * Solicitudes pendientes que le salen a quien las recibe en la barra inferior.
  *
  * Una sola consulta: el filtro de bloqueados lo hace `get_pending_count()` en
  * SQL. Antes se pedían los ids bloqueados y luego se contaba con ese filtro,

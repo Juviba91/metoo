@@ -205,10 +205,10 @@ con `WHEN` y solo salen cuando hay algo que contar:
 | Trigger | Tabla | Cuándo | Avisa a |
 |---|---|---|---|
 | `avisar_mensaje_nuevo` | `messages` | INSERT | la otra parte |
-| `avisar_solicitud` | `connections` | INSERT con `status = 'pending'` | el voluntario |
-| `avisar_aceptacion` | `connections` | UPDATE a `status = 'accepted'` | quien pidió apoyo |
+| `avisar_solicitud` | `connections` | INSERT con `status = 'pending'` | quien recibe la solicitud (la abre quien busca apoyo o quien acompaña) |
+| `avisar_aceptacion` | `connections` | UPDATE a `status = 'accepted'` | quien abrió la conversación |
 
-Si el voluntario acepta respondiendo, el tercero se calla solo: el correo del
+Si quien recibe la solicitud acepta respondiendo, el tercero se calla solo: el correo del
 mensaje ya cuenta lo mismo y además trae el texto.
 
 ### Reintentos

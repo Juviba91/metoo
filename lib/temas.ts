@@ -34,9 +34,9 @@ export function partirTemas(temas: Tema[]): { conVida: Tema[]; vacios: Tema[] } 
  * Cómo se lee cada cifra depende de quién mire.
  *
  * `personas` son siempre las del rol contrario, que es con quien puedes
- * hablar. `companeros` son las del tuyo: no puedes escribirles —la
- * conversación la abre quien busca apoyo y la acepta el voluntario, y eso no
- * se toca— pero saber que hay alguien más que pasó por lo mismo cuenta.
+ * hablar. `companeros` son las del tuyo: no puedes escribirles —las
+ * conversaciones son entre quien busca apoyo y quien acompaña, y eso no se
+ * toca— pero saber que hay alguien más que pasó por lo mismo cuenta.
  */
 export function textosTema(rol: Rol) {
   const plural = (n: number, uno: string, varios: string) =>

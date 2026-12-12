@@ -172,7 +172,7 @@ export default async function DashboardPage({
   // Solo para saber si falta añadir temas al perfil.
   const ownHashtags = (profile.profile_hashtags as any[])?.filter((ph: any) => ph.hashtags) ?? []
 
-  // Una solicitud sin contestar (soy voluntario y quien escribe sigue en metoo)
+  // Una solicitud sin contestar (me la hicieron a mí y quien escribe sigue en metoo)
   // pide una acción; el resto son conversaciones. Mezcladas, la solicitud se
   // perdía entre las demás tarjetas.
   const esSolicitud = (c: any) =>
