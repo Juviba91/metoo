@@ -331,6 +331,34 @@ function LoginForm() {
         </>
       )}
 
+      {(mode === 'enlace' || mode === 'login' || mode === 'register') && (
+        <div className="mt-8 border-t border-border/60 pt-6 text-center">
+          {rol ? (
+            <p className="text-sm text-muted-foreground">
+              ¿Sois una asociación?{' '}
+              <Link href="/asociaciones/alta" className="font-medium text-foreground underline underline-offset-2">
+                Dad de alta la vuestra
+              </Link>
+            </p>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-muted-foreground">¿Primera vez? Dinos a qué vienes:</p>
+              <div className="flex flex-col gap-2">
+                <Link href="/auth/login?rol=seeker" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                  Busco apoyo
+                </Link>
+                <Link href="/auth/login?rol=volunteer" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                  Quiero ayudar
+                </Link>
+                <Link href="/asociaciones/alta" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                  Somos una asociación
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
       <p className="mt-10 text-center text-xs text-muted-foreground">
         metoo no sustituye a un profesional de salud mental.
         <br />
