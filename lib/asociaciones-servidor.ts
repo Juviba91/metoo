@@ -28,16 +28,17 @@ export const misAsociaciones = cache(async (userId: string) => {
     miAsociacion(userId),
     supabase
       .from('organizacion_equipo')
-      .select('organizacion_id, organizaciones(nombre, slug, estado)')
+      .select('organizacion_id, en_perfil, organizaciones(nombre, slug, estado)')
       .eq('profile_id', userId),
   ])
 
-  const deEquipo: MiAsociacion[] = ((equipo ?? []) as unknown as {
+  const deEquipo: (MiAsociacion & { enPerfil: boolean })[] = ((equipo ?? []) as unknown as {
     organizacion_id: string
+    en_perfil: boolean
     organizaciones: { nombre: string; slug: string | null; estado: EstadoAsociacion } | null
   }[])
     .filter((e) => e.organizaciones)
-    .map((e) => ({ id: e.organizacion_id, ...e.organizaciones! }))
+    .map((e) => ({ id: e.organizacion_id, enPerfil: e.en_perfil, ...e.organizaciones! }))
 
   return {
     propia: mia,
@@ -45,3 +46,19 @@ export const misAsociaciones = cache(async (userId: string) => {
     paraCrear: [...(mia ? [mia] : []), ...deEquipo].filter((a) => a.estado === 'aprobada'),
   }
 })
+
+export type Insignia = { nombre: string; slug: string | null }
+
+/**
+ * Las insignias «Equipo de …» de estas personas, solo las que cada una ha
+ * decidido enseñar. Un viaje para toda la lista.
+ */
+export async function insigniasDe(ids: string[]): Promise<Record<string, Insignia>> {
+  if (ids.length === 0) return {}
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('insignias', { p_perfiles: ids })
+  if (error) console.error('insignias failed:', error.message)
+  const mapa: Record<string, Insignia> = {}
+  for (const f of data ?? []) mapa[f.profile_id] ??= { nombre: f.nombre, slug: f.slug }
+  return mapa
+}

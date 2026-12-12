@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { Megaphone } from 'lucide-react'
 import { notFound, redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, Volver } from '@/components/pagina'
@@ -7,7 +9,9 @@ import { MarcoChat } from '@/components/chat/marco-chat'
 import { aMensajeChat } from '@/lib/conversaciones'
 import { cargarGrupo } from '@/lib/grupos-servidor'
 import { textoConsentimiento } from '@/lib/grupos'
-import { UnirseAGrupo } from './unirse'
+import { PedirEntrada, RetirarSolicitud, UnirseAGrupo } from './unirse'
+import { Aviso, COLORES_AVISO } from '@/components/ui/aviso'
+import { cn } from '@/lib/utils'
 import type { Metadata } from 'next'
 import { MarcoApp } from '@/components/marco-app'
 
@@ -46,11 +50,30 @@ export default async function GrupoPage({ params, searchParams }: Props) {
             </p>
             {ficha.descripcion && <p className="mt-3 text-sm leading-relaxed">{ficha.descripcion}</p>}
           </div>
-          <UnirseAGrupo
-            grupoId={ficha.id}
-            codigo={ficha.invitacion_valida ? (invitacion ?? null) : null}
-            condiciones={textoConsentimiento(ficha.organizacion)}
-          />
+          {ficha.bienvenida && (
+            <div className="rounded-xl bg-muted/50 p-4 text-sm leading-relaxed">
+              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Bienvenida</p>
+              <p className="whitespace-pre-line">{ficha.bienvenida}</p>
+            </div>
+          )}
+          {ficha.rechazada ? (
+            <Aviso titulo="La asociación no ha aceptado tu solicitud">
+              <p>Puedes escribirle desde su ficha si crees que es un error.</p>
+            </Aviso>
+          ) : ficha.pedida ? (
+            <Aviso role="status" titulo="Solicitud enviada">
+              <p>Te escribiremos al correo cuando {ficha.organizacion} la acepte.</p>
+              <RetirarSolicitud grupoId={ficha.id} />
+            </Aviso>
+          ) : ficha.solicitud && !ficha.invitacion_valida ? (
+            <PedirEntrada grupoId={ficha.id} condiciones={textoConsentimiento(ficha.organizacion)} />
+          ) : (
+            <UnirseAGrupo
+              grupoId={ficha.id}
+              codigo={ficha.invitacion_valida ? (invitacion ?? null) : null}
+              condiciones={textoConsentimiento(ficha.organizacion)}
+            />
+          )}
         </Pagina>
       </MarcoApp>
     )
@@ -84,6 +107,15 @@ export default async function GrupoPage({ params, searchParams }: Props) {
         activa="chat"
         pendientes={pendientes ?? 0}
       />
+      {grupo.aviso && (
+        <Link
+          href={`/dashboard/grupos/${id}/tablon`}
+          className={cn('flex shrink-0 items-start gap-2 border-b px-4 py-2 text-sm', COLORES_AVISO)}
+        >
+          <Megaphone className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+          <span className="line-clamp-2">{grupo.aviso}</span>
+        </Link>
+      )}
       <ChatGrupo
         grupoId={id}
         yo={user.id}

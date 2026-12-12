@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { ExternalLink, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, ExternalLink, Megaphone, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -9,7 +9,12 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { fecha } from '@/lib/fechas'
 import type { EstadoAsociacion } from '@/lib/asociaciones'
-import { EditarFicha, EnlaceEquipo, QuitarDelEquipo } from './panel'
+import { BotonParaWeb, EditarFicha, EditarRecursos, EnlaceEquipo, QuitarDelEquipo } from './panel'
+import { TarjetaEncuentro } from '@/components/tarjeta-encuentro'
+import { asociacionPublica } from '@/lib/asociaciones-publicas'
+import { qrSvg } from '@/lib/qr'
+import { URL_SITIO } from '@/lib/sitio'
+import type { EncuentroFila } from '@/types/database'
 import { Aviso } from '@/components/ui/aviso'
 
 export const metadata: Metadata = { title: 'Tu asociación' }
@@ -23,7 +28,7 @@ export default async function AsociacionPage() {
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { data: temasOrg }, { data: equipo }, { data: temas }, { count: grupos }] = await Promise.all([
+  const [{ data: org }, { data: temasOrg }, { data: equipo }, { data: temas }, { count: grupos }, { data: encuentros }] = await Promise.all([
     supabase
       .from('organizaciones')
       .select('nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, verificada_en')
@@ -33,11 +38,19 @@ export default async function AsociacionPage() {
     supabase.from('organizacion_equipo').select('profile_id, unido_en, profiles(alias)').eq('organizacion_id', user.id).order('unido_en'),
     supabase.from('hashtags').select('id, label').order('label'),
     supabase.from('grupos').select('id', { count: 'exact', head: true }).eq('organizacion_id', user.id).is('archivado_en', null),
+    supabase.rpc('encuentros_visibles'),
   ])
 
   if (!org) redirect('/dashboard')
   const estado = org.estado as EstadoAsociacion
   const aprobada = estado === 'aprobada'
+  const suyos = ((encuentros ?? []) as EncuentroFila[]).filter((e) => e.organizacion_id === user.id && !e.cancelado)
+
+  // Lo de la ficha pública solo existe aprobada: recursos, QR y botón para la web.
+  const publica = aprobada && org.slug ? await asociacionPublica(org.slug) : null
+  const urlFicha = org.slug ? `${URL_SITIO}/asociaciones/${org.slug}` : ''
+  const qr = publica ? await qrSvg(`${urlFicha}?utm_source=qr&utm_medium=panel`) : ''
+  const botonWeb = `<a href="${urlFicha}?utm_source=web" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#a85a34;color:#fff;font-family:sans-serif;font-weight:600;text-decoration:none">Habla con nosotros en metoo</a>`
 
   return (
     <MarcoApp>
@@ -91,6 +104,74 @@ export default async function AsociacionPage() {
               )}
               <EnlaceEquipo />
             </div>
+          </section>
+        )}
+
+        {aprobada && (
+          <section>
+            <TituloSeccion
+              accion={
+                <Link href="/dashboard/encuentros/nuevo" className="inline-flex items-center gap-1 text-sm text-muted-foreground underline hover:text-foreground">
+                  <Plus className="size-4" /> Convocar
+                </Link>
+              }
+              descripcion="Charlas o sesiones con fecha y plazas, abiertas o solo para un grupo."
+            >
+              <CalendarDays /> Encuentros
+            </TituloSeccion>
+            {suyos.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No tenéis encuentros convocados.</p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {suyos.map((e) => (
+                  <TarjetaEncuentro key={e.id} encuentro={e} conAsociacion />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {aprobada && (
+          <section>
+            <TituloSeccion descripcion="Cifras de vuestros grupos y encuentros, por meses, para la memoria anual o una subvención. Se puede guardar en PDF.">
+              <BarChart3 /> Informe de actividad
+            </TituloSeccion>
+            <Link href="/dashboard/asociacion/informe" className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}>
+              Ver el informe
+            </Link>
+          </section>
+        )}
+
+        {publica && (
+          <section>
+            <TituloSeccion descripcion="Para que os encuentre quien lo necesita: en la sede, en el hospital, en vuestra web.">
+              <Megaphone /> Difusión
+            </TituloSeccion>
+            <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[auto_1fr]">
+              <div className="mx-auto size-36 sm:mx-0" dangerouslySetInnerHTML={{ __html: qr }} aria-label="Código QR de vuestra ficha" role="img" />
+              <div className="space-y-3 text-sm">
+                <p>
+                  El QR lleva a vuestra ficha. Imprimid el{' '}
+                  <Link href={`/asociaciones/${org.slug}/cartel`} target="_blank" className="underline">
+                    cartel A4
+                  </Link>{' '}
+                  o hacedle una captura para un folleto.
+                </p>
+                <div>
+                  <p className="mb-1.5 font-medium">Botón para vuestra web</p>
+                  <BotonParaWeb html={botonWeb} />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {publica && (
+          <section>
+            <TituloSeccion descripcion="Enlaces y teléfonos que salen en vuestra ficha: una guía, un teléfono de atención, un formulario.">
+              Recursos
+            </TituloSeccion>
+            <EditarRecursos inicial={publica.recursos.map((r) => ({ ...r, url: r.url.replace(/^tel:/, "") }))} />
           </section>
         )}
 

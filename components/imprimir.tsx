@@ -1,5 +1,6 @@
 'use client'
 
+/** Imprimir la página (o guardarla en PDF desde el diálogo de imprimir). Fuera del papel con `.no-imprimir`. */
 export function Imprimir() {
   return (
     <button

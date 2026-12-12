@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BadgeCheck, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
+import { BadgeCheck, BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
 import { getUser } from '@/lib/supabase/server'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 export const metadata: Metadata = {
   title: 'Para asociaciones',
   description:
-    'Grupos de apoyo online para la gente que acompañáis, moderados por vuestro equipo, y una ficha pública de la asociación.',
+    'Gratis para asociaciones: grupos de apoyo online moderados por vuestro equipo, encuentros, ficha pública e informe de actividad.',
   alternates: { canonical: '/asociaciones/alta' },
 }
 
@@ -20,13 +20,13 @@ const QUE = [
     icono: MessagesSquare,
     titulo: 'Grupos de apoyo online',
     texto:
-      'Abiertos o con invitación, de un tema. La gente habla entre sí con su alias, sin dar su nombre ni su cara: es lo que hace que alguien se atreva a escribir.',
+      'Abiertos, pidiendo entrar o solo con invitación. La gente habla entre sí con su alias, sin nombre ni cara: es lo que hace que alguien se atreva a escribir.',
   },
   {
     icono: ShieldCheck,
     titulo: 'Moderados por vosotros',
     texto:
-      'Veis quién entra y todo lo que se escribe, ocultáis mensajes, sacáis a quien no respeta y aprobáis el material antes de que se comparta.',
+      'Veis quién entra y todo lo que se escribe, ocultáis mensajes, aprobáis el material y os avisamos por correo si alguien escribe algo que suena a riesgo.',
   },
   {
     icono: Users,
@@ -35,10 +35,30 @@ const QUE = [
       'Psicólogas, coordinación, voluntariado: cada persona entra con su cuenta y lleva los grupos con la insignia de la asociación.',
   },
   {
+    icono: Megaphone,
+    titulo: 'Tablón del grupo',
+    texto: 'Aviso fijado (con correo a los miembros), bienvenida para quien llega y encuestas anónimas para saber qué necesitan.',
+  },
+  {
+    icono: CalendarDays,
+    titulo: 'Encuentros con plazas',
+    texto: 'Charlas o sesiones, en persona o por videollamada. La gente se apunta y la dirección solo la ve quien va.',
+  },
+  {
     icono: Search,
-    titulo: 'Ficha pública',
+    titulo: 'Os encuentran',
     texto:
-      'Una página vuestra en metoo, con quiénes sois, vuestros temas, la web, el contacto y los grupos abiertos. Se encuentra en Google.',
+      'Ficha pública en Google con vuestros grupos, encuentros y recursos; os mostramos a quien busca apoyo en vuestros temas; cartel con QR y botón para vuestra web.',
+  },
+  {
+    icono: BarChart3,
+    titulo: 'Informe para memorias',
+    texto: 'Cifras por meses de personas, actividad y encuentros, sin nombres. Se guarda en PDF para la memoria anual o una subvención.',
+  },
+  {
+    icono: BadgeCheck,
+    titulo: 'Gratis',
+    texto: 'Sin cuotas ni letra pequeña. Lo único que os pedimos es cuidar de vuestros grupos.',
   },
 ]
 
@@ -61,7 +81,7 @@ export default async function ParaAsociacionesPage() {
       <Pagina ancho="normal">
         <CabeceraPagina titulo="Para asociaciones" siempreVisible>
           metoo conecta a quien atraviesa un momento difícil con gente que ya pasó por lo mismo. Las asociaciones podéis
-          llevar aquí vuestros propios grupos.
+          llevar aquí vuestros propios grupos, gratis.
         </CabeceraPagina>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -88,7 +108,7 @@ export default async function ParaAsociacionesPage() {
 
         <section>
           <TituloSeccion>
-            <BadgeCheck /> Lo que os pedimos
+            <ShieldCheck /> Lo que os pedimos
           </TituloSeccion>
           <ul className="ml-5 list-disc space-y-2 text-sm leading-relaxed text-muted-foreground">
             <li>Ser una entidad registrada, con CIF.</li>
@@ -107,11 +127,6 @@ export default async function ParaAsociacionesPage() {
             </li>
           </ul>
         </section>
-
-        <p className="text-sm text-muted-foreground">
-          Estamos preparando encuentros con fecha y plazas, avisos al grupo y un informe de actividad con cifras anónimas
-          para vuestras memorias.
-        </p>
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href={destino} className={cn(buttonVariants())}>

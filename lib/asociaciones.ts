@@ -169,6 +169,8 @@ export type AsociacionPublica = {
   verificada_en: string | null
   temas: { slug: string; label: string }[]
   grupos: { id: string; nombre: string; descripcion: string | null; tema: string; miembros: number }[]
+  recursos: Recurso[]
+  encuentros: { id: string; titulo: string; empieza_en: string; modalidad: 'presencial' | 'online'; plazas: number | null; apuntados: number }[]
 }
 
 /** «siette.org» en vez de «https://www.siette.org/»: lo que se lee en una ficha. */
@@ -178,4 +180,39 @@ export function webLegible(url: string): string {
   } catch {
     return url
   }
+}
+
+export type Recurso = { titulo: string; url: string }
+
+/**
+ * Los recursos de la ficha: enlaces web o teléfonos. Un teléfono se escribe
+ * como se quiera («717 003 717») y se guarda como `tel:` para que se pueda
+ * pulsar. Las filas vacías se ignoran.
+ */
+export function validarRecursos(lista: unknown): Resultado<Recurso[]> {
+  const filas = (Array.isArray(lista) ? lista : []) as { titulo?: unknown; url?: unknown }[]
+  const recursos: Recurso[] = []
+  for (const f of filas) {
+    const titulo = texto(f?.titulo)
+    const bruto = texto(f?.url)
+    if (!titulo && !bruto) continue
+    if (titulo.length < 2 || titulo.length > 100) return { ok: false, error: 'Cada recurso necesita un título (hasta 100 letras).' }
+    const telefono = bruto.replace(/^tel:/i, '').replace(/[\s.-]/g, '')
+    let url: string
+    if (/^\+?\d{3,15}$/.test(telefono)) url = `tel:${telefono}`
+    else {
+      const web = validarWeb(bruto)
+      if (!web.ok || !web.valor) return { ok: false, error: `«${titulo}»: pon una web (https://…) o un teléfono.` }
+      url = web.valor
+    }
+    recursos.push({ titulo, url })
+  }
+  if (recursos.length > 10) return { ok: false, error: 'Como mucho 10 recursos.' }
+  return { ok: true, valor: recursos }
+}
+
+/** Cómo se lee un recurso: el teléfono, con espacios; la web, el dominio. */
+export function recursoLegible(url: string): string {
+  if (url.startsWith('tel:')) return url.slice(4).replace(/(\d{3})(?=\d)/g, '$1 ').trim()
+  return webLegible(url)
 }

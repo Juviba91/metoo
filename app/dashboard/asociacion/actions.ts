@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { validarAlta, validarFicha } from '@/lib/asociaciones'
+import { validarAlta, validarFicha, validarRecursos } from '@/lib/asociaciones'
 import { VERSION_TEXTOS_LEGALES } from '@/lib/legal'
 import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
@@ -148,4 +148,31 @@ export async function unirseAEquipo(codigo: string, acepto: boolean): Promise<Re
   rutas()
   revalidatePath('/dashboard/chats')
   redirect('/dashboard/grupos')
+}
+
+export async function guardarRecursos(lista: { titulo: string; url: string }[]): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const v = validarRecursos(lista)
+  if (!v.ok) return { error: v.error }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('guardar_recursos', { p_recursos: v.valor })
+  if (error) {
+    console.error('guardar_recursos failed:', error)
+    return { error: mensajeDe(error, 'No se pudo guardar.') }
+  }
+  rutas((await miAsociacion(user.id))?.slug)
+  return { success: true }
+}
+
+/** La insignia «Equipo de …» en el perfil: solo si la persona la activa. */
+export async function mostrarInsignia(organizacionId: string, mostrar: boolean): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('mostrar_insignia', { p_org: organizacionId, p_mostrar: mostrar })
+  if (error) return { error: mensajeDe(error, 'No se pudo cambiar.') }
+  revalidatePath('/dashboard/grupos')
+  revalidatePath('/dashboard/perfil')
+  return { success: true }
 }

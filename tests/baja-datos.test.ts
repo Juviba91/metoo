@@ -45,6 +45,13 @@ describe('eliminar_mi_cuenta (última definición en las migraciones)', () => {
     ['el equipo de su asociación', /DELETE FROM organizacion_equipo WHERE organizacion_id = v_uid/],
     ['el enlace de equipo de su asociación', /DELETE FROM organizacion_invitaciones WHERE organizacion_id = v_uid/],
     ['el correo de contacto de su asociación', /UPDATE organizaciones SET estado = 'baja', email_contacto = NULL/],
+    ['sus solicitudes para entrar en grupos', /DELETE FROM grupo_solicitudes WHERE profile_id = v_uid/],
+    ['sus votos en encuestas', /DELETE FROM grupo_votos WHERE profile_id = v_uid/],
+    ['sus plazas en encuentros', /DELETE FROM encuentro_asistentes WHERE profile_id = v_uid/],
+    ['las encuestas que creó', /UPDATE grupo_encuestas SET creada_por = NULL WHERE creada_por = v_uid/],
+    ['los encuentros que convocó', /UPDATE encuentros SET creado_por = NULL WHERE creado_por = v_uid/],
+    ['los encuentros de su asociación', /UPDATE encuentros SET cancelado_en = now\(\) WHERE organizacion_id = v_uid/],
+    ['los recursos de su asociación', /DELETE FROM organizacion_recursos WHERE organizacion_id = v_uid/],
   ])('desvincula %s', (_nombre, patron) => {
     expect(def).toMatch(patron)
   })

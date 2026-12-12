@@ -8,6 +8,7 @@ import { modeLabels, stageLabel } from '@/lib/profile-fields'
 import Link from 'next/link'
 import { EstadoVacio } from '@/components/estado-vacio'
 import { TituloSeccion } from '@/components/pagina'
+import { InsigniaAsociacion } from '@/components/insignia-asociacion'
 
 type Hashtag = { id: string; slug: string; label: string }
 type Match = {
@@ -28,6 +29,7 @@ export function DashboardMatches({
   connectedTo,
   allHashtags = [],
   initialHashtag = null,
+  insignias = {},
 }: {
   matches: Match[]
   role: 'seeker' | 'volunteer'
@@ -35,6 +37,8 @@ export function DashboardMatches({
   allHashtags?: Hashtag[]
   /** Filtro con el que se llega desde /temas, por la URL. */
   initialHashtag?: string | null
+  /** «Equipo de …», solo de quien ha decidido enseñarla. */
+  insignias?: Record<string, { nombre: string; slug: string | null }>
 }) {
   // Las tarjetas muestran a gente del rol contrario al mío, y las etiquetas
   // de estos campos cambian según el rol de quien las escribió.
@@ -198,6 +202,7 @@ export function DashboardMatches({
                           {role === 'seeker' ? '💛 Voluntario' : '🤝 Busca apoyo'}
                         </span>
                       </div>
+                      {insignias[match.id] && <InsigniaAsociacion insignia={insignias[match.id]} />}
                       {match.city && (
                         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin className="size-3" /> {match.city}

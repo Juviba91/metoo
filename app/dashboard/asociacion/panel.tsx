@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { AREA, CAMPO } from '@/components/ui/campo'
 import { ElegirTemas } from '@/components/elegir-temas'
 import { LIMITES_ASOCIACION } from '@/lib/asociaciones'
-import { actualizarFicha, enlaceEquipo, quitarDelEquipo } from './actions'
+import { actualizarFicha, enlaceEquipo, guardarRecursos, quitarDelEquipo } from './actions'
 import { BotonConfirmar } from '@/components/boton-confirmar'
 import { BotonCopiar } from '@/components/boton-copiar'
 import { MensajeError, MensajeResultado } from '@/components/ui/mensaje-error'
@@ -117,5 +117,68 @@ export function QuitarDelEquipo({ perfilId, alias }: { perfilId: string; alias: 
     <BotonConfirmar pregunta={`${alias} dejará de llevar vuestros grupos y saldrá de ellos. ¿Seguir?`} accion={() => quitarDelEquipo(perfilId)}>
       Quitar
     </BotonConfirmar>
+  )
+}
+
+type Recurso = { titulo: string; url: string }
+
+/**
+ * Enlaces y teléfonos que salen en la ficha pública: una guía vuestra, un
+ * teléfono de atención, un formulario. Hasta 10.
+ */
+export function EditarRecursos({ inicial }: { inicial: Recurso[] }) {
+  const router = useRouter()
+  const [recursos, setRecursos] = useState<Recurso[]>(inicial)
+  const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  const cambiar = (i: number, campo: keyof Recurso, valor: string) =>
+    setRecursos(recursos.map((r, j) => (j === i ? { ...r, [campo]: valor } : r)))
+
+  async function guardar() {
+    setGuardando(true)
+    setAviso(null)
+    const res = await guardarRecursos(recursos)
+    setGuardando(false)
+    setAviso(res.error ? { ok: false, texto: res.error } : { ok: true, texto: 'Guardado.' })
+    if (!res.error) router.refresh()
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-border p-4">
+      {recursos.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hay recursos.</p>}
+      {recursos.map((r, i) => (
+        <div key={i} className="flex flex-col gap-2 sm:flex-row">
+          <input value={r.titulo} onChange={(e) => cambiar(i, 'titulo', e.target.value)} maxLength={100} placeholder="Teléfono de atención" aria-label={`Recurso ${i + 1}: título`} className={CAMPO} />
+          <input value={r.url} onChange={(e) => cambiar(i, 'url', e.target.value)} placeholder="https://… o un teléfono" aria-label={`Recurso ${i + 1}: enlace o teléfono`} className={CAMPO} />
+          <Button type="button" size="sm" variant="outline" onClick={() => setRecursos(recursos.filter((_, j) => j !== i))} aria-label={`Quitar el recurso ${i + 1}`}>
+            Quitar
+          </Button>
+        </div>
+      ))}
+      <div className="flex flex-wrap gap-2">
+        {recursos.length < 10 && (
+          <Button type="button" size="sm" variant="outline" onClick={() => setRecursos([...recursos, { titulo: '', url: '' }])}>
+            Añadir
+          </Button>
+        )}
+        <Button type="button" size="sm" onClick={guardar} disabled={guardando}>
+          {guardando ? 'Guardando…' : 'Guardar recursos'}
+        </Button>
+      </div>
+      <MensajeResultado ok={aviso?.ok ?? false} pequeno>
+        {aviso?.texto}
+      </MensajeResultado>
+    </div>
+  )
+}
+
+/** Un botón para su web, listo para pegar: un enlace con estilos en línea, sin scripts. */
+export function BotonParaWeb({ html }: { html: string }) {
+  return (
+    <div className="space-y-2">
+      <textarea readOnly value={html} rows={3} onFocus={(e) => e.currentTarget.select()} aria-label="Código del botón" className={`${AREA} font-mono text-xs`} />
+      <BotonCopiar texto={html} />
+    </div>
   )
 }

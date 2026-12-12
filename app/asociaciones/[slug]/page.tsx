@@ -1,15 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BadgeCheck, Globe, Mail, Users } from 'lucide-react'
+import { BadgeCheck, CalendarDays, Globe, LifeBuoy, Mail, Users } from 'lucide-react'
 import { getUser } from '@/lib/supabase/server'
 import { MarcoPublico } from '@/components/marco-publico'
 import { Pagina, CabeceraPagina, TituloSeccion, Volver } from '@/components/pagina'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { fecha } from '@/lib/fechas'
+import { cuandoEs, fecha } from '@/lib/fechas'
+import { MODALIDAD, textoPlazas } from '@/lib/encuentros'
 import { URL_SITIO } from '@/lib/sitio'
-import { webLegible } from '@/lib/asociaciones'
+import { recursoLegible, webLegible } from '@/lib/asociaciones'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -113,6 +114,54 @@ export default async function FichaAsociacionPage({ params }: Props) {
             </ul>
           )}
         </section>
+
+        {a.encuentros.length > 0 && (
+          <section>
+            <TituloSeccion descripcion="La dirección o el enlace se ve al apuntarte.">
+              <CalendarDays /> Próximos encuentros
+            </TituloSeccion>
+            <ul className="space-y-3">
+              {a.encuentros.map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{e.titulo}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {cuandoEs(e.empieza_en)} · {MODALIDAD[e.modalidad]} · {textoPlazas(e.plazas, e.apuntados)}
+                    </p>
+                  </div>
+                  <Link
+                    href={user ? `/dashboard/encuentros/${e.id}` : `/auth/login?next=/dashboard/encuentros/${e.id}`}
+                    className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))}
+                  >
+                    {user ? 'Ver' : 'Entrar para apuntarte'}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {a.recursos.length > 0 && (
+          <section>
+            <TituloSeccion>
+              <LifeBuoy /> Recursos
+            </TituloSeccion>
+            <ul className="space-y-2 text-sm">
+              {a.recursos.map((r) => (
+                <li key={r.url}>
+                  <a
+                    href={r.url}
+                    {...(r.url.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                    className="underline"
+                  >
+                    {r.titulo}
+                  </a>{' '}
+                  <span className="text-muted-foreground">· {recursoLegible(r.url)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           Las asociaciones no son servicios de urgencia. Si estás en peligro, llama al 112.

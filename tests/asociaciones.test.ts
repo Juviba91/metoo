@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { slugAsociacion, validarAlta, validarCif, validarFicha, webLegible } from '@/lib/asociaciones'
+import {
+  recursoLegible,
+  slugAsociacion,
+  validarAlta,
+  validarCif,
+  validarFicha,
+  validarRecursos,
+  webLegible,
+  type AsociacionPublica,
+} from '@/lib/asociaciones'
+import { asociacionesDeMisTemas } from '@/lib/derivacion'
+import { nombreMes, periodoPorDefecto, totales } from '@/lib/informe'
 
 const TEMA = '00000000-0000-0000-0000-0000000000a1'
 const alta = {
@@ -92,5 +103,76 @@ describe('validarAlta', () => {
 describe('webLegible', () => {
   it('deja solo el dominio', () => {
     expect(webLegible('https://www.siette.org/')).toBe('siette.org')
+  })
+})
+
+
+describe('validarRecursos', () => {
+  it('acepta webs y teléfonos, y guarda el teléfono como tel:', () => {
+    expect(
+      validarRecursos([
+        { titulo: 'Teléfono de la Esperanza', url: '717 003 717' },
+        { titulo: 'Guía', url: 'siette.org/guia' },
+        { titulo: '', url: '' },
+      ]),
+    ).toEqual({
+      ok: true,
+      valor: [
+        { titulo: 'Teléfono de la Esperanza', url: 'tel:717003717' },
+        { titulo: 'Guía', url: 'https://siette.org/guia' },
+      ],
+    })
+  })
+
+  it('rechaza lo que no es web ni teléfono, y más de 10', () => {
+    expect(validarRecursos([{ titulo: 'Malo', url: 'javascript:alert(1)' }]).ok).toBe(false)
+    expect(validarRecursos(Array.from({ length: 11 }, (_, i) => ({ titulo: `R${i}`, url: '112' }))).ok).toBe(false)
+  })
+
+  it('se lee bonito', () => {
+    expect(recursoLegible('tel:717003717')).toBe('717 003 717')
+    expect(recursoLegible('https://www.siette.org/guia')).toBe('siette.org')
+  })
+})
+
+describe('asociacionesDeMisTemas', () => {
+  const a = (nombre: string, temas: string[], grupos = 0): AsociacionPublica => ({
+    slug: nombre.toLowerCase(),
+    nombre,
+    nombre_legal: null,
+    cif: null,
+    web: null,
+    email_contacto: null,
+    descripcion: null,
+    verificada_en: null,
+    temas: temas.map((t) => ({ slug: t, label: t })),
+    grupos: Array.from({ length: grupos }, (_, i) => ({ id: String(i), nombre: 'g', descripcion: null, tema: 't', miembros: 1 })),
+    recursos: [],
+    encuentros: [],
+  })
+
+  it('solo las de mis temas, las que más coinciden y con más grupos primero', () => {
+    const todas = [a('Cero', ['otro']), a('Una', ['duelo'], 1), a('Dos', ['duelo', 'ucin']), a('UnaConMas', ['ucin'], 3)]
+    expect(asociacionesDeMisTemas(todas, ['duelo', 'ucin']).map((x) => x.nombre)).toEqual(['Dos', 'UnaConMas', 'Una'])
+  })
+
+  it('sin temas no enseña ninguna', () => {
+    expect(asociacionesDeMisTemas([a('Una', ['duelo'])], [])).toEqual([])
+  })
+})
+
+describe('informe', () => {
+  it('por defecto, del día 1 de hace 11 meses a hoy', () => {
+    expect(periodoPorDefecto(new Date('2026-12-12T10:00:00Z'))).toEqual({ desde: '2026-01-01', hasta: '2026-12-12' })
+  })
+
+  it('nombres de mes y totales', () => {
+    expect(nombreMes('2026-12')).toBe('dic 2026')
+    expect(
+      totales([
+        { mes: '2026-11', nuevas_personas: 2, mensajes: 10, personas_que_escriben: 2, encuentros: 1, asistentes: 5 },
+        { mes: '2026-12', nuevas_personas: 1, mensajes: 4, personas_que_escriben: 1, encuentros: 0, asistentes: 0 },
+      ]),
+    ).toEqual({ nuevas_personas: 3, mensajes: 14, encuentros: 1, asistentes: 5 })
   })
 })

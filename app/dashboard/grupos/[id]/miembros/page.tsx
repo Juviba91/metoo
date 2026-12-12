@@ -5,7 +5,8 @@ import { CabeceraGrupo } from '@/components/cabecera-grupo'
 import { Pagina, TituloSeccion } from '@/components/pagina'
 import { cargarGrupo } from '@/lib/grupos-servidor'
 import { URL_SITIO } from '@/lib/sitio'
-import { EnlaceInvitacion, Expulsar, SalirDelGrupo } from './miembros-cliente'
+import { AjustesGrupo, EnlaceInvitacion, Expulsar, ResponderSolicitud, SalirDelGrupo } from './miembros-cliente'
+import { accesoDe } from '@/lib/grupos'
 import { fecha } from '@/lib/fechas'
 import type { Metadata } from 'next'
 import { Etiqueta } from '@/components/etiqueta'
@@ -27,7 +28,7 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
   if (!dentro) redirect(`/dashboard/grupos/${id}`)
 
   const supabase = await createClient()
-  const [{ data: filas }, codigo, reportes] = await Promise.all([
+  const [{ data: filas }, codigo, reportes, solicitudes] = await Promise.all([
     supabase
       .from('grupo_miembros')
       .select('profile_id, unido_en, profiles(alias, deleted_at)')
@@ -36,6 +37,7 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
       .order('unido_en', { ascending: true }),
     grupo.soyDueno ? supabase.rpc('codigo_invitacion_grupo', { p_grupo: id }).then((r) => r.data) : Promise.resolve(null),
     grupo.soyDueno ? supabase.rpc('reportes_de_mi_grupo', { p_grupo: id }).then((r) => r.data ?? []) : Promise.resolve([]),
+    grupo.soyDueno ? supabase.rpc('solicitudes_de_grupo', { p_grupo: id }).then((r) => r.data ?? []) : Promise.resolve([]),
   ])
 
   type FilaMiembro = { profile_id: string; unido_en: string; profiles: { alias: string; deleted_at: string | null } | null }
@@ -47,8 +49,27 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
         <Pagina>
           {grupo.descripcion && <p className="text-sm leading-relaxed text-muted-foreground">{grupo.descripcion}</p>}
 
+          {grupo.soyDueno && solicitudes.length > 0 && (
+            <section>
+              <TituloSeccion descripcion="Quien pide entrar ya ha aceptado cómo funciona el grupo. Le escribimos al correo cuando la aceptáis.">
+                Piden entrar
+              </TituloSeccion>
+              <ul className="divide-y divide-border rounded-xl border border-border">
+                {solicitudes.map((s) => (
+                  <li key={s.profile_id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{s.alias}</p>
+                      <p className="text-xs text-muted-foreground">Lo pidió el {fecha(s.creada_en)}</p>
+                    </div>
+                    <ResponderSolicitud grupoId={id} perfilId={s.profile_id} alias={s.alias} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {grupo.soyDueno && codigo && (
-            <EnlaceInvitacion enlace={`${URL_SITIO}/dashboard/grupos/${id}?invitacion=${codigo}`} abierto={grupo.abierto} />
+            <EnlaceInvitacion enlace={`${URL_SITIO}/dashboard/grupos/${id}?invitacion=${codigo}`} acceso={accesoDe(grupo)} />
           )}
 
           {grupo.soyDueno && reportes.length > 0 && (
@@ -100,6 +121,13 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
               })}
             </ul>
           </section>
+
+          {grupo.soyDueno && (
+            <section>
+              <TituloSeccion>Cómo se entra</TituloSeccion>
+              <AjustesGrupo grupoId={id} acceso={accesoDe(grupo)} bienvenida={grupo.bienvenida ?? ''} />
+            </section>
+          )}
 
           {!grupo.soyDueno && <SalirDelGrupo grupoId={id} />}
         </Pagina>

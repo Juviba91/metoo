@@ -9,6 +9,9 @@ import {
   textoConsentimiento,
   validarGrupo,
   validarMaterial,
+  accesoDe,
+  validarEncuesta,
+  porcentaje,
   type GrupoVisible,
 } from '@/lib/grupos'
 
@@ -63,8 +66,47 @@ describe('validarGrupo', () => {
     expect(validarGrupo({ hashtagId: 't1', nombre: 'Du' }).ok).toBe(false)
     expect(validarGrupo({ hashtagId: 't1', nombre: ' Duelo ', descripcion: '', abierto: false })).toEqual({
       ok: true,
-      valor: { hashtagId: 't1', nombre: 'Duelo', descripcion: null, abierto: false },
+      valor: { hashtagId: 't1', nombre: 'Duelo', descripcion: null, abierto: false, solicitud: false, bienvenida: null },
     })
+  })
+
+  it('el modo de acceso manda sobre `abierto`, y la solicitud solo existe en un grupo cerrado', () => {
+    const r = validarGrupo({ hashtagId: 't1', nombre: 'Duelo', abierto: true, acceso: 'solicitud', bienvenida: ' Hola ' })
+    expect(r.ok && r.valor).toMatchObject({ abierto: false, solicitud: true, bienvenida: 'Hola' })
+    const a = validarGrupo({ hashtagId: 't1', nombre: 'Duelo', acceso: 'abierto' })
+    expect(a.ok && a.valor).toMatchObject({ abierto: true, solicitud: false })
+  })
+
+  it('una bienvenida demasiado larga no vale', () => {
+    expect(validarGrupo({ hashtagId: 't1', nombre: 'Duelo', bienvenida: 'x'.repeat(501) }).ok).toBe(false)
+  })
+})
+
+describe('accesoDe', () => {
+  it('traduce las dos columnas a un modo', () => {
+    expect(accesoDe({ abierto: true, solicitud: true })).toBe('abierto')
+    expect(accesoDe({ abierto: false, solicitud: true })).toBe('solicitud')
+    expect(accesoDe({ abierto: false, solicitud: false })).toBe('invitacion')
+  })
+})
+
+describe('validarEncuesta', () => {
+  it('limpia las opciones vacías y pide entre 2 y 6', () => {
+    expect(validarEncuesta({ pregunta: '¿Qué día?', opciones: ['Lunes', ' ', 'Martes'] })).toEqual({
+      ok: true,
+      valor: { pregunta: '¿Qué día?', opciones: ['Lunes', 'Martes'] },
+    })
+    expect(validarEncuesta({ pregunta: '¿Qué día?', opciones: ['Lunes'] }).ok).toBe(false)
+    expect(validarEncuesta({ pregunta: '¿Qué día?', opciones: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }).ok).toBe(false)
+  })
+
+  it('no admite opciones repetidas', () => {
+    expect(validarEncuesta({ pregunta: '¿Qué día?', opciones: ['Lunes', 'lunes'] }).ok).toBe(false)
+  })
+
+  it('porcentaje sin votos es 0, no NaN', () => {
+    expect(porcentaje(0, 0)).toBe(0)
+    expect(porcentaje(1, 3)).toBe(33)
   })
 })
 
@@ -83,6 +125,8 @@ describe('repartirGrupos', () => {
     nombre: id,
     descripcion: null,
     abierto: true,
+    solicitud: false,
+    pedida: false,
     hashtag_id: 't-otro',
     tema: 'Otro',
     organizacion: 'Siette',

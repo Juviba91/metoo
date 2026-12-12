@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { URL_SITIO } from '@/lib/sitio'
 import { TITULAR } from '@/lib/titular'
 import { qrSvg } from '@/lib/qr'
-import { Imprimir } from './imprimir'
+import { Imprimir } from '@/components/imprimir'
 import type { Metadata } from 'next'
 
 type Params = Promise<{ tema: string }>
