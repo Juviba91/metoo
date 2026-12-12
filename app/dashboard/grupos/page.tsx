@@ -11,6 +11,8 @@ import type { Metadata } from 'next'
 import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { misAsociaciones } from '@/lib/asociaciones-servidor'
+import { SalirDelEquipo } from '@/components/salir-del-equipo'
 
 export const metadata: Metadata = { title: 'Grupos' }
 
@@ -25,10 +27,10 @@ export default async function GruposPage() {
   precargarBarra()
 
   const supabase = await createClient()
-  const [{ data: grupos }, { data: perfil }, { data: org }] = await Promise.all([
+  const [{ data: grupos }, { data: perfil }, asociaciones] = await Promise.all([
     supabase.rpc('grupos_visibles'),
     supabase.from('profiles').select('id, profile_hashtags(hashtag_id)').eq('id', user.id).maybeSingle(),
-    supabase.from('organizaciones').select('nombre').eq('profile_id', user.id).maybeSingle(),
+    misAsociaciones(user.id),
   ])
   if (!perfil) redirect('/onboarding')
 
@@ -45,10 +47,23 @@ export default async function GruposPage() {
           Grupos de un tema, llevados por una asociación. Dentro habláis entre todos y compartís material.
         </CabeceraPagina>
 
-        {org && (
+        {asociaciones.paraCrear.length > 0 && (
           <Link href="/dashboard/grupos/nuevo" className={cn(buttonVariants(), 'gap-2')}>
             <Plus className="size-4" /> Crear un grupo
           </Link>
+        )}
+
+        {asociaciones.equipo.length > 0 && (
+          <section className="rounded-xl border border-border p-4 text-sm">
+            {asociaciones.equipo.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-2">
+                <p>
+                  Formas parte del equipo de <strong className="font-semibold">{a.nombre}</strong>: llevas sus grupos.
+                </p>
+                <SalirDelEquipo organizacionId={a.id} nombre={a.nombre} />
+              </div>
+            ))}
+          </section>
         )}
 
         {nada && (
@@ -61,6 +76,12 @@ export default async function GruposPage() {
         <ListaGrupos titulo="Tus grupos" grupos={mios} />
         <ListaGrupos titulo="De tus temas" grupos={deMisTemas} />
         <ListaGrupos titulo={deMisTemas.length || mios.length ? 'Otros grupos' : 'Grupos abiertos'} grupos={otros} />
+
+        <p className="text-sm text-muted-foreground">
+          <Link href="/asociaciones" prefetch className="underline hover:text-foreground">
+            Ver las asociaciones que llevan grupos
+          </Link>
+        </p>
       </Pagina>
     </MarcoApp>
   )

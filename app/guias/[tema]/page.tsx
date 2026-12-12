@@ -6,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { agruparPorPregunta, etiquetaAutor, mesYAno, puedeEstarDesfasada } from '@/lib/guias'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
-import { GuiasShell } from '@/components/guias-shell'
+import { MarcoPublico } from '@/components/marco-publico'
 import { EditarRespuesta } from '@/components/editar-respuesta'
 import { TeHaServido } from './te-ha-servido'
 import type { Metadata } from 'next'
@@ -71,7 +71,7 @@ export default async function GuiaPage({ params }: { params: Params }) {
   const bloques = agruparPorPregunta(filas)
 
   return (
-    <GuiasShell>
+    <MarcoPublico>
       <Pagina>
         <Volver href="/guias">Guías</Volver>
 
@@ -172,6 +172,6 @@ export default async function GuiaPage({ params }: { params: Params }) {
           </Link>
         </p>
       </Pagina>
-    </GuiasShell>
+    </MarcoPublico>
   )
 }

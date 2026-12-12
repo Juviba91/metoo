@@ -153,10 +153,24 @@ export default function PrivacidadPage() {
                 <strong className="text-foreground">Si entras en un grupo</strong>: que estás en
                 él y desde cuándo, cuándo aceptaste sus condiciones, los mensajes que escribes y el
                 material que compartes (enlaces y archivos). Lo ven las demás personas del grupo
-                (con tu alias) y la organización que lo lleva, que además ve los mensajes que
-                oculta y el material antes de aprobarlo (punto 6). Al salir del grupo dejas de
+                (con tu alias) y la asociación que lo lleva con su equipo, que además ven los
+                mensajes que ocultan y el material antes de aprobarlo (punto 6). Al salir del grupo dejas de
                 estar; al darte de baja se borran tus mensajes en los grupos y el material que
                 tuvieras sin aprobar, y lo ya publicado se queda sin tu alias.
+              </li>
+              <li>
+                <strong className="text-foreground">Si formas parte del equipo de una asociación</strong>
+                : de cuál y desde cuándo. Lo ven la asociación y las personas de sus grupos, por la
+                insignia que acompaña a tu alias. Se borra al salir del equipo o al darte de baja.
+              </li>
+              <li>
+                <strong className="text-foreground">Si das de alta una asociación</strong>: los
+                datos de la entidad (nombre, nombre legal, CIF, web, correo de contacto, presentación
+                y temas) y el correo de la cuenta. Los de la entidad salen en su ficha pública,
+                que cualquiera puede ver y que encuentran los buscadores; el correo de la cuenta no.
+                Si la cuenta se da de baja, se borran el correo de contacto, la web y la
+                presentación, y se conserva el nombre para que sus grupos cerrados sigan diciendo de
+                quién eran.
               </li>
               <li>
                 <strong className="text-foreground">
@@ -415,13 +429,16 @@ export default function PrivacidadPage() {
               </li>
             </ul>
             <p className="mt-4">
-              <strong className="text-foreground">Las organizaciones que llevan un grupo.</strong>{' '}
-              Cada grupo lo lleva una organización, que aparece con su nombre antes de entrar. Ve
-              quién está en su grupo (por alias) y todo lo que se escribe y se comparte en él, para
-              moderarlo. No ve tu correo ni nada de fuera de su grupo. Hoy la única es la propia{' '}
-              {RESPONSABLE.nombre}. Si se suma otra, te lo diremos en la ficha del grupo antes de
-              que entres. Los archivos que se comparten se guardan en Supabase, en un espacio
-              privado al que solo se accede desde metoo.
+              <strong className="text-foreground">Las asociaciones que llevan un grupo.</strong>{' '}
+              Cada grupo lo lleva una asociación revisada por nosotros, que aparece con su nombre
+              antes de entrar y tiene su ficha en{' '}
+              <Link href="/asociaciones" className="underline">
+                /asociaciones
+              </Link>
+              . Ella y su equipo (personas de la entidad, que salen con su insignia) ven quién está
+              en el grupo (por alias) y todo lo que se escribe y se comparte en él, para moderarlo.
+              No ven tu correo ni nada de fuera de sus grupos. Los archivos que se comparten se
+              guardan en Supabase, en un espacio privado al que solo se accede desde metoo.
             </p>
             <p className="mt-4">
               <strong className="text-foreground">Transferencia fuera de Europa.</strong> La

@@ -13,7 +13,7 @@ import { Etiqueta } from '@/components/etiqueta'
 export const metadata: Metadata = { title: 'Miembros del grupo' }
 
 /**
- * Quién está en el grupo (por alias). La organización ve además el enlace de
+ * Quién está en el grupo (por alias). La asociación y su equipo ven además el enlace de
  * invitación, los reportes sin resolver y puede sacar a alguien. El resto
  * puede salir cuando quiera.
  */
@@ -80,20 +80,20 @@ export default async function MiembrosPage({ params }: { params: Promise<{ id: s
             <ul className="divide-y divide-border rounded-xl border border-border">
               {miembros.map((m) => {
                 const esOrg = m.profile_id === grupo.organizacionId
+                const delEquipo = grupo.equipo.includes(m.profile_id)
                 const soyYo = m.profile_id === user.id
                 return (
                   <li key={m.profile_id} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 truncate text-sm font-medium">
                         {esOrg ? grupo.organizacion : (m.profiles?.alias ?? 'Alguien')}
-                        {esOrg && (
-                          <Etiqueta>Organización</Etiqueta>
-                        )}
+                        {esOrg && <Etiqueta>Asociación</Etiqueta>}
+                        {delEquipo && <Etiqueta>{grupo.organizacion}</Etiqueta>}
                         {soyYo && !esOrg && <span className="text-xs font-normal text-muted-foreground">(tú)</span>}
                       </p>
                       <p className="text-xs text-muted-foreground">Desde el {fecha(m.unido_en)}</p>
                     </div>
-                    {grupo.soyDueno && !esOrg && <Expulsar grupoId={id} perfilId={m.profile_id} alias={m.profiles?.alias ?? 'esta persona'} />}
+                    {grupo.soyDueno && !esOrg && !delEquipo && <Expulsar grupoId={id} perfilId={m.profile_id} alias={m.profiles?.alias ?? 'esta persona'} />}
                   </li>
                 )
               })}

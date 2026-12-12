@@ -21,6 +21,9 @@ export function SiteFooter({ className }: { className?: string }) {
           <Link href="/guias" className="transition-colors hover:text-foreground">
             Guías
           </Link>
+          <Link href="/asociaciones" className="transition-colors hover:text-foreground">
+            Asociaciones
+          </Link>
           <Link href="/privacidad" className="transition-colors hover:text-foreground">
             Privacidad
           </Link>
