@@ -103,7 +103,7 @@ export default async function GrupoPage({ params, searchParams }: Props) {
         grupoId={id}
         nombre={grupo.nombre}
         detalle={grupo.detalle}
-        volver="/dashboard/chats"
+        volver={grupo.soyDueno ? '/dashboard/grupos' : '/dashboard/chats'}
         activa="chat"
         pendientes={pendientes ?? 0}
       />

@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EnlaceVolver } from '@/components/enlace-volver'
 
 /**
  * El marco de cada pantalla: ancho, márgenes y hueco para la barra de abajo.
@@ -91,9 +91,9 @@ export function CabeceraPagina({
 /** El «← Algo» de arriba, igual en todas las pantallas que lo llevan. */
 export function Volver({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+    <EnlaceVolver href={href} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft className="size-4" /> {children}
-    </Link>
+    </EnlaceVolver>
   )
 }
 

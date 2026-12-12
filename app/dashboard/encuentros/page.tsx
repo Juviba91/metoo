@@ -33,7 +33,7 @@ export default async function EncuentrosPage() {
   return (
     <MarcoApp>
       <Pagina ancho="ancho">
-        <Volver href="/dashboard/grupos">Grupos</Volver>
+        <Volver href="/dashboard">Inicio</Volver>
         <CabeceraPagina titulo="Encuentros">
           Charlas y sesiones de grupo que convocan las asociaciones, en persona o por videollamada.
         </CabeceraPagina>
