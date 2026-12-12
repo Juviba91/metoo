@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BadgeCheck, BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck } from 'lucide-react'
+import { BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck } from 'lucide-react'
 import { getUser } from '@/lib/supabase/server'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 export const metadata: Metadata = {
   title: 'Para asociaciones',
   description:
-    'Gratis para asociaciones: grupos de apoyo online moderados por vosotros, encuentros, ficha pública e informe de actividad.',
+    'Para asociaciones: grupos de apoyo online moderados por vosotros, encuentros, ficha pública e informe de actividad.',
   alternates: { canonical: '/asociaciones/alta' },
 }
 
@@ -49,11 +49,6 @@ const QUE = [
     titulo: 'Informe para memorias',
     texto: 'Cifras por meses de personas, actividad y encuentros, sin nombres. Se guarda en PDF para la memoria anual o una subvención.',
   },
-  {
-    icono: BadgeCheck,
-    titulo: 'Gratis',
-    texto: 'Sin cuotas ni letra pequeña. Lo único que os pedimos es cuidar de vuestros grupos.',
-  },
 ]
 
 /**
@@ -75,7 +70,7 @@ export default async function ParaAsociacionesPage() {
       <Pagina ancho="normal">
         <CabeceraPagina titulo="Para asociaciones" siempreVisible>
           metoo conecta a quien atraviesa un momento difícil con gente que ya pasó por lo mismo. Las asociaciones podéis
-          llevar aquí vuestros propios grupos, gratis.
+          llevar aquí vuestros propios grupos.
         </CabeceraPagina>
 
         <div className="grid gap-3 sm:grid-cols-2">

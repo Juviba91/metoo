@@ -73,17 +73,11 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
         )}
 
         <div className="rounded-xl border border-dashed border-border p-5">
-          <p className="font-semibold">¿Lleváis una asociación?</p>
+          <p className="font-semibold">¿Eres una asociación?</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Cread grupos para la gente que acompañáis, convocad encuentros y tened aquí vuestra ficha.
+            Crea grupos para la gente que acompañas, convoca encuentros y ten aquí tu ficha.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              href="/asociaciones/alta"
-              className="self-center text-sm font-medium underline underline-offset-2 hover:text-foreground/80"
-            >
-              Mirad lo que ofrecemos, gratis
-            </Link>
             {/* Directo al alta: sin cuenta, por «Crear cuenta»; con ella, al
                 formulario (si ya es asociación, de ahí pasa a su panel). */}
             <Link

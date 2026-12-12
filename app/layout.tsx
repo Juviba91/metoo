@@ -3,6 +3,7 @@ import { AvisoVersion } from '@/components/aviso-version'
 import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
 import { ScrollReset } from '@/components/scroll-reset'
+import { SeguirNavegacion } from '@/components/seguir-navegacion'
 import { AppSplash } from '@/components/app-splash'
 import { URL_SITIO } from '@/lib/sitio'
 import './globals.css'
@@ -82,6 +83,7 @@ export default function RootLayout({
         />
         <AppSplash />
         <ScrollReset />
+        <SeguirNavegacion />
         {children}
         <AvisoVersion />
         {process.env.NODE_ENV === 'production' && <Analytics />}

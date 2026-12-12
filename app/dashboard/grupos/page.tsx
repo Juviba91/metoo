@@ -40,7 +40,7 @@ export default async function GruposPage() {
   return (
     <MarcoApp>
       <Pagina ancho="ancho">
-        <Volver href="/dashboard/chats">Chats</Volver>
+        <Volver href="/dashboard">Inicio</Volver>
 
         <CabeceraPagina titulo="Grupos">
           Grupos de un tema, llevados por una asociación. Dentro habláis entre todos y compartís material.

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { EnlaceVolver } from '@/components/enlace-volver'
 
 /**
  * La cabecera de cualquier conversación (uno a uno, equipo, admin y grupos):
@@ -32,13 +33,13 @@ export function CabeceraChat({
   return (
     <header className="shrink-0 border-b border-border/60 bg-background/80 backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 py-2.5">
-        <Link
+        <EnlaceVolver
           href={volver}
           aria-label="Volver"
           className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="size-5" />
-        </Link>
+        </EnlaceVolver>
         {enlace ? (
           <Link href={enlace} className="min-w-0 flex-1 rounded-lg px-1 py-0.5 transition-colors hover:bg-muted">
             {texto}

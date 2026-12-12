@@ -20,25 +20,26 @@ export function SiteHeaderPublic({ showAuth = true, ancho = 'max-w-4xl' }: SiteH
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/80 backdrop-blur-sm">
       <div className={`mx-auto flex ${ancho} items-center justify-between px-6 py-3`}>
         <Link href="/">
-          <Logo size={28} />
+          {/* En el móvil solo el isotipo: con el wordmark no cabe «Asociaciones» escrito. */}
+          <Logo size={28} wordmarkClassName="sr-only sm:not-sr-only" />
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Acceso directo a las guías desde cualquier página pública: es lo
               único de metoo que sirve sin cuenta, en el minuto uno. */}
-          <Link href="/guias" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-1.5')}>
-            <BookOpen className="size-4" />
+          <Link href="/guias" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-1.5 px-2 sm:px-3')}>
+            <BookOpen className="hidden size-4 sm:block" />
             Guías
           </Link>
           {/* Las asociaciones, igual de a mano: es por donde entran las entidades y
               donde quien busca apoyo ve quién lleva grupos de su tema. En el móvil
-              va solo el icono para que quepan «Guías» y «Entrar». */}
+              van sin iconos (y el logo sin wordmark) para que quepa el texto
+              entero: con solo el icono nadie sabía qué era. */}
           <Link
             href="/asociaciones"
-            aria-label="Asociaciones"
             className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-1.5 px-2 sm:px-3')}
           >
-            <HeartHandshake className="size-4" />
-            <span className="hidden sm:inline">Asociaciones</span>
+            <HeartHandshake className="hidden size-4 sm:block" />
+            Asociaciones
           </Link>
           {showAuth ? (
             <>

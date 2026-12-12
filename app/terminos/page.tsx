@@ -365,8 +365,7 @@ export default function TerminosPage() {
             </ul>
             <p className="mt-3">
               La asociación lo lleva todo con una sola cuenta, que entra con un enlace al correo, y
-              responde de quién tiene acceso a ese correo. Los datos de su ficha son públicos. Usar
-              metoo es gratis también para las asociaciones.
+              responde de quién tiene acceso a ese correo. Los datos de su ficha son públicos.
             </p>
           </section>
 
