@@ -95,8 +95,8 @@ export default async function ParaAsociacionesPage() {
               Entráis con un correo de la entidad (por ejemplo, info@…). Esa es la cuenta de la asociación, aparte de las
               cuentas personales.
             </li>
-            <li>Rellenáis nombre, nombre legal, CIF, contacto y temas. Son cinco minutos.</li>
-            <li>Lo revisamos a mano y os escribimos cuando esté aprobada. Desde ese momento podéis crear grupos e invitar al equipo.</li>
+            <li>Rellenáis nombre, nombre legal, contacto y temas (el CIF es opcional). Son cinco minutos.</li>
+            <li>Lo revisamos a mano y os escribimos cuando esté aprobada. Desde ese momento podéis crear grupos y convocar encuentros.</li>
           </ol>
         </section>
 
@@ -105,7 +105,7 @@ export default async function ParaAsociacionesPage() {
             <ShieldCheck /> Lo que os pedimos
           </TituloSeccion>
           <ul className="ml-5 list-disc space-y-2 text-sm leading-relaxed text-muted-foreground">
-            <li>Ser una entidad registrada, con CIF.</li>
+            <li>Ser una entidad registrada.</li>
             <li>Moderar vuestros grupos y tratar lo que se escribe en ellos como confidencial.</li>
             <li>
               No pedir a nadie su nombre, su foto ni datos que la identifiquen: el anonimato es lo que protege a quien

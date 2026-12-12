@@ -995,7 +995,7 @@ export type Database = {
         Args: {
           p_nombre: string
           p_nombre_legal: string
-          p_cif: string
+          p_cif?: string | null
           p_web: string | null
           p_email: string
           p_descripcion: string | null

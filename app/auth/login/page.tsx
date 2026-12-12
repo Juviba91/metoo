@@ -370,20 +370,12 @@ function LoginForm() {
               </Link>
             </p>
           ) : (
-            <>
-              <p className="mb-3 text-sm text-muted-foreground">¿Primera vez? Dinos a qué vienes:</p>
-              <div className="flex flex-col gap-2">
-                <Link href="/auth/login?rol=seeker" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                  Busco apoyo
-                </Link>
-                <Link href="/auth/login?rol=volunteer" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                  Quiero ayudar
-                </Link>
-                <Link href="/auth/login?rol=asociacion" className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                  Somos una asociación
-                </Link>
-              </div>
-            </>
+            <p className="text-sm text-muted-foreground">
+              ¿Sois una asociación?{' '}
+              <Link href="/auth/login?rol=asociacion" className="font-medium text-foreground underline underline-offset-2">
+                Entrad o daos de alta aquí
+              </Link>
+            </p>
           )}
         </div>
       )}

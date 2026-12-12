@@ -27,7 +27,7 @@ function rutas(slug?: string | null) {
 export async function altaAsociacion(datos: {
   nombre: string
   nombreLegal: string
-  cif: string
+  cif?: string
   web: string
   email: string
   descripcion: string
