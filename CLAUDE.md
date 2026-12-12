@@ -98,8 +98,15 @@ SELECT p.alias, u.email, u.last_sign_in_at
   no redacta. Lo que se añada, de opción cerrada (ver `lib/profile-fields.ts`).
 - **La bio es pública** para el rol contrario, no solo para tus contactos. Si
   tocas ese texto, que no prometa privacidad que no existe.
-- Quien busca apoyo inicia siempre la conversación; el voluntario la acepta al
-  responder.
+- La conversación la puede abrir cualquiera de los dos (quien busca apoyo o
+  quien acompaña) y la acepta o rechaza SIEMPRE la otra persona; al responder
+  se acepta sola. Antes la abría solo quien busca; se cambió porque un
+  voluntario también puede querer acercarse. `connections.abre_voluntario` dice
+  quién la abrió; `seeker_id`/`volunteer_id` siguen siendo el lado de cada uno
+  en ESA conversación (no quién la abrió). El destinatario sale de
+  `destinatarioDe` (`lib/lados.ts`), no de `volunteer_id`: no compares
+  `volunteer_id === user.id` para decidir quién responde. Quien abrió no ve el
+  rechazo.
 
 ---
 
