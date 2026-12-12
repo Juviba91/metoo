@@ -19,15 +19,14 @@ import {
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Pagina, TituloSeccion } from '@/components/pagina'
-import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
-import { CAJA_AVISO } from '@/components/ui/aviso'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
 import { asociacionesDeMisTemas } from '@/lib/derivacion'
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
-import { cn } from '@/lib/utils'
+import { cookies } from 'next/headers'
+import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
 
 export const metadata: Metadata = { title: 'Inicio' }
 
@@ -165,10 +164,23 @@ export default async function DashboardPage({
 
   // La guía de cómo acompañar, mientras no se haya leído. Si la columna aún no
   // existe, `guiaLeida` es null y no se enseña: mejor eso que insistir.
-  const mostrarGuiaVoluntario = lados.acompana && guiaLeida !== null && !guiaLeida?.guia_voluntario_leida_en
+  const guiaVista = (await cookies()).has('metoo_guia_vista')
+  const mostrarGuiaVoluntario =
+    lados.acompana && !guiaVista && guiaLeida !== null && !guiaLeida?.guia_voluntario_leida_en
 
   // Solo para saber si falta añadir temas al perfil.
   const ownHashtags = (profile.profile_hashtags as any[])?.filter((ph: any) => ph.hashtags) ?? []
+
+  // Una solicitud sin contestar (soy voluntario y quien escribe sigue en metoo)
+  // pide una acción; el resto son conversaciones. Mezcladas, la solicitud se
+  // perdía entre las demás tarjetas.
+  const esSolicitud = (c: any) =>
+    c.status === 'pending' &&
+    otraPersonaDe(c, user.id).rol === 'volunteer' &&
+    !otraPersonaDe(c, user.id).ficha?.deleted_at
+  const solicitudes = (visibleConnections as any[]).filter(esSolicitud)
+  const conversaciones = (visibleConnections as any[]).filter((c) => !esSolicitud(c))
+  const MAX_CONVERSACIONES = 3
 
   const statusLabel: Record<string, string> = {
     pending: 'Pendiente',
@@ -203,6 +215,8 @@ export default async function DashboardPage({
             dos avisos que sí piden hacer algo. */}
         <h1 className="sr-only">Inicio</h1>
 
+        {mostrarGuiaVoluntario && <GuiaPrimeraVez />}
+
         {ownHashtags.length === 0 && (
           <Link
             href="/dashboard/perfil/editar"
@@ -228,15 +242,15 @@ export default async function DashboardPage({
           </div>
         )}
 
-        {/* Conversations */}
-        {visibleConnections.length > 0 && (
+        {/* Solicitudes: lo único que pide una respuesta, arriba y aparte. */}
+        {solicitudes.length > 0 && (
           <div>
             <TituloSeccion>
               <MessageCircle className="size-5" />
-              Tus conversaciones
+              Te han escrito
             </TituloSeccion>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(visibleConnections as any[]).map((conn) => {
+              {(solicitudes as any[]).map((conn) => {
                 // Mi lado en ESTA conversación, que no es el de mi cuenta.
                 const { ficha: other, rol: miRol } = otraPersonaDe(conn, user.id)
                 const seFue = Boolean(other?.deleted_at)
@@ -309,7 +323,23 @@ export default async function DashboardPage({
                     </div>
                   )
                 }
+                return null
+              })}
+            </div>
+          </div>
+        )}
 
+        {/* Las últimas conversaciones. Todas están en la pestaña Chats. */}
+        {conversaciones.length > 0 && (
+          <div>
+            <TituloSeccion>
+              <MessageCircle className="size-5" />
+              Tus conversaciones
+            </TituloSeccion>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {conversaciones.slice(0, MAX_CONVERSACIONES).map((conn) => {
+                const { ficha: other } = otraPersonaDe(conn, user.id)
+                const seFue = Boolean(other?.deleted_at)
                 return (
                   <Link
                     key={conn.id}
@@ -345,6 +375,15 @@ export default async function DashboardPage({
                 )
               })}
             </div>
+            {conversaciones.length > MAX_CONVERSACIONES && (
+              <Link
+                href="/dashboard/chats"
+                prefetch
+                className="mt-3 block text-center text-sm text-muted-foreground hover:text-foreground hover:underline"
+              >
+                Ver las {conversaciones.length} conversaciones →
+              </Link>
+            )}
           </div>
         )}
 
@@ -359,18 +398,6 @@ export default async function DashboardPage({
             return (
               <div key={lado} className="space-y-4">
                 {lado === 'seeker' && <AvisameTemas temas={sinNadie} pedidos={avisosPedidos} />}
-                {lado === 'volunteer' && mostrarGuiaVoluntario && (
-                  <Link
-                    href="/dashboard/acompanar"
-                    className={cn(CAJA_AVISO, 'block transition-colors hover:bg-amber-50 dark:hover:bg-amber-950/40')}
-                  >
-                    <p className="text-sm font-semibold">Antes de acompañar: cinco claves</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Dos minutos. Qué hacer si alguien está en riesgo, qué no decir y cómo cuidarte
-                      tú. →
-                    </p>
-                  </Link>
-                )}
                 <DashboardMatches
                   matches={lista.map((m: any) => ({
                     ...m,
@@ -401,16 +428,12 @@ export default async function DashboardPage({
           </p>
 
           {(guias ?? []).length === 0 ? (
-            <EstadoVacio>
-              <p>Todavía no hay ninguna guía escrita.</p>
-              <Link
-                href="/guias"
-                prefetch
-                className="mt-2 inline-block font-medium text-foreground underline-offset-2 hover:underline"
-              >
+            <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+              Todavía no hay ninguna guía escrita.{' '}
+              <Link href="/guias" prefetch className="font-medium text-foreground underline-offset-2 hover:underline">
                 Ver de qué van →
               </Link>
-            </EstadoVacio>
+            </p>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-2">

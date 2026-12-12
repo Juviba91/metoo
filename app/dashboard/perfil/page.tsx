@@ -99,6 +99,18 @@ export default async function PerfilPage() {
           </div>
         )}
 
+        {lados.acompana && (
+          <Link
+            href="/dashboard/acompanar"
+            className="block rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+          >
+            <p className="text-sm font-semibold">Cómo acompañar: cinco claves</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Qué hacer si alguien está en riesgo, qué no decir y cómo cuidarte tú. →
+            </p>
+          </Link>
+        )}
+
         <div className="border-t border-border/60 pt-8">
           <HowItWorks />
         </div>
