@@ -70,7 +70,8 @@ export default async function GrupoPage({ params, searchParams }: Props) {
       : Promise.resolve({ count: 0 }),
   ])
 
-  const filasMensajes = ((filas ?? []) as any[]).reverse()
+  type FilaMensaje = { id: number; autor_id: string; contenido: string; creado_en: string; oculto_en: string | null; profiles: { alias: string } | null }
+  const filasMensajes = ((filas ?? []) as unknown as FilaMensaje[]).reverse()
   const nombres: Record<string, string> = Object.fromEntries(filasMensajes.map((m) => [m.autor_id, m.profiles?.alias ?? 'Alguien']))
 
   return (

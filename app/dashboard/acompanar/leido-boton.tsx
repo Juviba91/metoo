@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { marcarGuiaVoluntarioLeida } from '@/app/dashboard/actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function LeidoBoton({ yaLeida }: { yaLeida: boolean }) {
   const router = useRouter()
@@ -35,7 +36,7 @@ export function LeidoBoton({ yaLeida }: { yaLeida: boolean }) {
       <Button onClick={leido} disabled={enviando} className="w-full">
         {enviando ? 'Guardando…' : 'Lo he leído'}
       </Button>
-      {error && <p className="mt-2 text-center text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno className="mt-2 text-center">{error}</MensajeError>
     </div>
   )
 }

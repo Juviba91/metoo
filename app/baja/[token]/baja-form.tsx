@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { darDeBaja } from './actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function BajaForm({ token, alias }: { token: string; alias: string }) {
   const [hecho, setHecho] = useState(false)
@@ -33,9 +34,9 @@ export function BajaForm({ token, alias }: { token: string; alias: string }) {
       </p>
 
       {error && (
-        <p className="mt-3 text-sm text-destructive">
+        <MensajeError className="mt-3">
           No se ha podido. Inténtalo otra vez o escríbenos a juan@bay-apps.com.
-        </p>
+        </MensajeError>
       )}
 
       <Button

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Send } from 'lucide-react'
 import { createPost } from './actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function PostComposer({ alias }: { alias: string }) {
   const [content, setContent] = useState('')
@@ -57,7 +58,7 @@ export function PostComposer({ alias }: { alias: string }) {
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
         <span className="text-xs text-muted-foreground">{content.length}/500</span>
         <div className="flex items-center gap-2">
-          {error && <span className="text-xs text-destructive">{error}</span>}
+          <MensajeError pequeno>{error}</MensajeError>
           {published && <span className="text-xs text-green-600">¡Publicado!</span>}
           <Button
             size="sm"

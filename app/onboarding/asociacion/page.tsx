@@ -5,6 +5,7 @@ import { signOut } from '@/app/auth/actions'
 import { Button } from '@/components/ui/button'
 import { CabeceraPagina, Pagina } from '@/components/pagina'
 import { FormularioAlta } from './formulario'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Alta de asociación' }
 
@@ -22,9 +23,9 @@ export default async function AltaAsociacionPage() {
   if (!user) redirect('/auth/login?next=/onboarding/asociacion')
 
   const supabase = await createClient()
-  const [{ data: perfil }, { data: org }, { data: temas }] = await Promise.all([
+  const [{ data: perfil }, org, { data: temas }] = await Promise.all([
     supabase.from('profiles').select('id').eq('id', user.id).maybeSingle(),
-    supabase.from('organizaciones').select('profile_id').eq('profile_id', user.id).maybeSingle(),
+    miAsociacion(user.id),
     supabase.from('hashtags').select('id, label').order('label'),
   ])
   if (org) redirect('/dashboard/asociacion')

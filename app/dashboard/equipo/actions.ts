@@ -3,13 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { validarMensaje } from '@/lib/mensajes'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * La persona escribe al equipo. Va con su propia sesión (no con la clave de
  * servicio): es la política de la base la que deja escribir solo en lo suyo y
  * solo como persona, nunca como equipo. El aviso a Juan lo manda un disparador.
  */
-export async function enviarAlEquipo(contenido: string): Promise<{ success?: boolean; error?: string }> {
+export async function enviarAlEquipo(contenido: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 

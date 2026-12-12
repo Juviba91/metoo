@@ -12,6 +12,7 @@ import { destinoSeguro } from '@/lib/destino'
 import { destinoConRol, rolDeParam } from '@/lib/alta'
 import { CAMPO } from '@/components/ui/campo'
 import { cn } from '@/lib/utils'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 type Mode = 'enlace' | 'codigo' | 'login' | 'register' | 'forgot'
 
@@ -172,7 +173,7 @@ function LoginForm() {
               </div>
             )}
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            <MensajeError>{error}</MensajeError>
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? '...' : mode === 'enlace' ? 'Envíame el enlace' : 'Entrar con el código'}
@@ -282,7 +283,7 @@ function LoginForm() {
               )}
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            <MensajeError>{error}</MensajeError>
             {info && <p className="text-sm text-green-600">{info}</p>}
 
             <Button type="submit" className="w-full" disabled={loading}>
@@ -315,7 +316,7 @@ function LoginForm() {
                 className={CAMPO}
               />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            <MensajeError>{error}</MensajeError>
             {info && <p className="text-sm text-green-600">{info}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? '...' : 'Enviar enlace'}

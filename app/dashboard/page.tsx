@@ -22,6 +22,9 @@ import { Pagina, TituloSeccion } from '@/components/pagina'
 import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { CAJA_AVISO } from '@/components/ui/aviso'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
+import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Inicio' }
 
@@ -53,7 +56,7 @@ export default async function DashboardPage({
     { data: guias },
     { data: misAvisos },
     { data: guiaLeida },
-    { data: esOrganizacion },
+    esAsociacion,
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -112,11 +115,11 @@ export default async function DashboardPage({
     // Una asociación no busca ni acompaña: su inicio es su panel (estado del
     // alta, ficha, equipo y grupos). Si la migración no está, `data` es null y
     // no cambia nada.
-    supabase.from('organizaciones').select('profile_id').eq('profile_id', user.id).maybeSingle(),
+    miAsociacion(user.id),
   ])
 
   if (!profile) redirect('/onboarding')
-  if (esOrganizacion) redirect('/dashboard/asociacion')
+  if (esAsociacion) redirect('/dashboard/asociacion')
 
   // De qué lados estoy: acompaño en unos temas y busco apoyo en otros, o solo en
   // uno de los dos. Todo lo de abajo depende de esto, no de `profile.role`.
@@ -349,7 +352,7 @@ export default async function DashboardPage({
                 {lado === 'volunteer' && mostrarGuiaVoluntario && (
                   <Link
                     href="/dashboard/acompanar"
-                    className="block rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 transition-colors hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/20"
+                    className={cn(CAJA_AVISO, 'block transition-colors hover:bg-amber-50 dark:hover:bg-amber-950/40')}
                   >
                     <p className="text-sm font-semibold">Antes de acompañar: cinco claves</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

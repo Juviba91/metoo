@@ -2,6 +2,7 @@
 
 import { createClient, getUser } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * Añade una aportación a la guía de un tema.
@@ -15,7 +16,7 @@ export async function aportar(
   temaSlug: string,
   preguntaId: string,
   contenido: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -50,7 +51,7 @@ export async function aportar(
 export async function editarAportacion(
   id: string,
   contenido: string,
-): Promise<{ success?: boolean; error?: string }> {
+): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -77,7 +78,7 @@ export async function editarAportacion(
  * refresca también el índice y el perfil, porque si era la única respuesta en
  * esa guía, la guía deja de existir y sale de «Tus guías».
  */
-export async function borrarAportacion(id: string): Promise<{ success?: boolean; error?: string }> {
+export async function borrarAportacion(id: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }

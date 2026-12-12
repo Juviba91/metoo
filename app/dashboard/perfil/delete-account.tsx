@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { deleteAccount } from '@/app/auth/actions'
 import { AlertTriangle } from 'lucide-react'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 /** Lo que hay que escribir para confirmar. */
 const CONFIRMACION = 'BORRAR'
@@ -93,7 +94,7 @@ export function DeleteAccount() {
         className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-destructive/40"
       />
 
-      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno className="mt-2">{error}</MensajeError>
 
       <div className="mt-3 flex gap-2">
         <Button

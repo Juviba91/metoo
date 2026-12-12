@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { track } from '@vercel/analytics/react'
 import { Logo } from '@/components/logo'
 import { AREA, CAMPO } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function OnboardingWizard({
   suggestions,
@@ -421,11 +422,7 @@ export function OnboardingWizard({
             />
           </div>
 
-          {error && (
-            <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <MensajeError className="mb-4 rounded-lg bg-destructive/10 px-3 py-2">{error}</MensajeError>
 
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setStep(4)} className="flex-1">

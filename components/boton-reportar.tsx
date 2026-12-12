@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Flag, X } from 'lucide-react'
 import { MOTIVO_RIESGO, MOTIVOS_REPORTE } from '@/lib/reportes'
 import { AREA } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 /**
  * Reportar algo: un botón con una bandera que abre la lista de motivos. El
@@ -85,7 +86,7 @@ export function BotonReportar({
               </p>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
-                {error && <p className="rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
+                <MensajeError pequeno className="rounded bg-destructive/10 px-3 py-2">{error}</MensajeError>
                 <div className="space-y-2">
                   {MOTIVOS_REPORTE.map((r) => (
                     <label

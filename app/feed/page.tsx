@@ -9,6 +9,8 @@ import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { leerPosts } from '@/lib/feed-servidor'
+import { POSTS_PRIMERA_CARGA } from '@/lib/feed'
 
 export const metadata: Metadata = { title: 'Feed' }
 
@@ -34,28 +36,7 @@ export default async function FeedPage({
 
   const { tag: activeTag } = await searchParams
 
-  const postsSelect = `id, content, created_at, author:author_id(alias), post_hashtags(hashtag:hashtag_id(id, slug, label)), post_reactions(profile_id)`
-
-  // When filtering by tag, resolve at DB level so results aren't limited to the top 50
-  const buildPostsQuery = async () => {
-    let q = supabase.from('posts').select(postsSelect).order('created_at', { ascending: false }).limit(50)
-    if (hiddenIds.length > 0) q = q.not('author_id', 'in', `(${hiddenIds.join(',')})`)
-    if (activeTag) {
-      const { data: hashtag } = await supabase.from('hashtags').select('id').eq('slug', activeTag).maybeSingle()
-      if (hashtag) {
-        const { data: phs } = await supabase.from('post_hashtags').select('post_id').eq('hashtag_id', hashtag.id)
-        if (phs?.length) q = q.in('id', phs.map((ph: any) => ph.post_id))
-        else return { data: [] }
-      } else {
-        return { data: [] }
-      }
-    }
-    return q
-  }
-
-  const postsResult = await buildPostsQuery()
-
-  const posts = (postsResult.data ?? []) as any[]
+  const posts = await leerPosts({ desde: 0, cuantos: POSTS_PRIMERA_CARGA, tag: activeTag ?? null, ocultos: hiddenIds })
 
   return (
     <MarcoApp burbuja>
@@ -78,7 +59,7 @@ export default async function FeedPage({
         )}
 
         <PostComposer alias={profile.alias} />
-        <PostList posts={posts} currentUserId={user.id} activeTag={activeTag ?? null} initialLimit={50} />
+        <PostList posts={posts} currentUserId={user.id} activeTag={activeTag ?? null} initialLimit={POSTS_PRIMERA_CARGA} />
       </Pagina>
     </MarcoApp>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Aviso } from '@/components/ui/aviso'
 
 /**
  * El aviso antes de escribir en una guía, con casilla.
@@ -14,9 +15,8 @@ export function AvisoPublicacion({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 text-sm leading-relaxed dark:border-amber-800/60 dark:bg-amber-950/20">
-        <p className="font-semibold">Esto se publica con tu alias</p>
-        <p className="mt-1 text-muted-foreground">
+      <Aviso titulo="Esto se publica con tu alias">
+        <p>
           Lo que escribas lo podrá leer cualquiera, también sin tener cuenta, y saldrá con tu
           alias, y desde tu perfil habrá un enlace a tus guías. Pedimos a los buscadores que no
           lo indexen. Aun así, el alias, el
@@ -24,7 +24,7 @@ export function AvisoPublicacion({ children }: { children: React.ReactNode }) {
           cuentes nada que te identifique —ni fechas exactas, ni nombres de personas— y nada
           sobre tratamientos o medicación.
         </p>
-        <label className="mt-3 flex cursor-pointer items-start gap-3">
+        <label className="flex cursor-pointer items-start gap-3 pt-1">
           <input
             type="checkbox"
             checked={entendido}
@@ -35,7 +35,7 @@ export function AvisoPublicacion({ children }: { children: React.ReactNode }) {
             Entendido: lo que escriba aquí será público.
           </span>
         </label>
-      </div>
+      </Aviso>
 
       {entendido && children}
     </>

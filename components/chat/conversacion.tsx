@@ -9,6 +9,7 @@ import { hayRiesgo } from '@/lib/riesgo'
 import { claveDia, diaLargo, hora } from '@/lib/fechas'
 import { fusionarMensajes, LIMITE_MENSAJE, ultimoAjeno, type MensajeChat } from '@/lib/mensajes'
 import { useCanal, useSondeo, type Escucha } from './en-vivo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export type CanalChat = {
   nombre: string
@@ -257,11 +258,7 @@ function CampoMensaje({
 
   return (
     <form onSubmit={enviar} className="pb-safe flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 pt-3">
-      {error && (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
+      <MensajeError pequeno>{error}</MensajeError>
       {quien && <AvisoRiesgo quien={quien} onCerrar={riesgo?.cerrar} />}
       {sugerencias && !texto && (
         <div>

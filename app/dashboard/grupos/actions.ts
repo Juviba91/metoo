@@ -8,16 +8,14 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { rutaArchivo, validarGrupo, validarMaterial } from '@/lib/grupos'
 import { validarMensaje } from '@/lib/mensajes'
 import { validarReporte } from '@/lib/reportes'
-import { mensajeDe } from '@/lib/errores-base'
+import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
 
 /**
  * Todo va con la sesión de la persona: son las políticas y las funciones de la
- * base (migración 20261202) las que deciden quién puede qué. La clave de
- * servicio solo se usa para el almacenamiento de archivos, que no tiene
- * políticas, y siempre DESPUÉS de comprobar con la sesión que se puede.
+ * base (migraciones 20261202 y 20261212) las que deciden quién puede qué. La
+ * clave de servicio solo se usa para el almacenamiento de archivos, que no
+ * tiene políticas, y siempre DESPUÉS de comprobar con la sesión que se puede.
  */
-type Res = { success?: boolean; error?: string }
-
 const BUCKET = 'grupos'
 
 function rutas(grupoId: string) {
@@ -32,7 +30,7 @@ export async function crearGrupo(datos: {
   nombre: string
   descripcion: string
   abierto: boolean
-}): Promise<Res> {
+}): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -57,7 +55,7 @@ export async function crearGrupo(datos: {
 }
 
 /** Entrar exige haber marcado la casilla: la base apunta cuándo. */
-export async function unirseAGrupo(grupoId: string, codigo: string | null, acepto: boolean): Promise<Res> {
+export async function unirseAGrupo(grupoId: string, codigo: string | null, acepto: boolean): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
   if (!acepto) return { error: 'Para entrar tienes que aceptar cómo funciona el grupo.' }
@@ -73,7 +71,7 @@ export async function unirseAGrupo(grupoId: string, codigo: string | null, acept
   return { success: true }
 }
 
-export async function salirDeGrupo(grupoId: string): Promise<Res> {
+export async function salirDeGrupo(grupoId: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -88,7 +86,7 @@ export async function salirDeGrupo(grupoId: string): Promise<Res> {
   redirect('/dashboard/grupos')
 }
 
-export async function enviarAGrupo(grupoId: string, contenido: string): Promise<Res> {
+export async function enviarAGrupo(grupoId: string, contenido: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -124,7 +122,7 @@ export async function marcarGrupoLeido(grupoId: string): Promise<void> {
   revalidatePath('/feed')
 }
 
-export async function ocultarMensajeGrupo(grupoId: string, mensajeId: number, ocultar: boolean): Promise<Res> {
+export async function ocultarMensajeGrupo(grupoId: string, mensajeId: number, ocultar: boolean): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -138,7 +136,7 @@ export async function ocultarMensajeGrupo(grupoId: string, mensajeId: number, oc
   return { success: true }
 }
 
-export async function reportarMensajeGrupo(mensajeId: number, motivo: string, descripcion?: string): Promise<Res> {
+export async function reportarMensajeGrupo(mensajeId: number, motivo: string, descripcion?: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
   const invalido = validarReporte(motivo, descripcion)
@@ -157,7 +155,7 @@ export async function reportarMensajeGrupo(mensajeId: number, motivo: string, de
   return { success: true }
 }
 
-export async function expulsarDeGrupo(grupoId: string, perfilId: string): Promise<Res> {
+export async function expulsarDeGrupo(grupoId: string, perfilId: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -177,7 +175,7 @@ export async function expulsarDeGrupo(grupoId: string, perfilId: string): Promis
  * grupo; y la fila la inserta la propia sesión, así que la política de la base
  * vuelve a comprobarlo. Si la fila falla, el archivo se borra.
  */
-export async function subirMaterial(formData: FormData): Promise<Res> {
+export async function subirMaterial(formData: FormData): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -229,7 +227,7 @@ export async function subirMaterial(formData: FormData): Promise<Res> {
 }
 
 /** La organización publica lo pendiente, o lo retira (y con ello su archivo). */
-export async function revisarMaterial(grupoId: string, materialId: string, publicar: boolean): Promise<Res> {
+export async function revisarMaterial(grupoId: string, materialId: string, publicar: boolean): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -245,7 +243,7 @@ export async function revisarMaterial(grupoId: string, materialId: string, publi
   return { success: true }
 }
 
-export async function borrarMaterial(grupoId: string, materialId: string): Promise<Res> {
+export async function borrarMaterial(grupoId: string, materialId: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 

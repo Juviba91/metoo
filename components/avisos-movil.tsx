@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Bell, BellOff, Loader2, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { guardarSuscripcion, quitarSuscripcion } from '@/app/dashboard/ajustes/push-actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 type Estado = 'cargando' | 'no-soportado' | 'ios-sin-instalar' | 'bloqueado' | 'activo' | 'inactivo'
 
@@ -146,7 +147,7 @@ export function AvisosMovil() {
           </Button>
         </div>
       )}
-      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno className="mt-2">{error}</MensajeError>
     </div>
   )
 }

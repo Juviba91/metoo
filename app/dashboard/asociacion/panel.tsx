@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Copy, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AREA, CAMPO } from '@/components/ui/campo'
 import { ElegirTemas } from '@/components/elegir-temas'
 import { LIMITES_ASOCIACION } from '@/lib/asociaciones'
 import { actualizarFicha, enlaceEquipo, quitarDelEquipo } from './actions'
+import { BotonConfirmar } from '@/components/boton-confirmar'
+import { BotonCopiar } from '@/components/boton-copiar'
+import { MensajeError, MensajeResultado } from '@/components/ui/mensaje-error'
 
 type Ficha = { web: string; email: string; descripcion: string; temas: string[] }
 
@@ -51,11 +54,7 @@ export function EditarFicha({ temas, inicial }: { temas: { id: string; label: st
         <span className="text-sm font-medium">Temas</span>
         <ElegirTemas temas={temas} elegidos={ficha.temas} onChange={(t) => setFicha({ ...ficha, temas: t })} maximo={LIMITES_ASOCIACION.temas} />
       </div>
-      {aviso && (
-        <p role={aviso.ok ? 'status' : 'alert'} className={aviso.ok ? 'text-sm text-muted-foreground' : 'text-sm text-destructive'}>
-          {aviso.texto}
-        </p>
-      )}
+      <MensajeResultado ok={aviso?.ok ?? false}>{aviso?.texto}</MensajeResultado>
       <Button type="submit" disabled={guardando || ficha.temas.length === 0}>
         {guardando ? 'Guardando…' : 'Guardar la ficha'}
       </Button>
@@ -70,7 +69,6 @@ export function EditarFicha({ temas, inicial }: { temas: { id: string; label: st
  */
 export function EnlaceEquipo() {
   const [enlace, setEnlace] = useState<string | null>(null)
-  const [copiado, setCopiado] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -85,17 +83,6 @@ export function EnlaceEquipo() {
       return
     }
     setEnlace(`${window.location.origin}/dashboard/asociacion/unirse/${res.codigo}`)
-    setCopiado(false)
-  }
-
-  async function copiar() {
-    if (!enlace) return
-    try {
-      await navigator.clipboard.writeText(enlace)
-      setCopiado(true)
-    } catch {
-      setCopiado(false)
-    }
   }
 
   return (
@@ -109,9 +96,7 @@ export function EnlaceEquipo() {
         <div className="space-y-2">
           <input readOnly value={enlace} onFocus={(e) => e.currentTarget.select()} aria-label="Enlace de invitación" className={`${CAMPO} text-xs`} />
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" type="button" onClick={copiar} className="gap-1.5">
-              {copiado ? <Check className="size-4" /> : <Copy className="size-4" />} {copiado ? 'Copiado' : 'Copiar'}
-            </Button>
+            <BotonCopiar texto={enlace} />
             <Button size="sm" type="button" variant="outline" onClick={() => pedir(true)} disabled={ocupado} className="gap-1.5">
               <RefreshCw className="size-4" /> Cambiar el enlace
             </Button>
@@ -122,27 +107,15 @@ export function EnlaceEquipo() {
           {ocupado ? 'Preparando…' : 'Ver el enlace de invitación'}
         </Button>
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno>{error}</MensajeError>
     </div>
   )
 }
 
 export function QuitarDelEquipo({ perfilId, alias }: { perfilId: string; alias: string }) {
-  const router = useRouter()
-  const [ocupado, setOcupado] = useState(false)
-
-  async function quitar() {
-    if (!window.confirm(`${alias} dejará de llevar vuestros grupos y saldrá de ellos. ¿Seguir?`)) return
-    setOcupado(true)
-    const res = await quitarDelEquipo(perfilId)
-    setOcupado(false)
-    if (res.error) window.alert(res.error)
-    else router.refresh()
-  }
-
   return (
-    <Button size="sm" variant="outline" onClick={quitar} disabled={ocupado}>
+    <BotonConfirmar pregunta={`${alias} dejará de llevar vuestros grupos y saldrá de ellos. ¿Seguir?`} accion={() => quitarDelEquipo(perfilId)}>
       Quitar
-    </Button>
+    </BotonConfirmar>
   )
 }

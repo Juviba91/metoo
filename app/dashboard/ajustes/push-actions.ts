@@ -2,11 +2,12 @@
 
 import { createClient, getUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 export type SuscripcionPush = { endpoint: string; keys: { p256dh: string; auth: string } }
 
 /** Activa los avisos push en este dispositivo (guarda su suscripción). */
-export async function guardarSuscripcion(sub: SuscripcionPush): Promise<{ success?: boolean; error?: string }> {
+export async function guardarSuscripcion(sub: SuscripcionPush): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -34,7 +35,7 @@ export async function guardarSuscripcion(sub: SuscripcionPush): Promise<{ succes
   return { success: true }
 }
 
-export async function quitarSuscripcion(endpoint: string): Promise<{ success?: boolean; error?: string }> {
+export async function quitarSuscripcion(endpoint: string): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }

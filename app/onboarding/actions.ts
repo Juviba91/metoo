@@ -4,6 +4,7 @@ import { createClient, getUser } from '@/lib/supabase/server'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
 import { VERSION_TEXTOS_LEGALES } from '@/lib/legal'
 import { declaraEdad } from '@/lib/edad'
+import type { ResultadoAccion } from '@/lib/acciones'
 
 /**
  * `role`: de qué lado está esta persona en ESE tema. Si no viene, el trigger
@@ -34,7 +35,7 @@ export async function completeOnboarding({
   consentimientoSalud: boolean
   /** La casilla «Tengo 16 años o más» (lib/edad.ts). */
   mayorDeEdad: boolean
-}): Promise<{ success?: boolean; error?: string }> {
+}): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
 

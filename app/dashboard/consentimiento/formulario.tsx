@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ConsentimientoCampos } from '@/components/consentimiento-campos'
 import { renovarConsentimiento } from './actions'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function FormularioConsentimiento({ destino }: { destino: string }) {
   const router = useRouter()
@@ -41,11 +42,7 @@ export function FormularioConsentimiento({ destino }: { destino: string }) {
         onSalud={setSalud}
       />
 
-      {error && (
-        <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <MensajeError className="rounded-lg bg-destructive/10 px-3 py-2">{error}</MensajeError>
 
       <Button
         onClick={aceptar}

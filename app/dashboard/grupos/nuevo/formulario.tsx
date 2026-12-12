@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { LIMITE_DESCRIPCION_GRUPO, LIMITE_NOMBRE_GRUPO } from '@/lib/grupos'
 import { crearGrupo } from '../actions'
 import { AREA, CAMPO } from '@/components/ui/campo'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 
 export function FormularioGrupo({
@@ -103,11 +104,7 @@ export function FormularioGrupo({
         ))}
       </fieldset>
 
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <MensajeError>{error}</MensajeError>
 
       <Button type="submit" disabled={enviando} className="w-full">
         {enviando ? 'Creando…' : 'Crear el grupo'}

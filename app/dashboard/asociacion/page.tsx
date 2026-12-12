@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { fecha } from '@/lib/fechas'
 import type { EstadoAsociacion } from '@/lib/asociaciones'
 import { EditarFicha, EnlaceEquipo, QuitarDelEquipo } from './panel'
+import { Aviso } from '@/components/ui/aviso'
 
 export const metadata: Metadata = { title: 'Tu asociación' }
 
@@ -141,9 +142,8 @@ function Estado({ estado }: { estado: EstadoAsociacion }) {
   }
   const t = textos[estado]
   return (
-    <div role="status" className="rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 text-sm leading-relaxed dark:border-amber-800/60 dark:bg-amber-950/20">
-      <p className="font-semibold">{t.titulo}</p>
-      <p className="mt-1 leading-relaxed text-muted-foreground">{t.texto}</p>
-    </div>
+    <Aviso role="status" titulo={t.titulo}>
+      <p>{t.texto}</p>
+    </Aviso>
   )
 }

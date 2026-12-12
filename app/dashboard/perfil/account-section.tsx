@@ -7,6 +7,7 @@ import { resendConfirmation } from '@/app/auth/actions'
 import { sendPasswordReset } from '@/app/auth/actions'
 import { toggleEmailNotifications, toggleDigest } from '@/app/safety/actions'
 import { Mail, Key, CheckCircle2, Shield, Bell, Users } from 'lucide-react'
+import { MensajeResultado } from '@/components/ui/mensaje-error'
 
 export function AccountSection({
   email,
@@ -118,11 +119,7 @@ export function AccountSection({
             >
               {resendLoading ? 'Enviando...' : 'Verificar correo'}
             </Button>
-            {resendMessage && (
-              <p className={`mt-2 text-xs ${resendMessage.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-destructive'}`}>
-                {resendMessage.text}
-              </p>
-            )}
+            <MensajeResultado ok={resendMessage?.type === 'success'} pequeno className="mt-2">{resendMessage?.text}</MensajeResultado>
           </div>
         )}
       </div>
@@ -150,11 +147,7 @@ export function AccountSection({
           >
             {resetLoading ? 'Enviando...' : 'Cambiar contraseña'}
           </Button>
-          {resetMessage && (
-            <p className={`mt-2 text-xs ${resetMessage.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-destructive'}`}>
-              {resetMessage.text}
-            </p>
-          )}
+          <MensajeResultado ok={resetMessage?.type === 'success'} pequeno className="mt-2">{resetMessage?.text}</MensajeResultado>
         </div>
       </div>
 
@@ -183,11 +176,7 @@ export function AccountSection({
           >
             {notificationsLoading ? 'Actualizando...' : notificationsEnabled ? 'Desactivar' : 'Activar'}
           </Button>
-          {notificationsMessage && (
-            <p className={`mt-2 text-xs ${notificationsMessage.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-destructive'}`}>
-              {notificationsMessage.text}
-            </p>
-          )}
+          <MensajeResultado ok={notificationsMessage?.type === 'success'} pequeno className="mt-2">{notificationsMessage?.text}</MensajeResultado>
         </div>
       </div>
 
@@ -216,11 +205,7 @@ export function AccountSection({
             >
               {digestLoading ? 'Actualizando...' : digestOn ? 'Desactivar' : 'Activar'}
             </Button>
-            {digestMessage && (
-              <p className={`mt-2 text-xs ${digestMessage.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-destructive'}`}>
-                {digestMessage.text}
-              </p>
-            )}
+            <MensajeResultado ok={digestMessage?.type === 'success'} pequeno className="mt-2">{digestMessage?.text}</MensajeResultado>
           </div>
         </div>
       )}

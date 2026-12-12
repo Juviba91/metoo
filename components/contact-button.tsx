@@ -6,6 +6,7 @@ import { requestConnection } from '@/app/dashboard/actions'
 import { Heart, Loader2, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { track } from '@vercel/analytics/react'
+import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function ContactButton({
   volunteerId,
@@ -64,7 +65,7 @@ export function ContactButton({
         {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Heart className="size-3.5" />}
         {loading ? 'Enviando...' : 'Contactar'}
       </Button>
-      {error && <p className="mt-1 text-center text-xs text-destructive">{error}</p>}
+      <MensajeError pequeno className="mt-1 text-center">{error}</MensajeError>
     </>
   )
 }
