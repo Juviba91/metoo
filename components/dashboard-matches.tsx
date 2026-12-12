@@ -22,6 +22,10 @@ type Match = {
   profile_hashtags: { hashtags: Hashtag }[]
 }
 
+// Seis por tanto: doce tarjetas eran tres pantallas de móvil antes de llegar a
+// lo que hay debajo (asociaciones, guías).
+const PAGINA = 6
+
 export function DashboardMatches({
   matches,
   role,
@@ -42,7 +46,7 @@ export function DashboardMatches({
 
   const [query, setQuery] = useState('')
   const [activeHashtag, setActiveHashtag] = useState<string | null>(initialHashtag)
-  const [visibleCount, setVisibleCount] = useState(12)
+  const [visibleCount, setVisibleCount] = useState(PAGINA)
 
   // `useState(initialHashtag)` se queda con el primer valor y NO ve los nuevos:
   // yendo de /temas al inicio con un tema, volviendo y entrando con otro, la
@@ -61,7 +65,7 @@ export function DashboardMatches({
   const [prevFilters, setPrevFilters] = useState({ query, activeHashtag })
   if (prevFilters.query !== query || prevFilters.activeHashtag !== activeHashtag) {
     setPrevFilters({ query, activeHashtag })
-    setVisibleCount(12)
+    setVisibleCount(PAGINA)
   }
 
   // Count matches per hashtag
@@ -123,14 +127,13 @@ export function DashboardMatches({
 
       {/* Hashtag filter chips */}
       {hashtagOptions.length > 0 && (
-        <div className="mb-6 rounded-xl border border-border/40 bg-muted/20 p-4">
-          <p className="mb-3 text-sm font-semibold">Buscar por hashtag</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="mb-3">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Filtrar por tema">
             {hashtagOptions.map((h) => (
               <button
                 key={h.slug}
                 onClick={() => setActiveHashtag(activeHashtag === h.slug ? null : h.slug)}
-                className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors ${
                   activeHashtag === h.slug
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
@@ -147,7 +150,7 @@ export function DashboardMatches({
       )}
 
       {/* Text search */}
-      <div className="relative mb-5">
+      <div className="relative mb-4">
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
@@ -285,7 +288,7 @@ export function DashboardMatches({
           </div>
           {filtered.length > visibleCount && (
             <button
-              onClick={() => setVisibleCount((n) => n + 12)}
+              onClick={() => setVisibleCount((n) => n + PAGINA)}
               className="mt-4 w-full rounded-lg border border-border py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Ver más ({filtered.length - visibleCount} restantes)
