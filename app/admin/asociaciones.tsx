@@ -22,7 +22,6 @@ type Fila = {
   estado: EstadoAsociacion
   solicitadaEn: string
   temas: string[]
-  equipo: number
   grupos: number
 }
 
@@ -96,10 +95,8 @@ function Asociacion({ a }: { a: Fila }) {
         </dd>
         <dt className="text-muted-foreground">Temas</dt>
         <dd>{a.temas.join(', ') || '—'}</dd>
-        <dt className="text-muted-foreground">Equipo y grupos</dt>
-        <dd>
-          {a.equipo} {a.equipo === 1 ? 'persona' : 'personas'} · {a.grupos} {a.grupos === 1 ? 'grupo' : 'grupos'}
-        </dd>
+        <dt className="text-muted-foreground">Grupos</dt>
+        <dd>{a.grupos}</dd>
       </dl>
       {a.descripcion && <p className="whitespace-pre-line text-xs leading-relaxed text-muted-foreground">{a.descripcion}</p>}
       <div className="flex flex-wrap items-center gap-2 pt-1">

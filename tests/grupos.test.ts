@@ -111,10 +111,10 @@ describe('validarEncuesta', () => {
 })
 
 describe('textoConsentimiento', () => {
-  it('dice que la asociación y su equipo lo ven todo y que los demás ven tu alias', () => {
+  it('dice que la asociación lo ve todo y que los demás ven tu alias', () => {
     const t = textoConsentimiento('Asociación Siette').join(' ')
     expect(t).toContain('Asociación Siette')
-    expect(t).toMatch(/y su equipo moderan este grupo: ven quién está y todo lo que se escribe/)
+    expect(t).toMatch(/modera este grupo: ve quién está y todo lo que se escribe/)
     expect(t).toMatch(/verán tu alias/)
   })
 })

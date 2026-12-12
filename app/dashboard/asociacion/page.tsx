@@ -7,9 +7,8 @@ import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { fecha } from '@/lib/fechas'
 import type { EstadoAsociacion } from '@/lib/asociaciones'
-import { BotonParaWeb, EditarFicha, EditarRecursos, EnlaceEquipo, QuitarDelEquipo } from './panel'
+import { BotonParaWeb, EditarFicha, EditarRecursos } from './panel'
 import { TarjetaEncuentro } from '@/components/tarjeta-encuentro'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
 import { qrSvg } from '@/lib/qr'
@@ -20,22 +19,21 @@ import { Aviso } from '@/components/ui/aviso'
 export const metadata: Metadata = { title: 'Tu asociación' }
 
 /**
- * El panel de la cuenta de una asociación: cómo va el alta, la ficha pública,
- * el equipo y los grupos. Es su Inicio (el de las personas la manda aquí).
+ * El panel de la cuenta de una asociación: cómo va el alta, los grupos, los
+ * encuentros, el informe, la difusión y la ficha pública. Es su Inicio (el de las personas la manda aquí).
  */
 export default async function AsociacionPage() {
   const user = await getUser()
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { data: temasOrg }, { data: equipo }, { data: temas }, { count: grupos }, { data: encuentros }] = await Promise.all([
+  const [{ data: org }, { data: temasOrg }, { data: temas }, { count: grupos }, { data: encuentros }] = await Promise.all([
     supabase
       .from('organizaciones')
       .select('nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, verificada_en')
       .eq('profile_id', user.id)
       .maybeSingle(),
     supabase.from('organizacion_temas').select('hashtag_id').eq('organizacion_id', user.id),
-    supabase.from('organizacion_equipo').select('profile_id, unido_en, profiles(alias)').eq('organizacion_id', user.id).order('unido_en'),
     supabase.from('hashtags').select('id, label').order('label'),
     supabase.from('grupos').select('id', { count: 'exact', head: true }).eq('organizacion_id', user.id).is('archivado_en', null),
     supabase.rpc('encuentros_visibles'),
@@ -79,30 +77,6 @@ export default async function AsociacionPage() {
               <Link href="/dashboard/grupos/nuevo" className={cn(buttonVariants({ size: 'sm' }))}>
                 Crear un grupo
               </Link>
-            </div>
-          </section>
-        )}
-
-        {aprobada && (
-          <section>
-            <TituloSeccion descripcion="Psicólogas, coordinadores, voluntariado de la entidad: entran con su cuenta de metoo y llevan vuestros grupos con la insignia de la asociación.">
-              Equipo
-            </TituloSeccion>
-            <div className="space-y-3">
-              {(equipo ?? []).length > 0 && (
-                <ul className="divide-y divide-border rounded-xl border border-border">
-                  {((equipo ?? []) as unknown as { profile_id: string; unido_en: string; profiles: { alias: string } | null }[]).map((m) => (
-                    <li key={m.profile_id} className="flex items-center justify-between gap-3 p-3 text-sm">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{m.profiles?.alias ?? 'Alguien'}</p>
-                        <p className="text-xs text-muted-foreground">Desde el {fecha(m.unido_en)}</p>
-                      </div>
-                      <QuitarDelEquipo perfilId={m.profile_id} alias={m.profiles?.alias ?? 'esta persona'} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <EnlaceEquipo />
             </div>
           </section>
         )}

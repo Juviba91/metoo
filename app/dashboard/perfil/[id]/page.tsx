@@ -11,7 +11,6 @@ import type { Metadata } from 'next'
 import { Pagina, Volver } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
-import { insigniasDe } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -100,7 +99,6 @@ export default async function PublicProfilePage({
         <Volver href="/dashboard">Volver</Volver>
 
         <ProfileCard
-          insignia={(await insigniasDe([id]))[id] ?? null}
           perfil={{ ...profile, hashtags }}
           etiqueta={etiqueta}
           mostrarEtapaYModos={rolSePuedeVer}

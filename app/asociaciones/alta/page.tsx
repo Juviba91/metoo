@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BadgeCheck, BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
+import { BadgeCheck, BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck } from 'lucide-react'
 import { getUser } from '@/lib/supabase/server'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 export const metadata: Metadata = {
   title: 'Para asociaciones',
   description:
-    'Gratis para asociaciones: grupos de apoyo online moderados por vuestro equipo, encuentros, ficha pública e informe de actividad.',
+    'Gratis para asociaciones: grupos de apoyo online moderados por vosotros, encuentros, ficha pública e informe de actividad.',
   alternates: { canonical: '/asociaciones/alta' },
 }
 
@@ -27,12 +27,6 @@ const QUE = [
     titulo: 'Moderados por vosotros',
     texto:
       'Veis quién entra y todo lo que se escribe, ocultáis mensajes, aprobáis el material y os avisamos por correo si alguien escribe algo que suena a riesgo.',
-  },
-  {
-    icono: Users,
-    titulo: 'Con vuestro equipo',
-    texto:
-      'Psicólogas, coordinación, voluntariado: cada persona entra con su cuenta y lleva los grupos con la insignia de la asociación.',
   },
   {
     icono: Megaphone,

@@ -122,7 +122,6 @@ export default async function GrupoPage({ params, searchParams }: Props) {
         soyDueno={grupo.soyDueno}
         organizacionId={grupo.organizacionId}
         organizacion={grupo.organizacion}
-        equipo={grupo.equipo}
         nombres={nombres}
         mensajes={filasMensajes.map(aMensajeChat.grupo)}
       />

@@ -9,7 +9,7 @@ export function AsociacionesDeTusTemas({ asociaciones }: { asociaciones: Asociac
   return (
     <section>
       <TituloSeccion
-        descripcion="Entidades revisadas por metoo que llevan grupos de tu tema, con su equipo."
+        descripcion="Entidades revisadas por metoo que llevan grupos de tu tema."
         accion={
           <Link href="/asociaciones" prefetch className="text-sm text-muted-foreground underline hover:text-foreground">
             Ver todas

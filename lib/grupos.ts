@@ -1,10 +1,9 @@
 /**
  * Grupos de asociaciones (migraciones 20261202 y 20261212).
  *
- * Una asociación aprobada (o alguien de su equipo) crea grupos de un tema;
- * dentro, la gente habla entre sí y comparte material. La asociación y su
- * equipo ven quién está y todo lo que se escribe, y aprueban el material antes
- * de que lo vean los demás. Lo que aquí
+ * Una asociación aprobada crea grupos de un tema; dentro, la gente habla
+ * entre sí y comparte material. La asociación ve quién está y todo lo que se
+ * escribe, y aprueba el material antes de que lo vean los demás. Lo que aquí
  * hay es lo que no depende de la base: validaciones y textos.
  */
 import type { Resultado } from '@/lib/mensajes'
@@ -24,7 +23,7 @@ export const TIPOS_ARCHIVO = ['application/pdf', 'image/png', 'image/jpeg'] as c
  */
 export function textoConsentimiento(organizacion: string): string[] {
   return [
-    `${organizacion} y su equipo moderan este grupo: ven quién está y todo lo que se escribe, también los mensajes que oculten.`,
+    `${organizacion} modera este grupo: ve quién está y todo lo que se escribe, también los mensajes que oculte.`,
     'Las demás personas del grupo verán tu alias, tus mensajes y el material que compartas.',
     'Lo que subas no lo verá nadie más hasta que la asociación lo apruebe.',
     'Si escribes algo que suene a que estás en riesgo, avisamos a la asociación para que pueda ayudarte (sin el texto en el aviso).',

@@ -5,7 +5,7 @@ import { MarcoApp } from '@/components/marco-app'
 import { Pagina, CabeceraPagina, TituloSeccion, Volver } from '@/components/pagina'
 import { Imprimir } from '@/components/imprimir'
 import { MensajeError } from '@/components/ui/mensaje-error'
-import { misAsociaciones } from '@/lib/asociaciones-servidor'
+import { asociacionAprobada } from '@/lib/asociaciones-servidor'
 import { fecha } from '@/lib/fechas'
 import { nombreMes, periodoPorDefecto, totales, type Informe } from '@/lib/informe'
 
@@ -24,9 +24,7 @@ export default async function InformePage({ searchParams }: Props) {
   const user = await getUser()
   if (!user) redirect('/auth/login')
 
-  const [q, { propia, equipo }] = await Promise.all([searchParams, misAsociaciones(user.id)])
-  const posibles = [...(propia ? [propia] : []), ...equipo].filter((a) => a.estado === 'aprobada')
-  const asociacion = posibles.find((a) => a.id === q.asociacion) ?? posibles[0]
+  const [q, asociacion] = await Promise.all([searchParams, asociacionAprobada(user.id)])
   if (!asociacion) redirect('/dashboard')
 
   const defecto = periodoPorDefecto()
@@ -43,7 +41,7 @@ export default async function InformePage({ searchParams }: Props) {
       <style>{`@media print { header, nav, .no-imprimir { display: none !important; } @page { size: A4; margin: 14mm; } }`}</style>
       <Pagina ancho="normal" abajo="nada">
         <div className="no-imprimir flex flex-wrap items-center justify-between gap-3">
-          <Volver href={propia ? '/dashboard/asociacion' : '/dashboard/grupos'}>{propia ? 'Tu asociación' : 'Grupos'}</Volver>
+          <Volver href="/dashboard/asociacion">Tu asociación</Volver>
           <Imprimir />
         </div>
 
@@ -52,18 +50,6 @@ export default async function InformePage({ searchParams }: Props) {
         </CabeceraPagina>
 
         <form className="no-imprimir flex flex-wrap items-end gap-3 text-sm">
-          {posibles.length > 1 && (
-            <label className="space-y-1">
-              <span className="block text-xs text-muted-foreground">Asociación</span>
-              <select name="asociacion" defaultValue={asociacion.id} className="rounded-lg border border-border bg-background px-2 py-1.5">
-                {posibles.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <label className="space-y-1">
             <span className="block text-xs text-muted-foreground">Desde</span>
             <input type="date" name="desde" defaultValue={desde} className="rounded-lg border border-border bg-background px-2 py-1.5" />
@@ -134,12 +120,11 @@ export default async function InformePage({ searchParams }: Props) {
 
             <section className="text-sm text-muted-foreground">
               <p>
-                {informe.grupos_activos} {informe.grupos_activos === 1 ? 'grupo activo' : 'grupos activos'} · equipo de{' '}
-                {informe.equipo} {informe.equipo === 1 ? 'persona' : 'personas'} · {informe.encuestas}{' '}
+                {informe.grupos_activos} {informe.grupos_activos === 1 ? 'grupo activo' : 'grupos activos'} · {informe.encuestas}{' '}
                 {informe.encuestas === 1 ? 'encuesta' : 'encuestas'} con {informe.votos} {informe.votos === 1 ? 'voto' : 'votos'}.
               </p>
               <p className="mt-2 text-xs leading-relaxed">
-                Cómo se cuenta: las personas participantes no incluyen a la asociación ni a su equipo. «Escriben» son las
+                Cómo se cuenta: las personas participantes no incluyen a la asociación. «Escriben» son las
                 personas distintas que escribieron ese mes. Las cifras no llevan nombres ni alias: en metoo nadie da su
                 nombre real.
               </p>

@@ -23,7 +23,7 @@ import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { CAJA_AVISO } from '@/components/ui/aviso'
-import { insigniasDe, miAsociacion } from '@/lib/asociaciones-servidor'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
 import { asociacionesDeMisTemas } from '@/lib/derivacion'
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
@@ -156,15 +156,11 @@ export default async function DashboardPage({
     : []
   const avisosPedidos = ((misAvisos ?? []) as { hashtag_id: string }[]).map((a) => a.hashtag_id)
 
-  // Insignias «Equipo de …» de los voluntarios que salen, y asociaciones de los
-  // temas en los que busco apoyo. Las dos después de saber a quién se enseña.
+  // Las asociaciones de los temas en los que busco apoyo.
   const temasQueBusco = lados.busca
     ? ((profile.profile_hashtags ?? []) as any[]).filter((t) => (t.role ?? profile.role) === 'seeker').map((t) => t.hashtags?.slug).filter(Boolean)
     : []
-  const [insignias, todasAsociaciones] = await Promise.all([
-    insigniasDe((candidatos.voluntarios as { id: string }[]).map((v) => v.id)),
-    temasQueBusco.length ? asociacionesPublicas() : Promise.resolve([]),
-  ])
+  const todasAsociaciones = temasQueBusco.length ? await asociacionesPublicas() : []
   const asociacionesMias = asociacionesDeMisTemas(todasAsociaciones, temasQueBusco)
 
   // La guía de cómo acompañar, mientras no se haya leído. Si la columna aún no
@@ -382,7 +378,6 @@ export default async function DashboardPage({
                   })) as any}
                   role={lado}
                   connectedTo={connectedTo}
-                  insignias={lado === 'seeker' ? insignias : {}}
                   allHashtags={(allHashtags ?? []) as any}
                   initialHashtag={temaInicial ?? null}
                 />

@@ -63,15 +63,6 @@ export type Database = {
           { foreignKeyName: 'organizacion_temas_hashtag_id_fkey'; columns: ['hashtag_id']; isOneToOne: false; referencedRelation: 'hashtags'; referencedColumns: ['id'] },
         ]
       }
-      organizacion_equipo: {
-        Row: { organizacion_id: string; profile_id: string; unido_en: string }
-        Insert: { organizacion_id: string; profile_id: string; unido_en?: string }
-        Update: Record<string, never>
-        Relationships: [
-          { foreignKeyName: 'organizacion_equipo_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
-          { foreignKeyName: 'organizacion_equipo_profile_id_fkey'; columns: ['profile_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
-        ]
-      }
       grupos: {
         Row: {
           id: string
@@ -998,8 +989,6 @@ export type Database = {
       encuentros_visibles: { Args: Record<string, never>; Returns: EncuentroFila[] }
       ficha_encuentro: { Args: { p_encuentro: string }; Returns: (EncuentroFila & { lugar: string | null; asistentes: string[] | null })[] }
       guardar_recursos: { Args: { p_recursos: Json }; Returns: undefined }
-      mostrar_insignia: { Args: { p_org: string; p_mostrar: boolean }; Returns: undefined }
-      insignias: { Args: { p_perfiles: string[] }; Returns: { profile_id: string; nombre: string; slug: string | null }[] }
       informe_asociacion: { Args: { p_org: string; p_desde: string; p_hasta: string }; Returns: Json }
       es_de_organizacion: { Args: { p_org: string }; Returns: boolean }
       solicitar_alta_asociacion: {
@@ -1021,13 +1010,6 @@ export type Database = {
         Returns: undefined
       }
       revisar_asociacion: { Args: { p_org: string; p_aprobar: boolean }; Returns: undefined }
-      codigo_equipo: { Args: { p_renovar?: boolean }; Returns: string }
-      ficha_equipo: {
-        Args: { p_codigo: string }
-        Returns: { organizacion_id: string; nombre: string; slug: string | null; ya_dentro: boolean }[]
-      }
-      unirse_a_equipo: { Args: { p_codigo: string }; Returns: string }
-      quitar_del_equipo: { Args: { p_org: string; p_perfil: string }; Returns: undefined }
       actualizar_grupo: {
         Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }
         Returns: undefined

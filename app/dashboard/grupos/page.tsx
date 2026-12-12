@@ -11,8 +11,7 @@ import type { Metadata } from 'next'
 import { EstadoVacio } from '@/components/estado-vacio'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
-import { misAsociaciones } from '@/lib/asociaciones-servidor'
-import { InsigniaEnPerfil, SalirDelEquipo } from '@/components/equipo-asociacion'
+import { asociacionAprobada } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Grupos' }
 
@@ -27,10 +26,10 @@ export default async function GruposPage() {
   precargarBarra()
 
   const supabase = await createClient()
-  const [{ data: grupos }, { data: perfil }, asociaciones] = await Promise.all([
+  const [{ data: grupos }, { data: perfil }, mia] = await Promise.all([
     supabase.rpc('grupos_visibles'),
     supabase.from('profiles').select('id, profile_hashtags(hashtag_id)').eq('id', user.id).maybeSingle(),
-    misAsociaciones(user.id),
+    asociacionAprobada(user.id),
   ])
   if (!perfil) redirect('/onboarding')
 
@@ -47,31 +46,15 @@ export default async function GruposPage() {
           Grupos de un tema, llevados por una asociación. Dentro habláis entre todos y compartís material.
         </CabeceraPagina>
 
-        {asociaciones.paraCrear.length > 0 && (
-          <Link href="/dashboard/grupos/nuevo" className={cn(buttonVariants(), 'gap-2')}>
-            <Plus className="size-4" /> Crear un grupo
-          </Link>
-        )}
-
-        {asociaciones.equipo.length > 0 && (
-          <section className="rounded-xl border border-border p-4 text-sm">
-            {asociaciones.equipo.map((a) => (
-              <div key={a.id} className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p>
-                    Formas parte del equipo de <strong className="font-semibold">{a.nombre}</strong>: llevas sus grupos.
-                  </p>
-                  <SalirDelEquipo organizacionId={a.id} nombre={a.nombre} />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-                  <InsigniaEnPerfil organizacionId={a.id} nombre={a.nombre} activa={a.enPerfil} />
-                  <Link href={`/dashboard/asociacion/informe?asociacion=${a.id}`} className="text-sm text-muted-foreground underline hover:text-foreground">
-                    Informe de actividad
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </section>
+        {mia && (
+          <div className="flex flex-wrap gap-3">
+            <Link href="/dashboard/grupos/nuevo" className={cn(buttonVariants(), 'gap-2')}>
+              <Plus className="size-4" /> Crear un grupo
+            </Link>
+            <Link href="/dashboard/asociacion" className={cn(buttonVariants({ variant: 'outline' }), 'gap-2')}>
+              Panel de la asociación
+            </Link>
+          </div>
         )}
 
         {nada && (

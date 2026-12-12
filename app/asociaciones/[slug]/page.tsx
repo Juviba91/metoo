@@ -87,7 +87,7 @@ export default async function FichaAsociacionPage({ params }: Props) {
         </ul>
 
         <section>
-          <TituloSeccion descripcion="Lleva cada grupo la asociación con su equipo. Dentro se habla entre todos, con tu alias y sin dar tu nombre.">
+          <TituloSeccion descripcion="Cada grupo lo lleva la propia asociación. Dentro se habla entre todos, con tu alias y sin dar tu nombre.">
             <Users /> Grupos abiertos
           </TituloSeccion>
           {a.grupos.length === 0 ? (

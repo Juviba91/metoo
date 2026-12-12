@@ -6,20 +6,18 @@ import { AREA, CAMPO } from '@/components/ui/campo'
 import { MensajeError } from '@/components/ui/mensaje-error'
 import { crearEncuentro } from '../actions'
 
-type Grupo = { id: string; nombre: string; organizacion_id: string }
+type Grupo = { id: string; nombre: string }
 
 export function FormularioEncuentro({
-  asociaciones,
+  organizacionId,
   grupos,
   grupoInicial,
 }: {
-  asociaciones: { id: string; nombre: string }[]
+  organizacionId: string
   grupos: Grupo[]
   grupoInicial: string
 }) {
-  const inicial = grupos.find((g) => g.id === grupoInicial)
-  const [organizacionId, setOrganizacionId] = useState(inicial?.organizacion_id ?? asociaciones[0]?.id ?? '')
-  const [grupoId, setGrupoId] = useState(inicial?.id ?? '')
+  const [grupoId, setGrupoId] = useState(grupos.find((g) => g.id === grupoInicial)?.id ?? '')
   const [titulo, setTitulo] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [fecha, setFecha] = useState('')
@@ -30,7 +28,6 @@ export function FormularioEncuentro({
   const [plazas, setPlazas] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const susGrupos = grupos.filter((g) => g.organizacion_id === organizacionId)
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
@@ -44,29 +41,10 @@ export function FormularioEncuentro({
 
   return (
     <form onSubmit={enviar} className="space-y-5">
-      {asociaciones.length > 1 && (
-        <Campo etiqueta="Asociación">
-          <select
-            value={organizacionId}
-            onChange={(e) => {
-              setOrganizacionId(e.target.value)
-              setGrupoId('')
-            }}
-            className={CAMPO}
-          >
-            {asociaciones.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nombre}
-              </option>
-            ))}
-          </select>
-        </Campo>
-      )}
-
       <Campo etiqueta="Para quién">
         <select value={grupoId} onChange={(e) => setGrupoId(e.target.value)} className={CAMPO}>
           <option value="">Abierto: cualquiera con cuenta (sale en vuestra ficha)</option>
-          {susGrupos.map((g) => (
+          {grupos.map((g) => (
             <option key={g.id} value={g.id}>
               Solo el grupo «{g.nombre}»
             </option>

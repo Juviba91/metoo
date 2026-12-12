@@ -34,19 +34,17 @@ export default async function AltaAsociacionPage() {
     <div className="flex min-h-screen flex-col">
       <Pagina ancho="estrecho" abajo="nada">
         <CabeceraPagina titulo="Alta de asociación" siempreVisible>
-          Rellenad los datos de la entidad. Lo revisamos a mano y, cuando esté aprobada, podréis crear grupos, invitar
-          a vuestro equipo y tendréis ficha pública.
+          Rellenad los datos de la entidad. Lo revisamos a mano y, cuando esté aprobada, podréis crear grupos, convocar
+          encuentros y tendréis ficha pública.
         </CabeceraPagina>
 
         {perfil ? (
           <div className="space-y-4 rounded-xl border border-border p-5 text-sm leading-relaxed">
             <p className="font-semibold">Este correo ya es una cuenta personal</p>
             <p className="text-muted-foreground">
-              La asociación necesita su propia cuenta, con un correo de la entidad (por ejemplo, info@…). Sal y vuelve a
-              entrar con ese correo.
-            </p>
-            <p className="text-muted-foreground">
-              Con tu cuenta de siempre podrás unirte después al equipo de la asociación, con el enlace que os daremos.
+              La asociación necesita su propia cuenta, con un correo de la entidad (por ejemplo, info@…) que pueda
+              compartir quien lleve los grupos: entra con un enlace que le llega al correo, sin contraseña. Sal y vuelve
+              a entrar con ese correo.
             </p>
             <form action={signOut}>
               <Button type="submit" variant="outline">

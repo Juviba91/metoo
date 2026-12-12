@@ -322,9 +322,9 @@ export default function TerminosPage() {
               decisiones las toma una persona, no un sistema automático.
             </p>
             <p className="mt-3">
-              Los grupos los modera además la asociación que los lleva, con su equipo: ven todo lo
-              que se escribe y se comparte, pueden ocultar mensajes, sacar a alguien del grupo y
-              deciden qué material se publica. Lo que reportes en un grupo nos llega también a
+              Los grupos los modera además la asociación que los lleva: ve todo lo
+              que se escribe y se comparte, puede ocultar mensajes, sacar a alguien del grupo y
+              decide qué material se publica. Lo que reportes en un grupo nos llega también a
               nosotros.
             </p>
           </section>
@@ -338,7 +338,7 @@ export default function TerminosPage() {
               rechazarla o retirar la aprobación, por ejemplo si los datos no cuadran o si no se
               cumplen estas condiciones. Al retirarla, sus grupos se cierran.
             </p>
-            <p className="mt-3">Una asociación aprobada, y cada persona de su equipo:</p>
+            <p className="mt-3">Una asociación aprobada:</p>
             <ul className="mt-2 ml-5 list-disc space-y-1.5">
               <li>Modera sus grupos y responde de cómo lo hace.</li>
               <li>
@@ -364,8 +364,9 @@ export default function TerminosPage() {
               </li>
             </ul>
             <p className="mt-3">
-              La asociación decide quién entra en su equipo y puede sacar a cualquiera. Los datos
-              de su ficha son públicos. Usar metoo es gratis también para las asociaciones.
+              La asociación lo lleva todo con una sola cuenta, que entra con un enlace al correo, y
+              responde de quién tiene acceso a ese correo. Los datos de su ficha son públicos. Usar
+              metoo es gratis también para las asociaciones.
             </p>
           </section>
 

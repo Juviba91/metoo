@@ -1,6 +1,5 @@
 import { MapPin } from 'lucide-react'
 import { modeLabels, stageLabel, type Role } from '@/lib/profile-fields'
-import { InsigniaAsociacion } from '@/components/insignia-asociacion'
 
 export type FichaPerfil = {
   alias: string
@@ -25,7 +24,6 @@ export function ProfileCard({
   etiqueta,
   marcarLado = false,
   mostrarEtapaYModos = true,
-  insignia = null,
 }: {
   perfil: FichaPerfil
   children?: React.ReactNode
@@ -43,8 +41,6 @@ export function ProfileCard({
    * hablan de otra cosa y no se enseñan.
    */
   mostrarEtapaYModos?: boolean
-  /** «Equipo de …», si la persona ha decidido enseñarla. */
-  insignia?: { nombre: string; slug: string | null } | null
 }) {
   const role = perfil.role as Role
   const modos = mostrarEtapaYModos ? modeLabels(role, perfil.support_modes) : []
@@ -57,7 +53,6 @@ export function ProfileCard({
           {etiqueta ?? (role === 'volunteer' ? '💛 Ofreciendo ayuda' : '🤝 Buscando apoyo')}
         </p>
         <h1 className="text-2xl font-bold">{perfil.alias}</h1>
-        {insignia && <InsigniaAsociacion insignia={insignia} />}
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           {perfil.city && (
             <span className="flex items-center gap-1">

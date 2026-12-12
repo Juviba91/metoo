@@ -3,7 +3,7 @@
  *
  * Una asociación se da de alta sola con una cuenta aparte, queda pendiente
  * hasta que el admin la aprueba y, desde entonces, tiene ficha pública, crea
- * grupos e invita a su equipo. La base vuelve a comprobarlo todo; esto es para
+ * grupos y convoca encuentros. La base vuelve a comprobarlo todo; esto es para
  * contestar antes y con un mensaje claro.
  */
 import type { Resultado } from '@/lib/mensajes'
@@ -140,19 +140,6 @@ export function slugAsociacion(nombre: string): string {
     .join('-')
   const slug = corto.length >= 2 ? corto : entero
   return RESERVADOS.has(slug) ? `${slug}-asociacion` : slug
-}
-
-/**
- * Lo que acepta quien entra en el equipo. Va en la pantalla, con el botón; la
- * base apunta cuándo (`organizacion_equipo.unido_en`).
- */
-export function textoEquipo(asociacion: string): string[] {
-  return [
-    `En los grupos de ${asociacion} saldrás con tu alias y la insignia «${asociacion}».`,
-    'Entrarás en todos sus grupos y podrás moderarlos: verás quién está, todo lo que se escribe (también lo oculto) y el material pendiente.',
-    'Lo que veas en los grupos es confidencial: no lo compartas fuera de la asociación.',
-    'Tu cuenta sigue siendo la tuya. Puedes salir del equipo cuando quieras, y la asociación también puede sacarte.',
-  ]
 }
 
 export type EstadoAsociacion = 'pendiente' | 'aprobada' | 'rechazada' | 'baja'

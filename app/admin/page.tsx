@@ -117,7 +117,7 @@ export default async function AdminPage() {
     // Sin la migración de grupos, `data` es null y la sección sale vacía.
     admin
       .from('organizaciones')
-      .select('profile_id, nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, solicitada_en, organizacion_temas(hashtags(label)), organizacion_equipo(profile_id)')
+      .select('profile_id, nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, solicitada_en, organizacion_temas(hashtags(label))')
       .order('solicitada_en', { ascending: false }),
     admin.from('grupos').select('organizacion_id').is('archivado_en', null),
   ])
@@ -297,7 +297,6 @@ export default async function AdminPage() {
               estado: o.estado,
               solicitadaEn: o.solicitada_en,
               temas: ((o.organizacion_temas ?? []) as any[]).map((t) => t.hashtags?.label).filter(Boolean),
-              equipo: (o.organizacion_equipo ?? []).length,
               grupos: ((gruposOrg ?? []) as { organizacion_id: string }[]).filter((g) => g.organizacion_id === o.profile_id).length,
             }))}
           />

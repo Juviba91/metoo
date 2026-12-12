@@ -11,7 +11,6 @@ export type MesInforme = {
 export type Informe = {
   grupos_activos: number
   personas_ahora: number
-  equipo: number
   meses: MesInforme[]
   por_tema: { tema: string; personas: number }[]
   encuestas: number
