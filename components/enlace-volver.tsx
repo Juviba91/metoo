@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { destinoAtras } from '@/lib/historial'
@@ -14,14 +15,32 @@ export function EnlaceVolver({
   href,
   className,
   children,
+  etiqueta,
   ...resto
 }: {
   href: string
   className?: string
   children: React.ReactNode
+  /**
+   * El texto junto a la flecha («Inicio», «Perfil»…): es el de `href`. Si la
+   * flecha va a ir por el historial a otro sitio, pasa a decir «Volver», para no
+   * prometer un destino que no es.
+   */
+  etiqueta?: React.ReactNode
   'aria-label'?: string
 }) {
   const router = useRouter()
+  const [porHistorial, setPorHistorial] = useState(false)
+
+  useEffect(() => {
+    // Un tic después: la ruta nueva la apunta `SeguirNavegacion`, en la raíz, y
+    // sus efectos corren después que los de esta pantalla.
+    const t = setTimeout(() => {
+      const h = window.__metooHistorial
+      setPorHistorial(Boolean(h && destinoAtras(h)))
+    }, 0)
+    return () => clearTimeout(t)
+  }, [href])
 
   return (
     <Link
@@ -38,6 +57,7 @@ export function EnlaceVolver({
       }}
     >
       {children}
+      {etiqueta !== undefined && <> {porHistorial ? 'Volver' : etiqueta}</>}
     </Link>
   )
 }

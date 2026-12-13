@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 export const metadata: Metadata = { title: 'Editar perfil' }
 
@@ -26,6 +27,8 @@ export default async function EditarPerfilPage() {
   ])
 
   if (!profile) redirect('/onboarding')
+  // Una asociación no tiene etapa, «cómo acompaña» ni bio de persona: edita su ficha.
+  if (await miAsociacion(user.id)) redirect('/dashboard/asociacion')
 
   const profileHashtags = (profile.profile_hashtags as any[])
     ?.map((ph: any) => ph.hashtags)

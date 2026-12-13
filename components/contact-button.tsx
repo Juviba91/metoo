@@ -9,12 +9,12 @@ import { track } from '@vercel/analytics/react'
 import { MensajeError } from '@/components/ui/mensaje-error'
 
 export function ContactButton({
-  volunteerId,
+  otraId,
   alreadySent,
   connectionId: initialConnectionId,
   etiqueta = 'Contactar',
 }: {
-  volunteerId: string
+  otraId: string
   alreadySent: boolean
   connectionId?: string
   /** Lo que dice el botón: «Contactar» (quien busca) o «Escribir» (quien acompaña). */
@@ -47,7 +47,7 @@ export function ContactButton({
   async function handleClick() {
     setLoading(true)
     setError(null)
-    const result = await requestConnection(volunteerId)
+    const result = await requestConnection(otraId)
     if (result.error) {
       // El servidor redacta mensajes concretos a propósito (rechazo previo,
       // límite de solicitudes). Sustituirlos por uno genérico invitaba a

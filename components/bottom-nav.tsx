@@ -32,7 +32,11 @@ export function BottomNav({ pendingCount = 0, chatUnread = 0 }: { pendingCount?:
       <div className="flex" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {items.map(({ href, label, icon: Icon }) => {
           const active =
-            (href === '/dashboard' && pathname === '/dashboard') ||
+            // El Inicio de una asociación es su panel; Encuentros se abre desde ahí.
+            (href === '/dashboard' &&
+              (pathname === '/dashboard' ||
+                pathname.startsWith('/dashboard/asociacion') ||
+                pathname.startsWith('/dashboard/encuentros'))) ||
             (href === '/dashboard/chats' &&
               (pathname.startsWith('/dashboard/chats') ||
                 pathname.startsWith('/dashboard/chat/') ||

@@ -118,7 +118,7 @@ export function otraPersonaDe<T extends ConexionListada>(conexion: T, miId: stri
   return {
     rol,
     id: (rol === 'seeker' ? conexion.volunteer_id : conexion.seeker_id) ?? null,
-    ficha: (rol === 'seeker' ? conexion.volunteer : conexion.seeker) ?? null,
+    ficha: ((rol === 'seeker' ? conexion.volunteer : conexion.seeker) ?? null) as NonNullable<T['seeker']> | null,
   }
 }
 

@@ -373,7 +373,7 @@ export default async function AdminPage() {
                       <div className="space-y-1 text-sm">
                         <p>
                           <span className="font-medium">Reportado:</span>{' '}
-                          {(r.profiles as any)?.alias ?? r.reported_id}
+                          {(r.profiles as { alias?: string } | null)?.alias ?? r.reported_id}
                         </p>
                         <p><span className="font-medium">Razón:</span> {r.reason}</p>
                         {r.description && (
@@ -391,7 +391,7 @@ export default async function AdminPage() {
                         {r.reported_id && (
                           <DeleteUserBtn
                             userId={r.reported_id}
-                            alias={(r.profiles as any)?.alias ?? 'este usuario'}
+                            alias={(r.profiles as { alias?: string } | null)?.alias ?? 'este usuario'}
                           />
                         )}
                       </div>
@@ -496,7 +496,7 @@ export default async function AdminPage() {
                     <BorrarComentarioBtn tabla="feedback" id={f.id} />
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {(f.profiles as any)?.alias ?? 'cuenta eliminada'} ·{' '}
+                    {(f.profiles as { alias?: string } | null)?.alias ?? 'cuenta eliminada'} ·{' '}
                     {f.created_at
                       ? fecha(f.created_at)
                       : '—'}
@@ -515,7 +515,7 @@ export default async function AdminPage() {
                     <BorrarComentarioBtn tabla="hashtag_suggestions" id={s.id} />
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {(s.profiles as any)?.alias ?? 'cuenta eliminada'} ·{' '}
+                    {(s.profiles as { alias?: string } | null)?.alias ?? 'cuenta eliminada'} ·{' '}
                     {s.created_at
                       ? fecha(s.created_at)
                       : '—'}

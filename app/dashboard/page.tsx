@@ -29,6 +29,36 @@ import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
 import { cookies } from 'next/headers'
 import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
 
+type Hashtag = { id: string; slug: string; label: string }
+type TemaPerfil = { hashtag_id: string; role: string | null; hashtags: Hashtag | null }
+type Ficha = {
+  alias: string | null
+  city: string | null
+  deleted_at: string | null
+  bio?: string | null
+  profile_hashtags?: TemaPerfil[]
+}
+/** Una conversación con las fichas de los dos lados, tal como la trae la consulta de abajo. */
+type Conexion = {
+  id: string
+  status: string
+  seeker_id: string
+  volunteer_id: string
+  abre_voluntario: boolean
+  seeker: Ficha | null
+  volunteer: Ficha | null
+}
+type Candidato = {
+  id: string
+  role: string
+  alias: string
+  city: string | null
+  bio: string | null
+  stage: string | null
+  support_modes: string[] | null
+  profile_hashtags: TemaPerfil[]
+}
+
 export const metadata: Metadata = { title: 'Inicio' }
 
 export default async function DashboardPage({
@@ -126,39 +156,41 @@ export default async function DashboardPage({
 
   // De qué lados estoy: acompaño en unos temas y busco apoyo en otros, o solo en
   // uno de los dos. Todo lo de abajo depende de esto, no de `profile.role`.
-  const lados = ladosDe(profile.role, profile.profile_hashtags ?? [])
+  // Los embebidos de PostgREST no salen tipados del cliente: se dice una vez, aquí,
+  // qué forma traen, en vez de ir con `any` por toda la página.
+  const misTemas = (profile.profile_hashtags ?? []) as unknown as TemaPerfil[]
+  const lados = ladosDe(profile.role, misTemas)
 
   const ocultos = new Set(hiddenIds)
-  const matches = (todos ?? []).filter((p: any) => !ocultos.has(p.id))
+  const matches = ((todos ?? []) as unknown as Candidato[]).filter((p) => !ocultos.has(p.id))
 
-  const visibleConnections = conversacionesVisiblesDe(
-    (connections ?? []) as any[],
-    user.id,
-    hiddenIds,
-  )
+  const visibleConnections = conversacionesVisiblesDe((connections ?? []) as unknown as Conexion[], user.id, hiddenIds)
 
   // Map otherUserId -> connectionId for non-rejected connections
   const connectedTo = Object.fromEntries(
     visibleConnections
-      .filter((c: any) => c.status !== 'rejected')
-      .map((c: any) => [otraPersonaDe(c, user.id).id, c.id] as const)
+      .filter((c) => c.status !== 'rejected')
+      .map((c) => [otraPersonaDe(c, user.id).id, c.id] as const)
       .filter(([otherId]) => Boolean(otherId)),
   ) as Record<string, string>
 
 
-  const candidatos = candidatosPara(lados, (matches ?? []) as any[])
+  const candidatos = candidatosPara(lados, matches)
 
   // Mis temas de «lo estoy viviendo» sin nadie que acompañe: se ofrece aviso.
   const sinNadie = lados.busca
-    ? temasSinAcompanante((profile.profile_hashtags ?? []) as any[], candidatos.voluntarios as any[])
-        .map((t: any) => t.hashtags)
-        .filter(Boolean)
+    ? temasSinAcompanante(misTemas, candidatos.voluntarios)
+        .map((t) => t.hashtags)
+        .filter((h): h is Hashtag => Boolean(h))
     : []
   const avisosPedidos = ((misAvisos ?? []) as { hashtag_id: string }[]).map((a) => a.hashtag_id)
 
   // Las asociaciones de los temas en los que busco apoyo.
   const temasQueBusco = lados.busca
-    ? ((profile.profile_hashtags ?? []) as any[]).filter((t) => (t.role ?? profile.role) === 'seeker').map((t) => t.hashtags?.slug).filter(Boolean)
+    ? misTemas
+        .filter((t) => (t.role ?? profile.role) === 'seeker')
+        .map((t) => t.hashtags?.slug)
+        .filter((slug): slug is string => Boolean(slug))
     : []
   const todasAsociaciones = temasQueBusco.length ? await asociacionesPublicas() : []
   const asociacionesMias = asociacionesDeMisTemas(todasAsociaciones, temasQueBusco)
@@ -170,17 +202,17 @@ export default async function DashboardPage({
     lados.acompana && !guiaVista && guiaLeida !== null && !guiaLeida?.guia_voluntario_leida_en
 
   // Solo para saber si falta añadir temas al perfil.
-  const ownHashtags = (profile.profile_hashtags as any[])?.filter((ph: any) => ph.hashtags) ?? []
+  const ownHashtags = misTemas.filter((ph) => ph.hashtags)
 
   // Una solicitud sin contestar (me la hicieron a mí y quien escribe sigue en metoo)
   // pide una acción; el resto son conversaciones. Mezcladas, la solicitud se
   // perdía entre las demás tarjetas.
-  const esSolicitud = (c: any) =>
+  const esSolicitud = (c: Conexion) =>
     c.status === 'pending' &&
     destinatarioDe(c) === user.id &&
     !otraPersonaDe(c, user.id).ficha?.deleted_at
-  const solicitudes = (visibleConnections as any[]).filter(esSolicitud)
-  const conversaciones = (visibleConnections as any[]).filter((c) => !esSolicitud(c))
+  const solicitudes = visibleConnections.filter(esSolicitud)
+  const conversaciones = visibleConnections.filter((c) => !esSolicitud(c))
   const MAX_CONVERSACIONES = 3
 
   const statusLabel: Record<string, string> = {
@@ -251,19 +283,19 @@ export default async function DashboardPage({
               Te han escrito
             </TituloSeccion>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(solicitudes as any[]).map((conn) => {
+              {solicitudes.map((conn) => {
                 // Mi lado en ESTA conversación, que no es el de mi cuenta.
                 const { ficha: other } = otraPersonaDe(conn, user.id)
                 const seFue = Boolean(other?.deleted_at)
                 // Una solicitud de quien ya no está no se puede aceptar: se
                 // enseña la conversación, pero sin botones que no hacen nada.
-                const isPendingVolunteer =
+                const esParaMi =
                   conn.status === 'pending' && destinatarioDe(conn) === user.id && !seFue
 
-                if (isPendingVolunteer) {
-                  const seekerTags = ((other as any)?.profile_hashtags ?? [])
-                    .map((ph: any) => ph.hashtags)
-                    .filter(Boolean)
+                if (esParaMi) {
+                  const seekerTags = (other?.profile_hashtags ?? [])
+                    .map((ph) => ph.hashtags)
+                    .filter((h): h is Hashtag => Boolean(h))
                     .slice(0, 4)
                   return (
                     <div key={conn.id} className="rounded-xl border border-primary/25 bg-primary/5 p-4">
@@ -286,14 +318,14 @@ export default async function DashboardPage({
                             Ver mensaje →
                           </Link>
                         </div>
-                        {(other as any)?.bio && (
+                        {other?.bio && (
                           <p className="mb-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                            {(other as any).bio}
+                            {other.bio}
                           </p>
                         )}
                         {seekerTags.length > 0 && (
                           <div className="flex flex-wrap gap-1">
-                            {seekerTags.map((tag: any) => (
+                            {seekerTags.map((tag) => (
                               <span
                                 key={tag.id}
                                 className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground"
@@ -400,13 +432,13 @@ export default async function DashboardPage({
               <div key={lado} className="space-y-4">
                 {lado === 'seeker' && <AvisameTemas temas={sinNadie} pedidos={avisosPedidos} />}
                 <DashboardMatches
-                  matches={lista.map((m: any) => ({
+                  matches={lista.map((m) => ({
                     ...m,
                     profile_hashtags: temasDelLado(contrario(lado), m.profile_hashtags ?? []),
-                  })) as any}
+                  }))}
                   role={lado}
                   connectedTo={connectedTo}
-                  allHashtags={(allHashtags ?? []) as any}
+                  allHashtags={allHashtags ?? []}
                   initialHashtag={temaInicial ?? null}
                 />
                 {lado === 'seeker' && <AsociacionesDeTusTemas asociaciones={asociacionesMias} />}
