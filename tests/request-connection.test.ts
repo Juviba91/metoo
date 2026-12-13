@@ -227,23 +227,23 @@ describe('requestConnection: cada cual solo escribe del lado que le toca', () =>
     })
   })
 
-  it('un voluntario no puede abrir más de 5 conversaciones en un día', async () => {
+  it('un voluntario no puede abrir más de 5 conversaciones a la semana', async () => {
     const mock = setup({
       user: { id: 'vol-1' },
       responses: {
         'profiles.select': { data: [ELLA_ACOMPANA, YO_BUSCO] },
-        // La primera consulta es «¿ya hay conversación con esta persona?»; la segunda, las de hoy.
+        // La primera consulta es «¿ya hay conversación con esta persona?»; la segunda, las de la semana.
         'connections.select': [{ data: null }, { data: [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }] }],
       },
     })
 
     const res = await requestConnection('seeker-1')
 
-    expect(res.error).toMatch(/Hoy ya has escrito/)
+    expect(res.error).toMatch(/Esta semana ya has escrito/)
     expect(mock.didCall('connections', 'insert')).toBe(false)
   })
 
-  it('quien busca apoyo no tiene ese tope diario', async () => {
+  it('quien busca apoyo no tiene ese tope semanal', async () => {
     const mock = setup({
       responses: {
         'connections.select': [{ data: null }, { data: [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }, { id: '6' }] }],

@@ -83,5 +83,5 @@ export function conversacionesVisibles<T extends ConexionListada>(
   })
 }
 
-/** Cuántas personas puede abrir un voluntario en 24 h (la persona decide si acepta). */
-export const MAX_SOLICITUDES_VOLUNTARIO_DIA = 5
+/** Cuántas personas puede abrir un voluntario en 7 días (la persona decide si acepta). */
+export const MAX_SOLICITUDES_VOLUNTARIO_SEMANA = 5

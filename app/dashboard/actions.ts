@@ -9,7 +9,7 @@ import { checkRateLimit, canInteractWith } from '@/app/safety/actions'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
 import { destinatarioDe, ladoConElQueAbre, ladosDe, type Rol } from '@/lib/lados'
 import type { ResultadoAccion } from '@/lib/acciones'
-import { MAX_SOLICITUDES_VOLUNTARIO_DIA } from '@/lib/connections'
+import { MAX_SOLICITUDES_VOLUNTARIO_SEMANA } from '@/lib/connections'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 export async function acceptConnection(connectionId: string): Promise<void> {
@@ -148,7 +148,7 @@ export async function requestConnection(otraId: string) {
     return { error: 'Esta persona no está disponible ahora mismo.' }
   }
   // Quien acompaña puede escribir primero, y a quien busca apoyo le llega una
-  // solicitud sin haberla pedido: un tope al día (aparte del de por hora) para
+  // solicitud sin haberla pedido: un tope a la semana (aparte del de por hora) para
   // que nadie escriba a media lista. Se cuenta con lo que ya hay en la tabla,
   // sin contador nuevo.
   if (abreVoluntario) {
@@ -157,10 +157,10 @@ export async function requestConnection(otraId: string) {
       .select('id')
       .eq('volunteer_id', user.id)
       .eq('abre_voluntario', true)
-      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-      .limit(MAX_SOLICITUDES_VOLUNTARIO_DIA + 1)
-    if ((deHoy ?? []).length >= MAX_SOLICITUDES_VOLUNTARIO_DIA) {
-      return { error: 'Hoy ya has escrito a varias personas. Mañana puedes seguir.' }
+      .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
+      .limit(MAX_SOLICITUDES_VOLUNTARIO_SEMANA + 1)
+    if ((deHoy ?? []).length >= MAX_SOLICITUDES_VOLUNTARIO_SEMANA) {
+      return { error: 'Esta semana ya has escrito a varias personas. Podrás seguir la semana que viene.' }
     }
   }
 
