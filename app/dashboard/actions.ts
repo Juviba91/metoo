@@ -9,6 +9,7 @@ import { checkRateLimit, canInteractWith } from '@/app/safety/actions'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
 import { destinatarioDe, ladoConElQueAbre, ladosDe, type Rol } from '@/lib/lados'
 import type { ResultadoAccion } from '@/lib/acciones'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 
 export async function acceptConnection(connectionId: string): Promise<void> {
   const supabase = await createClient()
@@ -91,7 +92,7 @@ export async function requestConnection(otraId: string) {
   // de registro.
   const { data: fichas } = await supabase
     .from('profiles')
-    .select('id, role, deleted_at, profile_hashtags(role)')
+    .select('id, role, deleted_at, is_active, profile_hashtags(role)')
     .in('id', [user.id, otraId])
 
   const destino = fichas?.find((f) => f.id === otraId)
@@ -134,6 +135,17 @@ export async function requestConnection(otraId: string) {
     return { success: true, connectionId: existing.id as string }
   }
 
+  // Una asociación no tiene conversaciones de uno a uno: habla en sus grupos.
+  // Su cuenta es «voluntaria» para la app y no sale en ninguna lista, pero por
+  // la URL de un perfil se le podía escribir, y ella a cualquiera.
+  if (await miAsociacion(user.id)) {
+    return { error: 'Una asociación habla con la gente en sus grupos, no por chat privado.' }
+  }
+  // Quien no está disponible (y la cuenta de una asociación, que nunca lo está)
+  // no recibe solicitudes. Los listados ya la escondían; esto cubre la URL.
+  if (destino.is_active === false) {
+    return { error: 'Esta persona no está disponible ahora mismo.' }
+  }
   const { allowed } = await checkRateLimit('connection_request')
   if (!allowed) return { error: 'Has alcanzado el límite de solicitudes. Intenta más tarde.' }
 

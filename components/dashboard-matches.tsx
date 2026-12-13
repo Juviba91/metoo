@@ -19,7 +19,7 @@ type Match = {
   bio: string | null
   stage: string | null
   support_modes: string[] | null
-  profile_hashtags: { hashtags: Hashtag }[]
+  profile_hashtags: { hashtags: Hashtag | null }[]
 }
 
 // Seis por tanto: doce tarjetas eran tres pantallas de móvil antes de llegar a
@@ -175,7 +175,7 @@ export function DashboardMatches({
             {visible.map((match) => {
               const tags = (match.profile_hashtags ?? [])
                 .map((ph) => ph.hashtags)
-                .filter(Boolean)
+                .filter((h): h is Hashtag => Boolean(h))
                 .slice(0, 4)
               // La etapa y «cómo acompaña» se escribieron con el vocabulario del
               // papel con el que se registró. Si esta persona sale aquí por un
@@ -254,7 +254,7 @@ export function DashboardMatches({
                   <div className="mt-auto flex flex-col gap-2">
                     {/* Los dos lados pueden abrir la conversación; la acepta la otra persona. */}
                     <ContactButton
-                      volunteerId={match.id}
+                      otraId={match.id}
                       alreadySent={!!connectedTo[match.id]}
                       connectionId={connectedTo[match.id]}
                       etiqueta={role === 'seeker' ? 'Contactar' : 'Escribir'}

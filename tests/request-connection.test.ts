@@ -244,6 +244,36 @@ describe('requestConnection: cada cual solo escribe del lado que le toca', () =>
     })
   })
 
+  it('una asociación no abre chats privados: habla en sus grupos', async () => {
+    const mock = setup({
+      user: { id: 'vol-1' },
+      responses: {
+        'profiles.select': { data: [ELLA_ACOMPANA, YO_BUSCO] },
+        'connections.select': { data: null },
+        'organizaciones.select': { data: { profile_id: 'vol-1', nombre: 'Siette', slug: 'siette', estado: 'aprobada' } },
+      },
+    })
+
+    const res = await requestConnection('seeker-1')
+
+    expect(res.error).toMatch(/grupos/)
+    expect(mock.didCall('connections', 'insert')).toBe(false)
+  })
+
+  it('a quien no está disponible (o a la cuenta de una asociación) no se le puede escribir', async () => {
+    const mock = setup({
+      responses: {
+        'profiles.select': { data: [YO_BUSCO, { ...ELLA_ACOMPANA, is_active: false }] },
+        'connections.select': { data: null },
+      },
+    })
+
+    const res = await requestConnection('vol-1')
+
+    expect(res.error).toMatch(/no está disponible/)
+    expect(mock.didCall('connections', 'insert')).toBe(false)
+  })
+
   it('quien busca no puede iniciar con quien también busca', async () => {
     const mock = setup({
       responses: {
