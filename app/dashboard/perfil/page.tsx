@@ -13,6 +13,8 @@ import { Pagina } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
+import { asociacionPublica } from '@/lib/asociaciones-publicas'
+import { EditarFicha, EditarRecursos } from '@/app/dashboard/asociacion/panel'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -47,11 +49,15 @@ export default async function PerfilPage() {
   // ayuda, pasar al otro lado, cómo acompañar).
   const org = await miAsociacion(user.id)
   if (org) {
-    const { data: temasOrg } = await supabase
-      .from('organizacion_temas')
-      .select('hashtags(id, label)')
-      .eq('organizacion_id', user.id)
-    const temas = ((temasOrg ?? []) as any[]).map((t) => t.hashtags).filter(Boolean)
+    const [{ data: temasOrg }, { data: todosTemas }, { data: ficha }, publica] = await Promise.all([
+      supabase.from('organizacion_temas').select('hashtag_id, hashtags(id, label)').eq('organizacion_id', user.id),
+      supabase.from('hashtags').select('id, label').order('label'),
+      supabase.from('organizaciones').select('web, email_contacto, descripcion').eq('profile_id', user.id).maybeSingle(),
+      org.estado === 'aprobada' && org.slug ? asociacionPublica(org.slug) : Promise.resolve(null),
+    ])
+    const filasTemas = (temasOrg ?? []) as unknown as { hashtag_id: string; hashtags: { id: string; label: string } | null }[]
+    const temas = filasTemas.map((t) => t.hashtags).filter((h): h is { id: string; label: string } => Boolean(h))
+    const editable = org.estado === 'pendiente' || org.estado === 'aprobada'
 
     return (
       <MarcoApp burbuja>
@@ -75,14 +81,38 @@ export default async function PerfilPage() {
                   Tendréis ficha pública en cuanto aprobemos el alta.
                 </p>
               )}
-              <Link
-                href="/dashboard/asociacion"
-                className={cn(buttonVariants({ variant: 'outline' }), 'w-full gap-2')}
-              >
-                <Pencil className="size-4" /> Editar la ficha
-              </Link>
             </ProfileCard>
           </div>
+
+          {/* La ficha se edita aquí, en el perfil: el Inicio es para llevar el día
+              a día (grupos, encuentros, informe). */}
+          {editable && (
+            <section className="space-y-3">
+              <h2 className="text-sm font-semibold">Editar la ficha</h2>
+              <p className="text-sm text-muted-foreground">
+                Lo que se ve en vuestra página pública. El nombre y el CIF no se cambian desde aquí: escríbenos si hace falta.
+              </p>
+              <EditarFicha
+                temas={(todosTemas ?? []) as { id: string; label: string }[]}
+                inicial={{
+                  web: ficha?.web ?? '',
+                  email: ficha?.email_contacto ?? '',
+                  descripcion: ficha?.descripcion ?? '',
+                  temas: filasTemas.map((t) => t.hashtag_id),
+                }}
+              />
+            </section>
+          )}
+
+          {publica && (
+            <section className="space-y-3">
+              <h2 className="text-sm font-semibold">Recursos</h2>
+              <p className="text-sm text-muted-foreground">
+                Enlaces y teléfonos que salen en vuestra ficha: una guía, un teléfono de atención, un formulario.
+              </p>
+              <EditarRecursos inicial={publica.recursos.map((r) => ({ ...r, url: r.url.replace(/^tel:/, '') }))} />
+            </section>
+          )}
 
           <div className="border-t border-border/60 pt-8">
             <HowItWorks variante="asociacion" />

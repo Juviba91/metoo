@@ -14,6 +14,7 @@ import { miAsociacion } from '@/lib/asociaciones-servidor'
  */
 function rutas(slug?: string | null) {
   revalidatePath('/dashboard/asociacion')
+  revalidatePath('/dashboard/perfil')
   revalidatePath('/dashboard/grupos')
   revalidatePath('/asociaciones')
   if (slug) revalidatePath(`/asociaciones/${slug}`)

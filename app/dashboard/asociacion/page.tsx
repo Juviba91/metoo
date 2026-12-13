@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, ExternalLink, Megaphone, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, Megaphone, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { EstadoAsociacion } from '@/lib/asociaciones'
-import { BotonParaWeb, EditarFicha, EditarRecursos } from './panel'
+import { BotonParaWeb } from './panel'
 import { TarjetaEncuentro } from '@/components/tarjeta-encuentro'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
 import { qrSvg } from '@/lib/qr'
@@ -20,21 +20,20 @@ export const metadata: Metadata = { title: 'Tu asociación' }
 
 /**
  * El panel de la cuenta de una asociación: cómo va el alta, los grupos, los
- * encuentros, el informe, la difusión y la ficha pública. Es su Inicio (el de las personas la manda aquí).
+ * encuentros, el informe y la difusión. Es su Inicio (el de las personas la manda
+ * aquí). La ficha pública se edita en su Perfil, no aquí.
  */
 export default async function AsociacionPage() {
   const user = await getUser()
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { data: temasOrg }, { data: temas }, { count: grupos }, { data: encuentros }] = await Promise.all([
+  const [{ data: org }, { count: grupos }, { data: encuentros }] = await Promise.all([
     supabase
       .from('organizaciones')
-      .select('nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, verificada_en')
+      .select('nombre, nombre_legal, cif, slug, estado')
       .eq('profile_id', user.id)
       .maybeSingle(),
-    supabase.from('organizacion_temas').select('hashtag_id').eq('organizacion_id', user.id),
-    supabase.from('hashtags').select('id, label').order('label'),
     supabase.from('grupos').select('id', { count: 'exact', head: true }).eq('organizacion_id', user.id).is('archivado_en', null),
     supabase.rpc('encuentros_visibles'),
   ])
@@ -140,42 +139,6 @@ export default async function AsociacionPage() {
           </section>
         )}
 
-        {publica && (
-          <section>
-            <TituloSeccion descripcion="Enlaces y teléfonos que salen en vuestra ficha: una guía, un teléfono de atención, un formulario.">
-              Recursos
-            </TituloSeccion>
-            <EditarRecursos inicial={publica.recursos.map((r) => ({ ...r, url: r.url.replace(/^tel:/, "") }))} />
-          </section>
-        )}
-
-        <section>
-          <TituloSeccion
-            descripcion="Lo que se ve en vuestra página pública. El nombre y el CIF no se cambian desde aquí: escríbenos si hace falta."
-            accion={
-              aprobada && org.slug ? (
-                <Link href={`/asociaciones/${org.slug}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground underline hover:text-foreground">
-                  Ver ficha <ExternalLink className="size-3.5" />
-                </Link>
-              ) : undefined
-            }
-          >
-            Ficha pública
-          </TituloSeccion>
-          {estado === 'pendiente' || aprobada ? (
-            <EditarFicha
-              temas={(temas ?? []) as { id: string; label: string }[]}
-              inicial={{
-                web: org.web ?? '',
-                email: org.email_contacto ?? '',
-                descripcion: org.descripcion ?? '',
-                temas: ((temasOrg ?? []) as { hashtag_id: string }[]).map((t) => t.hashtag_id),
-              }}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">—</p>
-          )}
-        </section>
       </Pagina>
     </MarcoApp>
   )
@@ -187,7 +150,7 @@ function Estado({ estado }: { estado: EstadoAsociacion }) {
     pendiente: {
       titulo: 'Estamos revisando el alta',
       texto:
-        'Comprobamos los datos a mano, normalmente en uno o dos días. Os escribimos a este correo en cuanto esté. Mientras tanto podéis ir completando la ficha.',
+        'Comprobamos los datos a mano, normalmente en uno o dos días. Os escribimos a este correo en cuanto esté. Mientras tanto podéis ir completando la ficha desde vuestro Perfil.',
     },
     rechazada: {
       titulo: 'El alta no está aprobada',
