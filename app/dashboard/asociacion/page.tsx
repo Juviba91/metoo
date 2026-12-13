@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, Megaphone, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, HeartHandshake, Megaphone, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -15,6 +15,7 @@ import { qrSvg } from '@/lib/qr'
 import { URL_SITIO } from '@/lib/sitio'
 import type { EncuentroFila } from '@/types/database'
 import { Aviso } from '@/components/ui/aviso'
+import { demandaEnTemas, textoPersonas } from '@/lib/demanda'
 
 export const metadata: Metadata = { title: 'Tu asociación' }
 
@@ -28,7 +29,7 @@ export default async function AsociacionPage() {
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { count: grupos }, { data: encuentros }] = await Promise.all([
+  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }] = await Promise.all([
     supabase
       .from('organizaciones')
       .select('nombre, nombre_legal, cif, slug, estado')
@@ -36,11 +37,19 @@ export default async function AsociacionPage() {
       .maybeSingle(),
     supabase.from('grupos').select('id', { count: 'exact', head: true }).eq('organizacion_id', user.id).is('archivado_en', null),
     supabase.rpc('encuentros_visibles'),
+    supabase.from('organizacion_temas').select('hashtag_id').eq('organizacion_id', user.id),
+    // Para una asociación, `personas` son las que buscan apoyo en cada tema
+    // (las del lado contrario al suyo): solo la cifra, nunca quiénes.
+    supabase.rpc('temas_con_actividad'),
   ])
 
   if (!org) redirect('/dashboard')
   const estado = org.estado as EstadoAsociacion
   const aprobada = estado === 'aprobada'
+  const demanda = demandaEnTemas(
+    (actividad ?? []) as { id: string; label: string; personas: number }[],
+    ((temasOrg ?? []) as { hashtag_id: string }[]).map((t) => t.hashtag_id),
+  )
   const suyos = ((encuentros ?? []) as EncuentroFila[]).filter((e) => e.organizacion_id === user.id && !e.cancelado)
 
   // Lo de la ficha pública solo existe aprobada: recursos, QR y botón para la web.
@@ -57,6 +66,22 @@ export default async function AsociacionPage() {
         </CabeceraPagina>
 
         <Estado estado={estado} />
+
+        {aprobada && demanda.length > 0 && (
+          <section>
+            <TituloSeccion descripcion="Cuánta gente busca apoyo en cada uno de vuestros temas, para decidir dónde crear un grupo. Solo cifras: no se ve quién es.">
+              <HeartHandshake /> Gente en vuestros temas
+            </TituloSeccion>
+            <ul className="divide-y divide-border rounded-xl border border-border">
+              {demanda.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span className="font-medium">#{d.tema}</span>
+                  <span className="text-muted-foreground">{textoPersonas(d.personas)} buscan apoyo</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {aprobada && (
           <section>
