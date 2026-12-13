@@ -227,6 +227,36 @@ describe('requestConnection: cada cual solo escribe del lado que le toca', () =>
     })
   })
 
+  it('un voluntario no puede abrir más de 5 conversaciones en un día', async () => {
+    const mock = setup({
+      user: { id: 'vol-1' },
+      responses: {
+        'profiles.select': { data: [ELLA_ACOMPANA, YO_BUSCO] },
+        // La primera consulta es «¿ya hay conversación con esta persona?»; la segunda, las de hoy.
+        'connections.select': [{ data: null }, { data: [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }] }],
+      },
+    })
+
+    const res = await requestConnection('seeker-1')
+
+    expect(res.error).toMatch(/Hoy ya has escrito/)
+    expect(mock.didCall('connections', 'insert')).toBe(false)
+  })
+
+  it('quien busca apoyo no tiene ese tope diario', async () => {
+    const mock = setup({
+      responses: {
+        'connections.select': [{ data: null }, { data: [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }, { id: '6' }] }],
+        'connections.insert': { data: { id: 'conn-nueva' } },
+      },
+    })
+
+    const res = await requestConnection('vol-1')
+
+    expect(res).toEqual({ success: true, connectionId: 'conn-nueva' })
+    expect(mock.didCall('connections', 'insert')).toBe(true)
+  })
+
   it('quien busca sigue abriendo con su lado de siempre', async () => {
     const mock = setup({
       responses: {

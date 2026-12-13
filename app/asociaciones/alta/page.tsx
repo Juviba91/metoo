@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck } from 'lucide-react'
+import { BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
 import { getUser } from '@/lib/supabase/server'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
@@ -43,6 +43,11 @@ const QUE = [
     titulo: 'Os encuentran',
     texto:
       'Ficha pública en Google con vuestros grupos, encuentros y recursos; os mostramos a quien busca apoyo en vuestros temas; cartel con QR y botón para vuestra web.',
+  },
+  {
+    icono: Users,
+    titulo: 'Sabéis dónde hacéis falta',
+    texto: 'Veis cuánta gente busca apoyo en cada uno de vuestros temas, solo en cifras y sin nombres, para decidir dónde crear un grupo.',
   },
   {
     icono: BarChart3,

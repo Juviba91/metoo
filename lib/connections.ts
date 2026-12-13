@@ -82,3 +82,6 @@ export function conversacionesVisibles<T extends ConexionListada>(
     return !otro || !bloqueados.has(otro)
   })
 }
+
+/** Cuántas personas puede abrir un voluntario en 24 h (la persona decide si acepta). */
+export const MAX_SOLICITUDES_VOLUNTARIO_DIA = 5

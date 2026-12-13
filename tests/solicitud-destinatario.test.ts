@@ -7,7 +7,9 @@ describe('Quien recibe la solicitud es quien la responde', () => {
   const acciones = leer('app/dashboard/actions.ts')
 
   it('aceptar y rechazar comprueban al destinatario, no «ser el voluntario»', () => {
-    expect(acciones).not.toMatch(/\.eq\('volunteer_id', user\.id\)/)
+    // Solo en aceptar y rechazar (el tope diario de quien abre sí mira volunteer_id).
+    const respuestas = acciones.slice(acciones.indexOf('export async function acceptConnection'), acciones.indexOf('export async function requestConnection'))
+    expect(respuestas).not.toMatch(/\.eq\('volunteer_id', user\.id\)/)
     expect(acciones.match(/destinatarioDe\(conn\) !== user\.id/g)?.length).toBe(2)
   })
 
