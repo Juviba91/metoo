@@ -1,4 +1,6 @@
-import { Search, MessageCircle, Eye, ShieldCheck, Users, CalendarDays, AlertTriangle, EyeOff, FileText } from 'lucide-react'
+import { Info, Search, MessageCircle, Eye, ShieldCheck, Users, CalendarDays, AlertTriangle, EyeOff, FileText } from 'lucide-react'
+
+import { TituloSeccion } from '@/components/pagina'
 
 /**
  * Cómo funciona metoo, en cuatro puntos.
@@ -81,7 +83,9 @@ export function HowItWorks({ variante = 'persona' }: { variante?: 'persona' | 'a
   const puntos = variante === 'asociacion' ? PUNTOS_ASOCIACION : PUNTOS
   return (
     <section>
-      <h2 className="mb-4 text-sm font-semibold">Cómo funciona metoo</h2>
+      <TituloSeccion>
+        <Info /> Cómo funciona metoo
+      </TituloSeccion>
       <ul className="space-y-4">
         {puntos.map(({ icon: Icon, titulo, texto }) => (
           <li key={titulo} className="flex gap-3">

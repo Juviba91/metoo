@@ -1,7 +1,7 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ExternalLink, HandHeart, Pencil } from 'lucide-react'
+import { ArrowLeftRight, ExternalLink, HeartHandshake, Landmark, Link2, Pencil, UserRound } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ProfileCard } from '@/components/profile-card'
@@ -9,7 +9,7 @@ import { GuiasDePerfil } from '@/components/guias-de-perfil'
 import { HowItWorks } from '@/components/how-it-works'
 import { esDoble, ladoQueInvitar, ladosDe } from '@/lib/lados'
 import type { Metadata } from 'next'
-import { Pagina } from '@/components/pagina'
+import { Pagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
@@ -62,8 +62,10 @@ export default async function PerfilPage() {
     return (
       <MarcoApp burbuja>
         <Pagina abajo="burbuja">
-          <div>
-            <p className="mb-3 text-sm text-muted-foreground">Así os ve la gente en metoo.</p>
+          <section>
+            <TituloSeccion descripcion="Así os ve la gente en metoo.">
+              <Landmark /> Vuestra ficha
+            </TituloSeccion>
             <ProfileCard
               perfil={{ ...profile, hashtags: temas }}
               etiqueta="🏛️ Asociación"
@@ -82,16 +84,15 @@ export default async function PerfilPage() {
                 </p>
               )}
             </ProfileCard>
-          </div>
+          </section>
 
           {/* La ficha se edita aquí, en el perfil: el Inicio es para llevar el día
               a día (grupos, encuentros, informe). */}
           {editable && (
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold">Editar la ficha</h2>
-              <p className="text-sm text-muted-foreground">
-                Lo que se ve en vuestra página pública. El nombre y el CIF no se cambian desde aquí: escríbenos si hace falta.
-              </p>
+            <section>
+              <TituloSeccion descripcion="Lo que se ve en vuestra página pública. El nombre y el CIF no se cambian desde aquí: escríbenos si hace falta.">
+                <Pencil /> Editar la ficha
+              </TituloSeccion>
               <EditarFicha
                 temas={(todosTemas ?? []) as { id: string; label: string }[]}
                 inicial={{
@@ -105,18 +106,15 @@ export default async function PerfilPage() {
           )}
 
           {publica && (
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold">Recursos</h2>
-              <p className="text-sm text-muted-foreground">
-                Enlaces y teléfonos que salen en vuestra ficha: una guía, un teléfono de atención, un formulario.
-              </p>
+            <section>
+              <TituloSeccion descripcion="Enlaces y teléfonos que salen en vuestra ficha: una guía, un teléfono de atención, un formulario.">
+                <Link2 /> Recursos
+              </TituloSeccion>
               <EditarRecursos inicial={publica.recursos.map((r) => ({ ...r, url: r.url.replace(/^tel:/, '') }))} />
             </section>
           )}
 
-          <div className="border-t border-border/60 pt-8">
-            <HowItWorks variante="asociacion" />
-          </div>
+          <HowItWorks variante="asociacion" />
         </Pagina>
       </MarcoApp>
     )
@@ -129,12 +127,16 @@ export default async function PerfilPage() {
   return (
     <MarcoApp burbuja>
       <Pagina abajo="burbuja">
-        <div>
-          <p className="mb-3 text-sm text-muted-foreground">
-            {doble
-              ? 'Así te ven los demás. A cada persona solo le salen los temas en los que os podéis ayudar.'
-              : `Así te ve ${lados.acompana ? 'quien busca apoyo' : 'quien ofrece ayuda'}.`}
-          </p>
+        <section>
+          <TituloSeccion
+            descripcion={
+              doble
+                ? 'Así te ven los demás. A cada persona solo le salen los temas en los que os podéis ayudar.'
+                : `Así te ve ${lados.acompana ? 'quien busca apoyo' : 'quien ofrece ayuda'}.`
+            }
+          >
+            <UserRound /> Tu perfil
+          </TituloSeccion>
 
           <ProfileCard
             perfil={{ ...profile, hashtags }}
@@ -153,15 +155,18 @@ export default async function PerfilPage() {
               <Pencil className="size-4" /> Editar perfil
             </Link>
           </ProfileCard>
+        </section>
 
-          <GuiasDePerfil userId={user.id} propio />
-        </div>
+        <GuiasDePerfil userId={user.id} propio />
 
         {/* Estar a los dos lados funcionaba, pero nadie sabía que se podía. */}
         {invitar && (
-          <div className="rounded-xl border border-border bg-muted/30 p-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              <HandHeart className="size-4" />
+          <section>
+            <TituloSeccion>
+              <ArrowLeftRight /> Los dos lados
+            </TituloSeccion>
+            <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <p className="text-sm font-medium">
               {invitar === 'buscar'
                 ? '¿Ahora eres tú quien lo está pasando?'
                 : '¿Te ves con fuerzas para acompañar a alguien?'}
@@ -177,24 +182,28 @@ export default async function PerfilPage() {
             >
               {invitar === 'buscar' ? 'Añadir lo que estoy viviendo' : 'Elegir en qué puedo acompañar'}
             </Link>
-          </div>
+            </div>
+          </section>
         )}
 
         {lados.acompana && (
-          <Link
-            href="/dashboard/acompanar"
-            className="block rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
-          >
-            <p className="text-sm font-semibold">Cómo acompañar: cinco claves</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Qué hacer si alguien está en riesgo, qué no decir y cómo cuidarte tú. →
-            </p>
-          </Link>
+          <section>
+            <TituloSeccion>
+              <HeartHandshake /> Para quien acompaña
+            </TituloSeccion>
+            <Link
+              href="/dashboard/acompanar"
+              className="block rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+            >
+              <p className="text-sm font-semibold">Cómo acompañar: cinco claves</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Qué hacer si alguien está en riesgo, qué no decir y cómo cuidarte tú. →
+              </p>
+            </Link>
+          </section>
         )}
 
-        <div className="border-t border-border/60 pt-8">
-          <HowItWorks />
-        </div>
+        <HowItWorks />
       </Pagina>
     </MarcoApp>
   )
