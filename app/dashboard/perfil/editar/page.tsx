@@ -27,8 +27,8 @@ export default async function EditarPerfilPage() {
   ])
 
   if (!profile) redirect('/onboarding')
-  // Una asociación no tiene etapa, «cómo acompaña» ni bio de persona: edita su ficha.
-  if (await miAsociacion(user.id)) redirect('/dashboard/asociacion')
+  // Una asociación no tiene etapa, «cómo acompaña» ni bio de persona: edita su ficha en su Perfil.
+  if (await miAsociacion(user.id)) redirect('/dashboard/perfil')
 
   const profileHashtags = (profile.profile_hashtags as any[])
     ?.map((ph: any) => ph.hashtags)

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookOpen } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { TituloSeccion } from '@/components/pagina'
 
 /**
  * Las guías en las que esta persona ha escrito, con enlace a cada una.
@@ -24,24 +25,38 @@ export async function GuiasDePerfil({ userId, propio = false }: { userId: string
 
   if (guias.length === 0) return null
 
+  const lista = (
+    <ul className="space-y-1">
+      {guias.map((g) => (
+        <li key={g.slug}>
+          <Link href={`/guias/${g.slug}`} className="text-sm text-primary underline-offset-2 hover:underline">
+            {g.tema} →
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+
+  // En Mi perfil, una sección con su título, como las de Inicio. En el perfil de
+  // otra persona sigue siendo una tarjeta bajo la suya.
+  if (propio) {
+    return (
+      <section>
+        <TituloSeccion>
+          <BookOpen /> Tus guías
+        </TituloSeccion>
+        <div className="rounded-xl border border-border p-4">{lista}</div>
+      </section>
+    )
+  }
+
   return (
     <div className="mt-6 rounded-xl border border-border p-4">
       <p className="flex items-center gap-2 text-sm font-semibold">
         <BookOpen className="size-4" />
-        {propio ? 'Tus guías' : 'Guías que ha escrito'}
+        Guías que ha escrito
       </p>
-      <ul className="mt-2 space-y-1">
-        {guias.map((g) => (
-          <li key={g.slug}>
-            <Link
-              href={`/guias/${g.slug}`}
-              className="text-sm text-primary underline-offset-2 hover:underline"
-            >
-              {g.tema} →
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-2">{lista}</div>
     </div>
   )
 }
