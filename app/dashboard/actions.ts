@@ -4,10 +4,10 @@ import { validarMensaje } from '@/lib/mensajes'
 import { validarReporte } from '@/lib/reportes'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { avisarMensaje, avisarSolicitud, enSegundoPlano } from '@/lib/push'
+import { avisarAceptacion, avisarMensaje, avisarSolicitud, enSegundoPlano } from '@/lib/push'
 import { checkRateLimit, canInteractWith } from '@/app/safety/actions'
 import { sanitizeModes, sanitizeStage, validarTextos } from '@/lib/profile-fields'
-import { destinatarioDe, ladoConElQueAbre, ladosDe, type Rol } from '@/lib/lados'
+import { destinatarioDe, ladoConElQueAbre, ladosDe, quienAbrio, type Rol } from '@/lib/lados'
 import type { ResultadoAccion } from '@/lib/acciones'
 import { MAX_SOLICITUDES_VOLUNTARIO_SEMANA } from '@/lib/connections'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
@@ -35,6 +35,11 @@ export async function acceptConnection(connectionId: string): Promise<void> {
     console.error('Error accepting connection:', error)
     return
   }
+
+  // Se avisa a quien abrió la conversación, para que no tenga que entrar a ver
+  // si le han contestado.
+  const abrio = quienAbrio(conn)
+  if (abrio) enSegundoPlano(() => avisarAceptacion(connectionId, user.id, abrio))
 
   revalidatePath('/dashboard')
   revalidatePath('/dashboard/chats')

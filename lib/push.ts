@@ -85,6 +85,54 @@ export async function avisarSolicitud(connectionId: string, deId: string, paraId
   })
 }
 
+/** Quien recibió la solicitud la ha aceptado: se avisa a quien la abrió. */
+export async function avisarAceptacion(connectionId: string, deId: string, paraId: string): Promise<void> {
+  if (!configurar()) return
+  const alias = await aliasDe(deId)
+  await enviarPush(paraId, {
+    titulo: 'Han aceptado tu solicitud',
+    cuerpo: `${alias} ha aceptado hablar contigo`,
+    url: `/dashboard/chat/${connectionId}`,
+    etiqueta: `chat-${connectionId}`,
+  })
+}
+
+/** Tope de destinatarios de un aviso de grupo: es una cota, no un límite que se espere alcanzar. */
+const MAX_AVISADOS_GRUPO = 200
+
+/**
+ * Hay mensajes nuevos en un grupo: se avisa a los demás miembros. Nunca el
+ * texto ni quién lo escribió (se ve en la pantalla de bloqueo), solo el nombre
+ * del grupo. Con la misma etiqueta por grupo, varios mensajes seguidos se
+ * sustituyen en vez de apilarse.
+ */
+export async function avisarGrupo(grupoId: string, deId: string): Promise<void> {
+  if (!configurar()) return
+  const admin = createAdminClient()
+  const [{ data: grupo }, { data: miembros }] = await Promise.all([
+    admin.from('grupos').select('nombre').eq('id', grupoId).maybeSingle(),
+    admin
+      .from('grupo_miembros')
+      .select('profile_id')
+      .eq('grupo_id', grupoId)
+      .is('expulsado_en', null)
+      .neq('profile_id', deId)
+      .limit(MAX_AVISADOS_GRUPO),
+  ])
+  if (!grupo || !miembros?.length) return
+
+  await Promise.all(
+    miembros.map((m) =>
+      enviarPush(m.profile_id as string, {
+        titulo: 'Mensaje nuevo en tu grupo',
+        cuerpo: `Hay mensajes nuevos en «${grupo.nombre}»`,
+        url: `/dashboard/grupos/${grupoId}`,
+        etiqueta: `grupo-${grupoId}`,
+      }),
+    ),
+  )
+}
+
 /**
  * Ejecuta un aviso cuando ya se ha respondido a la petición (`after`), sin
  * que un fallo del aviso afecte a nada. Fuera de una petición (tests,

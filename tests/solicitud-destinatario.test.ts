@@ -24,3 +24,10 @@ describe('Quien recibe la solicitud es quien la responde', () => {
     expect(sql).toMatch(/CREATE POLICY conn_insert[\s\S]*abre_voluntario/)
   })
 })
+
+describe('avisos push', () => {
+  it('aceptar avisa a quien abrió, y escribir en un grupo avisa a los demás', () => {
+    expect(leer('app/dashboard/actions.ts')).toMatch(/avisarAceptacion\(connectionId, user\.id, abrio\)/)
+    expect(leer('app/dashboard/grupos/actions.ts')).toMatch(/avisarGrupo\(grupoId, user\.id\)/)
+  })
+})
