@@ -121,7 +121,7 @@ export function AvisosMovil() {
             ) : estado === 'no-soportado' ? (
               'Este navegador no permite avisos.'
             ) : (
-              'Te avisa al momento cuando alguien te escribe o quiere hablar contigo. Dice quién, nunca lo que te ha escrito.'
+              'Te avisa al momento cuando alguien te escribe, quiere hablar contigo o acepta tu solicitud, y cuando hay mensajes nuevos en un grupo. Dice quién o dónde, nunca lo que han escrito.'
             )}
           </p>
         </div>

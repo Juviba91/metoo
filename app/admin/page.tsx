@@ -533,6 +533,8 @@ export default async function AdminPage() {
             { label: 'Usuarios', value: totalUsers },
             { label: 'Voluntarios', value: volunteers },
             { label: 'Buscadores', value: seekers },
+            { label: 'Asociaciones', value: organizaciones?.length ?? 0 },
+            { label: 'Grupos', value: gruposOrg?.length ?? 0 },
             { label: 'Conexiones', value: connectionCount ?? 0 },
             { label: 'Mensajes', value: messageCount ?? 0 },
             { label: 'Bloqueos', value: blockCount ?? 0 },

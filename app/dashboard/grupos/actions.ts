@@ -10,6 +10,7 @@ import { hayRiesgo } from '@/lib/riesgo'
 import { validarMensaje } from '@/lib/mensajes'
 import { validarReporte } from '@/lib/reportes'
 import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
+import { avisarGrupo, enSegundoPlano } from '@/lib/push'
 
 /**
  * Todo va con la sesión de la persona: son las políticas y las funciones de la
@@ -114,6 +115,9 @@ export async function enviarAGrupo(grupoId: string, contenido: string): Promise<
     const { error: e } = await supabase.rpc('avisar_riesgo_grupo', { p_mensaje: fila.id })
     if (e) console.error('avisar_riesgo_grupo failed:', e)
   }
+
+  // Aviso al móvil de los demás miembros, después de responder.
+  enSegundoPlano(() => avisarGrupo(grupoId, user.id))
 
   revalidatePath(`/dashboard/grupos/${grupoId}`)
   revalidatePath('/dashboard/chats')
