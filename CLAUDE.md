@@ -191,9 +191,17 @@ SELECT p.alias, u.email, u.last_sign_in_at
   alias ni `autor_id` (se quitaron de la vista, no solo del HTML: la vista se
   lee con la clave pública) y las páginas llevan `noindex`. No volver a
   añadirlos: es la medida U-3 de la nota legal.
-- **Los correos de aviso no llevan el contenido de los mensajes** (se ven en la
-  pantalla de bloqueo). Las funciones de `supabase/functions/` no se despliegan
-  con el merge: `supabase functions deploy <nombre>` a mano, y comprobarlo.
+- **El correo de un mensaje privado SÍ lleva el texto** (decisión de Juan,
+  diciembre de 2026; antes no, y la política lo prometía: cambió con ella y subió
+  `VERSION_TEXTOS_LEGALES`). Es dato de salud, así que: el asunto NUNCA lleva el
+  texto (sale en notificaciones y pantalla de bloqueo); el cuerpo lo pone después
+  del saludo (la vista previa del buzón); va recortado a 600 y escapado
+  (`recortarMensaje`/`escapeHtml`); y si el envío falla, a `email_queue` va la
+  versión SIN texto (`htmlAlReintentar`), porque la cola guarda el cuerpo en la
+  base. Los demás correos (solicitudes, grupos, avisos fijados, moderación) no
+  llevan texto escrito por otras personas. El push tampoco lo lleva nunca.
+  Las funciones de `supabase/functions/` no se despliegan con el merge:
+  `supabase functions deploy <nombre>` a mano, y comprobarlo.
 - **`supabase/functions/_shared/email.ts` lo importan los tests de Node**
   (`tests/pure.test.ts` usa `escapeHtml`). `tsconfig` excluye
   `supabase/functions`, pero eso no vale para un fichero que alguien importa:
