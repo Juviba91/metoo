@@ -12,7 +12,7 @@
  * usando la app—, pero es un muro para todo el mundo: solo por cambios de
  * verdad.
  */
-export const VERSION_TEXTOS_LEGALES = '2026-10-14'
+export const VERSION_TEXTOS_LEGALES = '2026-12-19'
 
 /** Lo que se lee al pie de las páginas legales. */
 export const TEXTOS_ACTUALIZADOS = 'diciembre de 2026'

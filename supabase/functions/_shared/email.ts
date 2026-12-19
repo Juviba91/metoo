@@ -31,6 +31,15 @@ type SupabaseLike = {
   from: (table: string) => any
 }
 
+/** Cuántos caracteres de un mensaje caben en el correo: lo justo para leerlo, el resto está en la app. */
+export const MAX_MENSAJE_EN_CORREO = 600
+
+/** El texto de un mensaje para el correo: recortado y con «…» si era más largo. */
+export function recortarMensaje(texto: string, max: number = MAX_MENSAJE_EN_CORREO): string {
+  const limpio = texto.trim()
+  return limpio.length <= max ? limpio : `${limpio.slice(0, max).trimEnd()}…`
+}
+
 /** Escapa texto de usuario antes de interpolarlo en el HTML del email. */
 export function escapeHtml(value: string): string {
   return value
@@ -48,6 +57,13 @@ export interface DeliverEmailArgs {
   from: string
   /** Perfil destinatario, para respetar su preferencia de notificaciones. */
   recipientUserId?: string
+  /**
+   * Lo que se guarda si el envío directo falla y el correo pasa a la cola de
+   * reintentos. Para los correos que llevan el texto de un mensaje: la cola
+   * conserva el cuerpo en la base, y ese texto no debe quedarse ahí. El
+   * reintento sale sin él.
+   */
+  htmlAlReintentar?: string
 }
 
 export interface DeliverResult {
@@ -66,10 +82,12 @@ export interface DeliverResult {
 export async function deliverEmail(
   supabase: SupabaseLike,
   apiKey: string | undefined,
-  { to, subject, html: contenido, from, recipientUserId }: DeliverEmailArgs,
+  { to, subject, html: contenido, from, recipientUserId, htmlAlReintentar }: DeliverEmailArgs,
 ): Promise<DeliverResult> {
   // Todo lo que sale de aquí, dentro del marco común (y una sola vez).
   const html = plantillaCorreo(contenido)
+  // Lo que va a la cola (ver `htmlAlReintentar`): por defecto, lo mismo.
+  const htmlCola = htmlAlReintentar ? plantillaCorreo(htmlAlReintentar) : html
 
   if (recipientUserId) {
     const { data: profile } = await supabase
@@ -84,7 +102,7 @@ export async function deliverEmail(
   }
 
   if (!apiKey) {
-    await queue(supabase, { to, subject, html, from }, 'RESEND_API_KEY not set')
+    await queue(supabase, { to, subject, html: htmlCola, from }, 'RESEND_API_KEY not set')
     return { status: 'queued', error: 'RESEND_API_KEY not set' }
   }
 
@@ -101,11 +119,11 @@ export async function deliverEmail(
     if (res.ok) return { status: 'sent' }
 
     const detail = await res.text()
-    await queue(supabase, { to, subject, html, from }, `Resend ${res.status}: ${detail}`)
+    await queue(supabase, { to, subject, html: htmlCola, from }, `Resend ${res.status}: ${detail}`)
     return { status: 'queued', error: detail }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
-    await queue(supabase, { to, subject, html, from }, message)
+    await queue(supabase, { to, subject, html: htmlCola, from }, message)
     return { status: 'queued', error: message }
   }
 }

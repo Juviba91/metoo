@@ -1,6 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { deliverEmail, escapeHtml } from '../_shared/email.ts'
+import { deliverEmail, escapeHtml, recortarMensaje } from '../_shared/email.ts'
 import { hayBloqueo } from '../_shared/blocks.ts'
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
@@ -59,13 +59,26 @@ Deno.serve(async (req: Request) => {
   const senderAlias = sender.alias ?? 'Alguien'
   // El alias lo elige el usuario: se escapa antes de meterlo en el HTML
   const safeAlias = escapeHtml(senderAlias)
+  // El texto lo escribe un usuario: se recorta y se escapa antes de meterlo en el HTML.
+  const safeTexto = escapeHtml(recortarMensaje(String(message.content)))
 
   const result = await deliverEmail(supabase, RESEND_API_KEY, {
     to: recipientUser.email,
     from: FROM_EMAIL,
     recipientUserId: recipientId,
+    // El asunto nunca lleva el texto: sale en las notificaciones y en la pantalla
+    // de bloqueo. En el cuerpo va después de quién escribe, así la vista previa
+    // del buzón enseña el saludo y no el mensaje.
     subject: `${senderAlias} te ha enviado un mensaje en metoo`,
     html: `
+      <p>Hola,</p>
+      <p><strong>${safeAlias}</strong> te ha enviado un mensaje en metoo:</p>
+      <blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #a85a34;background:#faf7f5;white-space:pre-wrap">${safeTexto}</blockquote>
+      <p><a href="${chatUrl}">Contestar en la conversación →</a></p>
+      <p style="color:#888;font-size:12px">No contestes a este correo: la respuesta no le llega a ${safeAlias}. Hazlo desde metoo.</p>
+    `,
+    // Si el envío falla y pasa a la cola, el texto no se queda guardado en la base.
+    htmlAlReintentar: `
       <p>Hola,</p>
       <p><strong>${safeAlias}</strong> te ha enviado un mensaje en metoo.</p>
       <p><a href="${chatUrl}">Leerlo en la conversación →</a></p>
