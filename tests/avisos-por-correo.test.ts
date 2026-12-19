@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
- * Los correos de aviso no llevan el contenido de los mensajes. Pasan por
- * Resend y por el buzón de quien los recibe, donde se ven en la pantalla de
- * bloqueo del móvil: en una app donde se habla de un diagnóstico o de un duelo,
- * eso es justo lo que no tiene que salir. La política de privacidad lo afirma.
+ * El correo de un mensaje privado lleva el texto del mensaje (decisión de
+ * producto, recogida en la política de privacidad). Lo que sí se vigila:
+ * que el texto se escape y se recorte, que NUNCA vaya en el asunto (sale en las
+ * notificaciones y en la pantalla de bloqueo) y que no se guarde en la cola de
+ * reintentos, que conserva el cuerpo en la base.
  *
  * La función vive en Deno y aquí no se ejecuta, así que se vigila el código.
  */
@@ -16,10 +17,23 @@ const leer = (nombre: string) => readFileSync(join(FUNCIONES, nombre, 'index.ts'
 describe('notify-message', () => {
   const codigo = leer('notify-message')
 
-  it('no usa el texto del mensaje para construir el correo', () => {
-    expect(codigo).not.toMatch(/message\.content/)
-    expect(codigo).not.toMatch(/substring\(/)
-    expect(codigo).not.toMatch(/blockquote/)
+  it('el texto del mensaje va recortado y escapado', () => {
+    expect(codigo).toMatch(/escapeHtml\(recortarMensaje\(/)
+  })
+
+  it('el asunto no lleva el texto', () => {
+    const asunto = codigo.match(/subject: `([^`]*)`/)?.[1] ?? ''
+    expect(asunto).not.toMatch(/content|safeTexto/)
+  })
+
+  it('si falla el envío, a la cola va una versión sin el texto', () => {
+    expect(codigo).toMatch(/htmlAlReintentar/)
+    const reintento = codigo.slice(codigo.indexOf('htmlAlReintentar'))
+    expect(reintento).not.toMatch(/safeTexto/)
+  })
+
+  it('avisa de que contestar al correo no llega a la otra persona', () => {
+    expect(codigo).toMatch(/No contestes a este correo/)
   })
 
   it('sigue avisando de quién escribe y dónde leerlo', () => {

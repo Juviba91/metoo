@@ -406,9 +406,12 @@ export default function PrivacidadPage() {
               </table>
             </div>
             <p className="mt-4">
-              Los correos de aviso dicen quién te ha escrito, pero nunca lo que te dice: el
-              contenido de los mensajes no sale de la app. Los avisos se pueden desactivar en
-              Ajustes.
+              Los correos de aviso de un mensaje dicen quién te ha escrito e incluyen el texto del
+              mensaje (los primeros 600 caracteres). Ese texto viaja por nuestro proveedor de
+              correo hasta tu buzón, sin cifrar de extremo a extremo, y se verá donde veas tu
+              correo. Si prefieres que no salga de la app, desactiva los avisos por correo en
+              Ajustes: seguirás viendo los mensajes dentro de metoo. Los avisos del resto de
+              cosas (solicitudes, grupos) no llevan texto escrito por otras personas.
             </p>
             <p className="mt-4">
               <strong className="text-foreground">
