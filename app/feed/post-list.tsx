@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Heart } from 'lucide-react'
+import { Heart, Pin } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
+import { fijarPublicacion } from '@/app/dashboard/asociacion/actions'
+import { trocearEnlaces } from '@/lib/enlaces'
 import { LogoAsociacion } from '@/components/logo-asociacion'
 import { fusionarPosts, POSTS_POR_PAGINA, type PostFeed } from '@/lib/feed'
 import { toSlug } from '@/lib/slug'
@@ -11,10 +13,27 @@ import { haceTiempo } from '@/lib/fechas'
 
 type Post = PostFeed
 
-function renderContent(content: string) {
+/**
+ * Hashtags enlazados al filtro. En las publicaciones de asociaciones, además,
+ * los enlaces web son clicables; en las de personas no (spam, y que nadie
+ * mande a otra persona fuera de aquí).
+ */
+function renderContent(content: string, conEnlaces = false) {
   const parts = content.split(/(#[a-záéíóúüñA-ZÁÉÍÓÚÜÑ0-9_-]+)/g)
   return parts.map((part, i) =>
-    part.startsWith('#') ? (
+    !part.startsWith('#') && conEnlaces ? (
+      <span key={i}>
+        {trocearEnlaces(part).map((t, j) =>
+          t.href ? (
+            <a key={j} href={t.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-primary underline">
+              {t.texto}
+            </a>
+          ) : (
+            <span key={j}>{t.texto}</span>
+          ),
+        )}
+      </span>
+    ) : part.startsWith('#') ? (
       <Link
         key={i}
         href={`/feed?tag=${encodeURIComponent(toSlug(part.slice(1)))}`}
@@ -34,6 +53,7 @@ export function PostList({
   activeTag,
   siguiendo = false,
   initialLimit = 50,
+  fijadaId = null,
 }: {
   posts: Post[]
   currentUserId: string
@@ -41,6 +61,8 @@ export function PostList({
   /** «Asociaciones que sigo»: «Ver más» tiene que pedir lo mismo. */
   siguiendo?: boolean
   initialLimit?: number
+  /** Si quien mira es una asociación: su publicación fijada en la ficha. */
+  fijadaId?: string | null
 }) {
   function reactionsOf(list: Post[], base: Record<string, { count: number; mine: boolean }> = {}) {
     const state = { ...base }
@@ -79,6 +101,14 @@ export function PostList({
     // reacción tuya en uno de ellos se veía volver atrás sola.
     setReactions(reactionsOf(initialPosts, reactions))
     if (fusion.length <= initialPosts.length) setHasMore(initialPosts.length >= initialLimit)
+  }
+
+  const [fijada, setFijada] = useState(fijadaId)
+  async function fijar(id: string | null) {
+    const antes = fijada
+    setFijada(id)
+    const res = await fijarPublicacion(id)
+    if (res.error) setFijada(antes)
   }
 
   async function handleLoadMore() {
@@ -150,7 +180,12 @@ export function PostList({
               <span className="text-xs text-muted-foreground">{haceTiempo(post.created_at)}</span>
             </div>
 
-            <p className="text-sm leading-relaxed">{renderContent(post.content)}</p>
+            <p className="whitespace-pre-line break-words text-sm leading-relaxed">{renderContent(post.content, Boolean(post.asociacion))}</p>
+
+            {post.imagen_url && post.asociacion && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={post.imagen_url} alt="" loading="lazy" className="mt-3 max-h-96 w-full rounded-lg border border-border object-cover" />
+            )}
 
             {hashtags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -166,7 +201,7 @@ export function PostList({
               </div>
             )}
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 onClick={() => handleReaction(post.id)}
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
@@ -179,6 +214,15 @@ export function PostList({
                 Dar ánimo
                 {r.count > 0 && <span className="font-semibold">{r.count}</span>}
               </button>
+              {post.asociacion && post.author_id === currentUserId && (
+                <button
+                  onClick={() => fijar(fijada === post.id ? null : post.id)}
+                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Pin className={`size-3.5 ${fijada === post.id ? 'fill-current' : ''}`} />
+                  {fijada === post.id ? 'Fijada en tu ficha' : 'Fijar en tu ficha'}
+                </button>
+              )}
             </div>
           </article>
         )

@@ -66,6 +66,9 @@ export default async function ChatPage({
     .maybeSingle()
   const conAsociacion = Boolean(org)
   const soyLaAsociacion = conAsociacion && user.id === connection.volunteer_id
+  const { data: respuestas } = soyLaAsociacion
+    ? await supabase.from('organizacion_respuestas').select('texto').eq('organizacion_id', user.id).order('orden')
+    : { data: null }
 
   return (
     <MarcoChat>
@@ -81,6 +84,7 @@ export default async function ChatPage({
         soyQuienResponde={user.id === destinatarioDe(connection)}
         asociacion={conAsociacion ? (soyLaAsociacion ? 'soy' : 'otra') : null}
         enlaceOtra={!soyLaAsociacion && org?.slug ? `/asociaciones/${org.slug}` : undefined}
+        respuestasGuardadas={(respuestas ?? []).map((r) => r.texto)}
       />
     </MarcoChat>
   )

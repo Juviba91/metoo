@@ -3,7 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient, getUser } from '@/lib/supabase/server'
-import { validarAlta, validarFicha, validarRecursos } from '@/lib/asociaciones'
+import {
+  respuestaValida,
+  validarAlta,
+  validarFicha,
+  validarRecursos,
+  validarRespuestasGuardadas,
+  validarUrlColabora,
+} from '@/lib/asociaciones'
 import { VERSION_TEXTOS_LEGALES } from '@/lib/legal'
 import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
@@ -99,6 +106,62 @@ export async function actualizarFicha(datos: {
   }
 
   rutas((await miAsociacion(user.id))?.slug)
+  return { success: true }
+}
+
+/** «Buscamos voluntarios», el enlace para colaborar y cuánto tarda en responder. */
+export async function actualizarFichaExtra(datos: {
+  buscaVoluntarios: boolean
+  urlColabora: string
+  respuesta: string
+}): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const url = validarUrlColabora(datos.urlColabora)
+  if (!url.ok) return { error: url.error }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('actualizar_asociacion_extra', {
+    p_busca_voluntarios: Boolean(datos.buscaVoluntarios),
+    p_url_colabora: url.valor,
+    p_respuesta: respuestaValida(datos.respuesta),
+  })
+  if (error) {
+    console.error('actualizar_asociacion_extra failed:', error)
+    return { error: mensajeDe(error, 'No se pudo guardar.') }
+  }
+  rutas((await miAsociacion(user.id))?.slug)
+  revalidatePath('/dashboard')
+  return { success: true }
+}
+
+/** Las respuestas guardadas para contestar mensajes (hasta 3). */
+export async function guardarRespuestas(textos: string[]): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const v = validarRespuestasGuardadas(textos)
+  if (!v.ok) return { error: v.error }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('guardar_respuestas', { p_textos: v.valor })
+  if (error) {
+    console.error('guardar_respuestas failed:', error)
+    return { error: mensajeDe(error, 'No se pudieron guardar.') }
+  }
+  revalidatePath('/dashboard/perfil')
+  return { success: true }
+}
+
+/** Fija (o suelta, con null) una publicación propia en la ficha. */
+export async function fijarPublicacion(postId: string | null): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('fijar_publicacion', { p_post: postId })
+  if (error) {
+    console.error('fijar_publicacion failed:', error)
+    return { error: mensajeDe(error, 'No se pudo fijar.') }
+  }
+  rutas((await miAsociacion(user.id))?.slug)
+  revalidatePath('/feed')
   return { success: true }
 }
 

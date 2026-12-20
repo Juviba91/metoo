@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { AREA, CAMPO } from '@/components/ui/campo'
 import { ElegirTemas } from '@/components/elegir-temas'
-import { LIMITES_ASOCIACION } from '@/lib/asociaciones'
-import { actualizarFicha, guardarRecursos, quitarLogo, subirLogo } from './actions'
+import { LIMITES_ASOCIACION, MAX_RESPUESTAS_GUARDADAS, RESPUESTAS } from '@/lib/asociaciones'
+import { actualizarFicha, actualizarFichaExtra, guardarRecursos, guardarRespuestas, quitarLogo, subirLogo } from './actions'
 import { MODALIDADES, PROVINCIAS } from '@/lib/provincias'
 import { LogoAsociacion } from '@/components/logo-asociacion'
 import { BotonCopiar } from '@/components/boton-copiar'
@@ -195,6 +195,120 @@ export function EditarLogo({ nombre, url }: { nombre: string; url: string | null
         </div>
         <MensajeResultado ok={aviso?.ok ?? false}>{aviso?.texto}</MensajeResultado>
       </div>
+    </div>
+  )
+}
+
+type Extra = { buscaVoluntarios: boolean; urlColabora: string; respuesta: string }
+
+/**
+ * Lo que convierte la ficha en algo útil para la asociación: pedir voluntarios
+ * (sale en Inicio a quien acompaña en sus temas), un botón para colaborar y
+ * cuánto tarda en responder (de opción cerrada).
+ */
+export function EditarFichaExtra({ inicial }: { inicial: Extra }) {
+  const router = useRouter()
+  const [extra, setExtra] = useState(inicial)
+  const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault()
+    setGuardando(true)
+    setAviso(null)
+    const res = await actualizarFichaExtra(extra)
+    setGuardando(false)
+    setAviso(res.error ? { ok: false, texto: res.error } : { ok: true, texto: 'Guardado.' })
+    if (!res.error) router.refresh()
+  }
+
+  return (
+    <form onSubmit={guardar} className="space-y-4 rounded-xl border border-border p-4">
+      <label className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          checked={extra.buscaVoluntarios}
+          onChange={(e) => setExtra({ ...extra, buscaVoluntarios: e.target.checked })}
+          className="mt-1 size-4"
+        />
+        <span>
+          <span className="block text-sm font-medium">Buscamos voluntarios</span>
+          <span className="block text-xs text-muted-foreground">
+            Lo verá en Inicio quien acompaña en vuestros temas, con un enlace a vuestra ficha.
+          </span>
+        </span>
+      </label>
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">Enlace para colaborar</span>
+        <span className="block text-xs text-muted-foreground">Hazte socio, dona, voluntariado… Sale como botón «Colabora» en la ficha.</span>
+        <input
+          value={extra.urlColabora}
+          onChange={(e) => setExtra({ ...extra, urlColabora: e.target.value })}
+          inputMode="url"
+          placeholder="https://…"
+          className={CAMPO}
+        />
+      </label>
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">Cuánto tardáis en responder</span>
+        <select value={extra.respuesta} onChange={(e) => setExtra({ ...extra, respuesta: e.target.value })} className={CAMPO}>
+          <option value="">Sin indicar</option>
+          {Object.entries(RESPUESTAS).map(([v, texto]) => (
+            <option key={v} value={v}>
+              {texto}
+            </option>
+          ))}
+        </select>
+      </label>
+      <MensajeResultado ok={aviso?.ok ?? false}>{aviso?.texto}</MensajeResultado>
+      <Button type="submit" disabled={guardando}>
+        {guardando ? 'Guardando…' : 'Guardar'}
+      </Button>
+    </form>
+  )
+}
+
+/**
+ * Respuestas guardadas: salen como sugerencias al contestar un mensaje, para
+ * no escribir lo mismo cada vez. Solo las ve la asociación.
+ */
+export function EditarRespuestas({ inicial }: { inicial: string[] }) {
+  const router = useRouter()
+  const [textos, setTextos] = useState<string[]>(() =>
+    Array.from({ length: MAX_RESPUESTAS_GUARDADAS }, (_, i) => inicial[i] ?? ''),
+  )
+  const [guardando, setGuardando] = useState(false)
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  async function guardar() {
+    setGuardando(true)
+    setAviso(null)
+    const res = await guardarRespuestas(textos)
+    setGuardando(false)
+    setAviso(res.error ? { ok: false, texto: res.error } : { ok: true, texto: 'Guardadas.' })
+    if (!res.error) router.refresh()
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-border p-4">
+      {textos.map((t, i) => (
+        <textarea
+          key={i}
+          value={t}
+          onChange={(e) => setTextos(textos.map((x, j) => (j === i ? e.target.value : x)))}
+          maxLength={500}
+          rows={2}
+          placeholder={i === 0 ? 'Gracias por escribirnos. Te respondemos en cuanto podamos…' : `Respuesta ${i + 1}`}
+          aria-label={`Respuesta guardada ${i + 1}`}
+          className={AREA}
+        />
+      ))}
+      <Button type="button" size="sm" onClick={guardar} disabled={guardando}>
+        {guardando ? 'Guardando…' : 'Guardar respuestas'}
+      </Button>
+      <MensajeResultado ok={aviso?.ok ?? false} pequeno>
+        {aviso?.texto}
+      </MensajeResultado>
     </div>
   )
 }

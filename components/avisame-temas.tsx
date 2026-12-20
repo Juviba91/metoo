@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Bell, BellOff, Loader2 } from 'lucide-react'
 import { pedirAvisoTema, quitarAvisoTema } from '@/app/dashboard/actions'
 import { MensajeError } from '@/components/ui/mensaje-error'
@@ -15,7 +16,16 @@ type Tema = { id: string; label: string }
  * que hacer salvo irse. Va encima de la lista, porque es lo primero que
  * necesitas saber.
  */
-export function AvisameTemas({ temas, pedidos }: { temas: Tema[]; pedidos: string[] }) {
+export function AvisameTemas({
+  temas,
+  pedidos,
+  asociaciones = [],
+}: {
+  temas: Tema[]
+  pedidos: string[]
+  /** Asociaciones de esos temas: mientras no hay voluntario, ellas sí están. */
+  asociaciones?: { slug: string; nombre: string }[]
+}) {
   const [activos, setActivos] = useState<Set<string>>(new Set(pedidos))
   const [prevPedidos, setPrevPedidos] = useState(pedidos)
   const [ocupado, setOcupado] = useState<string | null>(null)
@@ -89,6 +99,21 @@ export function AvisameTemas({ temas, pedidos }: { temas: Tema[]; pedidos: strin
         })}
       </ul>
       <MensajeError pequeno className="mt-2">{error}</MensajeError>
+      {asociaciones.length > 0 && (
+        <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+          Mientras tanto, {asociaciones.length === 1 ? 'esta asociación acompaña' : 'estas asociaciones acompañan'} en
+          lo tuyo:{' '}
+          {asociaciones.map((a, i) => (
+            <span key={a.slug}>
+              {i > 0 && (i === asociaciones.length - 1 ? ' y ' : ', ')}
+              <Link href={`/asociaciones/${a.slug}`} className="font-medium text-foreground underline underline-offset-2">
+                {a.nombre}
+              </Link>
+            </span>
+          ))}
+          . Puedes escribirles o unirte a sus grupos.
+        </p>
+      )}
     </div>
   )
 }

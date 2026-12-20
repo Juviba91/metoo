@@ -10,11 +10,17 @@ import { revalidatePath } from 'next/cache'
 import { checkRateLimit, getHiddenUserIds } from '@/app/safety/actions'
 import { toSlug, toLabel, hashtagValido } from '@/lib/slug'
 import type { ResultadoAccion } from '@/lib/acciones'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { randomUUID } from 'node:crypto'
 
 /** Cuántas etiquetas distintas se dan de alta como mucho por publicación. */
 const MAX_HASHTAGS_POR_POST = 5
 
-export async function createPost(content: string): Promise<ResultadoAccion> {
+/**
+ * `imagenUrl`: solo las asociaciones (la sube antes `subirImagenPublicacion`).
+ * La base vuelve a comprobar que es de una asociación aprobada y de su carpeta.
+ */
+export async function createPost(content: string, imagenUrl: string | null = null): Promise<ResultadoAccion> {
   const supabase = await createClient()
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
@@ -27,7 +33,7 @@ export async function createPost(content: string): Promise<ResultadoAccion> {
 
   const { data: post, error } = await supabase
     .from('posts')
-    .insert({ author_id: user.id, content: trimmed })
+    .insert(imagenUrl ? { author_id: user.id, content: trimmed, imagen_url: imagenUrl } : { author_id: user.id, content: trimmed })
     .select('id')
     .single()
 
@@ -85,6 +91,39 @@ export async function createPost(content: string): Promise<ResultadoAccion> {
 
   revalidatePath('/feed')
   return { success: true }
+}
+
+const PUBLICACIONES = 'publicaciones'
+const TIPOS_IMAGEN: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+const MAX_IMAGEN = 2 * 1024 * 1024
+
+/**
+ * La imagen de una publicación de asociación. La sube el servidor con la clave
+ * de servicio y SOLO tras comprobar que es una asociación aprobada (el bucket
+ * no tiene políticas de escritura). Las personas no suben imágenes: el
+ * anonimato es suyo, y una foto lo rompe enseguida.
+ */
+export async function subirImagenPublicacion(formData: FormData): Promise<{ url?: string; error?: string }> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  if (!(await asociacionAprobada(user.id))) return { error: 'Solo las asociaciones pueden añadir imágenes.' }
+
+  const archivo = formData.get('imagen')
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: 'Elige una imagen.' }
+  const ext = TIPOS_IMAGEN[archivo.type]
+  if (!ext) return { error: 'La imagen tiene que ser PNG, JPG o WebP.' }
+  if (archivo.size > MAX_IMAGEN) return { error: 'La imagen pesa demasiado (máximo 2 MB).' }
+
+  const admin = createAdminClient()
+  const ruta = `${user.id}/${randomUUID()}.${ext}`
+  const { error } = await admin.storage
+    .from(PUBLICACIONES)
+    .upload(ruta, Buffer.from(await archivo.arrayBuffer()), { contentType: archivo.type, upsert: false })
+  if (error) {
+    console.error('subirImagenPublicacion failed:', error)
+    return { error: 'No se pudo subir la imagen.' }
+  }
+  return { url: admin.storage.from(PUBLICACIONES).getPublicUrl(ruta).data.publicUrl }
 }
 
 export async function fetchMorePosts(offset: number, tag: string | null = null, siguiendo = false): Promise<{ posts: PostFeed[] }> {

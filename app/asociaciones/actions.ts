@@ -40,3 +40,16 @@ export async function seguirAsociacion(slug: string, seguir: boolean): Promise<R
   revalidatePath('/feed')
   return { success: true }
 }
+
+/**
+ * Una visita a la ficha, para las cifras de la asociación. Solo suma un número
+ * por día: ni quién ni desde dónde. La llama la propia ficha al abrirse en el
+ * navegador (no al precargar ni los buscadores, que no ejecutan esto). La base
+ * no cuenta a la propia asociación mirando su ficha.
+ */
+export async function contarVisita(slug: string): Promise<void> {
+  if (typeof slug !== 'string' || slug.length > 120) return
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('contar_visita_asociacion', { p_slug: slug, p_tipo: 'visita' })
+  if (error) console.error('contar_visita_asociacion failed:', error.message)
+}

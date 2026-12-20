@@ -5,6 +5,8 @@ export type PostFeed = {
   id: string
   content: string
   created_at: string
+  /** Solo en publicaciones de asociaciones. */
+  imagen_url?: string | null
   author_id: string
   author: { alias: string } | null
   /** Si quien publica es una asociación aprobada: para enseñarla como tal (logo, enlace a su ficha). */

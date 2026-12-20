@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { HeartHandshake, MapPin } from 'lucide-react'
-import { LogoAsociacion } from '@/components/logo-asociacion'
-import { MODALIDADES } from '@/lib/provincias'
+import { TarjetaAsociacion } from '@/components/tarjeta-asociacion'
 import { getUser } from '@/lib/supabase/server'
 import { MarcoPublico } from '@/components/marco-publico'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
@@ -93,28 +92,7 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {lista.map((a) => (
-              <Link
-                key={a.slug}
-                href={`/asociaciones/${a.slug}`}
-                className="flex flex-col gap-2 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-center gap-3">
-                  <LogoAsociacion nombre={a.nombre} url={a.logo_url} tamano={44} />
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{a.nombre}</p>
-                    {(a.provincia || a.modalidad) && (
-                      <p className="text-xs text-muted-foreground">
-                        {[a.provincia, a.modalidad ? MODALIDADES[a.modalidad] : null].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                {a.descripcion && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{a.descripcion}</p>}
-                <p className="mt-auto text-xs text-muted-foreground">
-                  {a.temas.map((t) => `#${t.label}`).join(' · ')}
-                  {a.grupos.length > 0 && ` · ${a.grupos.length} ${a.grupos.length === 1 ? 'grupo abierto' : 'grupos abiertos'}`}
-                </p>
-              </Link>
+              <TarjetaAsociacion key={a.slug} a={a} />
             ))}
           </div>
         )}

@@ -50,6 +50,10 @@ export type Database = {
           logo_url: string | null
           provincia: string | null
           modalidad: string | null
+          busca_voluntarios: boolean
+          url_colabora: string | null
+          respuesta: string | null
+          publicacion_fijada: string | null
         }
         Insert: { profile_id: string; nombre: string; verificada_en?: string | null; estado?: string; slug?: string | null }
         Update: { nombre?: string; estado?: string }
@@ -64,6 +68,14 @@ export type Database = {
         Relationships: [
           { foreignKeyName: 'asociacion_seguidores_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
           { foreignKeyName: 'asociacion_seguidores_profile_id_fkey'; columns: ['profile_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      organizacion_respuestas: {
+        Row: { organizacion_id: string; orden: number; texto: string }
+        Insert: { organizacion_id: string; orden: number; texto: string }
+        Update: Record<string, never>
+        Relationships: [
+          { foreignKeyName: 'organizacion_respuestas_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
         ]
       }
       organizacion_temas: {
@@ -624,12 +636,14 @@ export type Database = {
           content: string
           created_at: string | null
           id: string
+          imagen_url: string | null
         }
         Insert: {
           author_id: string
           content: string
           created_at?: string | null
           id?: string
+          imagen_url?: string | null
         }
         Update: {
           author_id?: string
@@ -901,6 +915,10 @@ export type Database = {
           provincia: string | null
           modalidad: string | null
           seguidores: number
+          busca_voluntarios: boolean
+          url_colabora: string | null
+          respuesta: string | null
+          fijada: Json | null
         }
         Relationships: []
       }
@@ -1036,6 +1054,14 @@ export type Database = {
         Returns: undefined
       }
       poner_logo_asociacion: { Args: { p_url: string | null }; Returns: undefined }
+      actualizar_asociacion_extra: {
+        Args: { p_busca_voluntarios: boolean; p_url_colabora: string | null; p_respuesta: string | null }
+        Returns: undefined
+      }
+      fijar_publicacion: { Args: { p_post: string | null }; Returns: undefined }
+      contar_visita_asociacion: { Args: { p_slug: string; p_tipo: string }; Returns: undefined }
+      cifras_ficha: { Args: { p_desde: string; p_hasta: string }; Returns: Json }
+      guardar_respuestas: { Args: { p_textos: string[] }; Returns: undefined }
       revisar_asociacion: { Args: { p_org: string; p_aprobar: boolean }; Returns: undefined }
       actualizar_grupo: {
         Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }

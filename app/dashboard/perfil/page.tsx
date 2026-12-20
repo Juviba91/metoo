@@ -1,7 +1,7 @@
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeftRight, ExternalLink, HeartHandshake, Landmark, Link2, Pencil, UserRound } from 'lucide-react'
+import { ArrowLeftRight, ExternalLink, HandHeart, HeartHandshake, Landmark, Link2, MessageSquareText, Pencil, UserRound } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ProfileCard } from '@/components/profile-card'
@@ -14,7 +14,7 @@ import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
-import { EditarFicha, EditarLogo, EditarRecursos } from '@/app/dashboard/asociacion/panel'
+import { EditarFicha, EditarFichaExtra, EditarLogo, EditarRecursos, EditarRespuestas } from '@/app/dashboard/asociacion/panel'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -49,11 +49,12 @@ export default async function PerfilPage() {
   // ayuda, pasar al otro lado, cómo acompañar).
   const org = await miAsociacion(user.id)
   if (org) {
-    const [{ data: temasOrg }, { data: todosTemas }, { data: ficha }, publica] = await Promise.all([
+    const [{ data: temasOrg }, { data: todosTemas }, { data: ficha }, publica, { data: respuestas }] = await Promise.all([
       supabase.from('organizacion_temas').select('hashtag_id, hashtags(id, label)').eq('organizacion_id', user.id),
       supabase.from('hashtags').select('id, label').order('label'),
-      supabase.from('organizaciones').select('web, email_contacto, descripcion, logo_url, provincia, modalidad').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('organizaciones').select('web, email_contacto, descripcion, logo_url, provincia, modalidad, busca_voluntarios, url_colabora, respuesta').eq('profile_id', user.id).maybeSingle(),
       org.estado === 'aprobada' && org.slug ? asociacionPublica(org.slug) : Promise.resolve(null),
+      supabase.from('organizacion_respuestas').select('texto').eq('organizacion_id', user.id).order('orden'),
     ])
     const filasTemas = (temasOrg ?? []) as unknown as { hashtag_id: string; hashtags: { id: string; label: string } | null }[]
     const temas = filasTemas.map((t) => t.hashtags).filter((h): h is { id: string; label: string } => Boolean(h))
@@ -107,6 +108,30 @@ export default async function PerfilPage() {
                   modalidad: ficha?.modalidad ?? '',
                 }}
               />
+            </section>
+          )}
+
+          {editable && (
+            <section>
+              <TituloSeccion descripcion="Pedir voluntarios, un botón para colaborar y cuánto tardáis en responder.">
+                <HandHeart /> Voluntariado y colaboración
+              </TituloSeccion>
+              <EditarFichaExtra
+                inicial={{
+                  buscaVoluntarios: ficha?.busca_voluntarios ?? false,
+                  urlColabora: ficha?.url_colabora ?? '',
+                  respuesta: ficha?.respuesta ?? '',
+                }}
+              />
+            </section>
+          )}
+
+          {editable && (
+            <section>
+              <TituloSeccion descripcion="Salen como sugerencias al contestar un mensaje. Solo las veis vosotros.">
+                <MessageSquareText /> Respuestas guardadas
+              </TituloSeccion>
+              <EditarRespuestas inicial={(respuestas ?? []).map((r) => r.texto)} />
             </section>
           )}
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BadgeCheck, CalendarDays, Globe, Info, LifeBuoy, Mail, Newspaper, Users } from 'lucide-react'
+import { BadgeCheck, CalendarDays, Clock, Globe, HandHeart, Info, LifeBuoy, Mail, Newspaper, Pin, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { ContactButton } from '@/components/contact-button'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
@@ -15,8 +15,12 @@ import { cn } from '@/lib/utils'
 import { cuandoEs, fecha } from '@/lib/fechas'
 import { MODALIDAD, textoPlazas } from '@/lib/encuentros'
 import { URL_SITIO } from '@/lib/sitio'
-import { recursoLegible, webLegible } from '@/lib/asociaciones'
+import { RESPUESTAS, recursoLegible, webLegible } from '@/lib/asociaciones'
+import { BotonCompartir } from '@/components/boton-compartir'
+import { ContarVisita } from '@/components/contar-visita'
+import { TextoConEnlaces } from '@/components/texto-con-enlaces'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
+import { rutaSeo } from '@/lib/asociaciones-seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -28,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: a.nombre,
     description: a.descripcion ?? `${a.nombre} acompaña en metoo${temas ? `: ${temas}` : ''}.`,
     alternates: { canonical: `/asociaciones/${a.slug}` },
+    openGraph: { title: `${a.nombre} en metoo`, type: 'profile' },
   }
 }
 
@@ -45,7 +50,7 @@ export default async function FichaAsociacionPage({ params }: Props) {
   const esAsociacion = user ? Boolean(await miAsociacion(user.id)) : false
   let contacto: { orgId: string; conexionId?: string } | null = null
   let siguiendo = false
-  let publicaciones: { id: string; content: string; created_at: string | null }[] = []
+  let publicaciones: { id: string; content: string; created_at: string | null; imagen_url: string | null }[] = []
   if (user) {
     const supabase = await createClient()
     const { data: org } = await supabase
@@ -59,10 +64,11 @@ export default async function FichaAsociacionPage({ params }: Props) {
         supabase.from('connections').select('id, status').eq('seeker_id', user.id).eq('volunteer_id', org.profile_id).maybeSingle(),
         supabase.from('asociacion_seguidores').select('profile_id').eq('organizacion_id', org.profile_id).eq('profile_id', user.id).maybeSingle(),
         // Lo que ha publicado en el Feed: como el Feed, solo con sesión.
-        supabase.from('posts').select('id, content, created_at').eq('author_id', org.profile_id).order('created_at', { ascending: false }).limit(3),
+        supabase.from('posts').select('id, content, created_at, imagen_url').eq('author_id', org.profile_id).order('created_at', { ascending: false }).limit(4),
       ])
       siguiendo = Boolean(sigue)
-      publicaciones = posts ?? []
+      // La fijada ya sale arriba: no se repite.
+      publicaciones = (posts ?? []).filter((p) => p.id !== a.fijada?.id).slice(0, 3)
       if (!esAsociacion && org.profile_id !== user.id) {
         contacto = {
           orgId: org.profile_id,
@@ -88,6 +94,7 @@ export default async function FichaAsociacionPage({ params }: Props) {
     <MarcoPublico>
       <Pagina ancho="normal">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datos }} />
+        <ContarVisita slug={a.slug} />
         <Volver href="/asociaciones">Asociaciones</Volver>
 
         {/* La tarjeta de la entidad: portada, logo, quién es y qué hacer. */}
@@ -105,23 +112,31 @@ export default async function FichaAsociacionPage({ params }: Props) {
             </p>
             {a.temas.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
+                {/* Cada tema lleva a las demás asociaciones de ese tema (y, para
+                    Google, enlaza las páginas por tema). */}
                 {a.temas.map((t) => (
-                  <span key={t.slug} className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">
+                  <Link
+                    key={t.slug}
+                    href={rutaSeo({ tema: t.slug })}
+                    className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-muted"
+                  >
                     #{t.label}
-                  </span>
+                  </Link>
                 ))}
               </div>
             )}
 
-            {/* Seguir, escribir y su web. Una asociación no se sigue ni se escribe a sí misma. */}
-            {!esAsociacion && (
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div>
-                  <BotonSeguir slug={a.slug} siguiendo={siguiendo} conSesion={Boolean(user)} />
-                </div>
-                <div>
-                  {contacto ? (
+            {/* Seguir, escribir, su web, colaborar y compartir. Una asociación
+                no se sigue ni se escribe a sí misma; compartir, sí. */}
+            {(() => {
+              const botones = [
+                !esAsociacion && (
+                  <BotonSeguir key="seguir" slug={a.slug} siguiendo={siguiendo} conSesion={Boolean(user)} />
+                ),
+                !esAsociacion &&
+                  (contacto ? (
                     <ContactButton
+                      key="escribir"
                       otraId={contacto.orgId}
                       alreadySent={Boolean(contacto.conexionId)}
                       connectionId={contacto.conexionId}
@@ -130,30 +145,91 @@ export default async function FichaAsociacionPage({ params }: Props) {
                     />
                   ) : (
                     <Link
+                      key="escribir"
                       href={`/auth/login?next=/asociaciones/${a.slug}`}
                       className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'w-full')}
                     >
                       Escribir
                     </Link>
-                  )}
-                </div>
-                {a.web && (
+                  )),
+                a.url_colabora && (
                   <a
-                    href={a.web}
+                    key="colabora"
+                    href={`/asociaciones/${a.slug}/ir?a=colabora`}
                     target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'col-span-2 w-full gap-1.5 sm:col-span-1')}
+                    rel="noopener noreferrer nofollow"
+                    className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'w-full gap-1.5')}
+                  >
+                    <HandHeart className="size-4" /> Colabora
+                  </a>
+                ),
+                a.web && (
+                  <a
+                    key="web"
+                    href={`/asociaciones/${a.slug}/ir?a=web`}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'w-full gap-1.5')}
                   >
                     <Globe className="size-4" /> Visitar web
                   </a>
-                )}
-              </div>
-            )}
+                ),
+                <BotonCompartir
+                  key="compartir"
+                  url={`${URL_SITIO}/asociaciones/${a.slug}`}
+                  titulo={`${a.nombre} en metoo`}
+                  texto={`${a.nombre} acompaña en metoo`}
+                  className="w-full"
+                />,
+              ].filter(Boolean)
+              return (
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {botones.map((b, i) => (
+                    <div key={i} className={i === botones.length - 1 && botones.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : undefined}>
+                      {b}
+                    </div>
+                  ))}
+                </div>
+              )
+            })()}
             {!esAsociacion && (
-              <p className="mt-2 text-xs text-muted-foreground">Le escribes con tu alias, sin dar tu nombre ni tu correo.</p>
+              <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {a.respuesta && (
+                  <p className="flex items-center gap-1">
+                    <Clock className="size-3.5" /> {RESPUESTAS[a.respuesta]}.
+                  </p>
+                )}
+                <p>Le escribes con tu alias, sin dar tu nombre ni tu correo.</p>
+              </div>
             )}
           </div>
         </section>
+
+        {a.busca_voluntarios && (
+          <p className="flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+            <HandHeart className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>
+              <strong>Buscan voluntarios.</strong> Si viviste algo de esto y quieres acompañar,{' '}
+              {a.url_colabora ? (
+                <a href={`/asociaciones/${a.slug}/ir?a=colabora`} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+                  mira cómo colaborar
+                </a>
+              ) : (
+                'escríbeles'
+              )}
+              .
+            </span>
+          </p>
+        )}
+
+        {a.fijada && (
+          <section>
+            <TituloSeccion>
+              <Pin /> Destacado
+            </TituloSeccion>
+            <Publicacion p={a.fijada} />
+          </section>
+        )}
 
         <section>
           <TituloSeccion>
@@ -203,9 +279,8 @@ export default async function FichaAsociacionPage({ params }: Props) {
             </TituloSeccion>
             <ul className="space-y-3">
               {publicaciones.map((p) => (
-                <li key={p.id} className="rounded-xl border border-border p-4">
-                  {p.created_at && <p className="mb-1 text-xs text-muted-foreground">{fecha(p.created_at)}</p>}
-                  <p className="whitespace-pre-line text-sm leading-relaxed">{p.content}</p>
+                <li key={p.id}>
+                  <Publicacion p={p} />
                 </li>
               ))}
             </ul>
@@ -294,5 +369,23 @@ export default async function FichaAsociacionPage({ params }: Props) {
         </p>
       </Pagina>
     </MarcoPublico>
+  )
+}
+
+/** Una publicación de la asociación: fecha, texto con enlaces y su imagen. */
+function Publicacion({ p }: { p: { content: string; created_at: string | null; imagen_url: string | null } }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border">
+      <div className="p-4">
+        {p.created_at && <p className="mb-1 text-xs text-muted-foreground">{fecha(p.created_at)}</p>}
+        <p className="whitespace-pre-line break-words text-sm leading-relaxed">
+          <TextoConEnlaces texto={p.content} />
+        </p>
+      </div>
+      {p.imagen_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={p.imagen_url} alt="" loading="lazy" className="max-h-96 w-full border-t border-border object-cover" />
+      )}
+    </div>
   )
 }

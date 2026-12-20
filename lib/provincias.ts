@@ -3,6 +3,8 @@
  * todo lo que se añade a las fichas). Es dónde está la entidad, no ninguna
  * persona: no toca el anonimato de nadie.
  */
+import { toSlug } from '@/lib/slug'
+
 export const PROVINCIAS = [
   'A Coruña', 'Álava', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Barcelona', 'Bizkaia',
   'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ceuta', 'Ciudad Real', 'Córdoba', 'Cuenca', 'Gipuzkoa',
@@ -26,4 +28,13 @@ export function provinciaValida(valor: unknown): string | null {
 
 export function modalidadValida(valor: unknown): Modalidad | null {
   return typeof valor === 'string' && valor in MODALIDADES ? (valor as Modalidad) : null
+}
+
+/** «A Coruña» → «a-coruna»: para las páginas por provincia. */
+export function slugProvincia(provincia: string): string {
+  return toSlug(provincia)
+}
+
+export function provinciaDeSlug(slug: string): string | null {
+  return PROVINCIAS.find((p) => toSlug(p) === slug) ?? null
 }

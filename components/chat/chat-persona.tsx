@@ -41,6 +41,7 @@ export function ChatPersona({
   soyQuienResponde,
   asociacion = null,
   enlaceOtra,
+  respuestasGuardadas = [],
 }: {
   conexionId: string
   mensajes: MensajeChat[]
@@ -58,6 +59,8 @@ export function ChatPersona({
   asociacion?: 'soy' | 'otra' | null
   /** Adónde lleva el nombre de la otra parte (por defecto, su perfil). */
   enlaceOtra?: string
+  /** Si soy la asociación: mis respuestas guardadas (salen siempre, no solo al empezar). */
+  respuestasGuardadas?: string[]
 }) {
   // Responder acepta la solicitud: se ve al momento, sin esperar al servidor.
   // Lo que diga el servidor manda en cuanto deja de estar pendiente.
@@ -131,7 +134,10 @@ export function ChatPersona({
         }}
         // El chat vacío es justo cuando sirven: antes de la primera frase.
         vacio={<PautasChat rol={rol} />}
-        sugerencias={{
+        sugerencias={
+          asociacion === 'soy' && respuestasGuardadas.length > 0
+            ? { titulo: 'Vuestras respuestas guardadas:', frases: respuestasGuardadas, siempre: true }
+            : {
           titulo: soyQuienResponde ? 'Para contestar, si te ayuda:' : 'Para empezar, si te ayuda:',
           frases:
             asociacion === 'soy'
@@ -145,7 +151,8 @@ export function ChatPersona({
             : soyVoluntario
               ? FRASES_APERTURA_VOLUNTARIO
               : FRASES_APERTURA,
-        }}
+              }
+        }
         cerrada={
           otraSeFue ? (
             <>

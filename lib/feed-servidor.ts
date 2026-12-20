@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { PostFeed } from '@/lib/feed'
 
 const SELECT_POST =
-  'id, content, created_at, author_id, author:author_id(alias), post_hashtags(hashtag:hashtag_id(id, slug, label)), post_reactions(profile_id)'
+  'id, content, created_at, imagen_url, author_id, author:author_id(alias), post_hashtags(hashtag:hashtag_id(id, slug, label)), post_reactions(profile_id)'
 
 /**
  * Una página del feed, la misma consulta para la primera carga y para «Ver

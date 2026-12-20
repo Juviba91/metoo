@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { URL_SITIO } from '@/lib/sitio'
+import { rutasSeo } from '@/lib/asociaciones-seo'
 
 /**
  * Lo que se ofrece a los buscadores.
@@ -13,6 +14,7 @@ import { URL_SITIO } from '@/lib/sitio'
  *
  * Las fichas de las asociaciones sí van: son entidades, no personas, y que se
  * encuentren es justo lo que buscan. Se leen sin sesión, por la vista pública.
+ * También las páginas por tema y provincia que tienen alguna asociación.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fichas = await fichasDeAsociaciones()
@@ -40,12 +42,20 @@ async function fichasDeAsociaciones(): Promise<MetadataRoute.Sitemap> {
   try {
     const { data } = await createClient(url, clave, { auth: { persistSession: false } })
       .from('asociaciones_publicas')
-      .select('slug')
-    return ((data ?? []) as { slug: string }[]).map((a) => ({
-      url: `${URL_SITIO}/asociaciones/${a.slug}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    }))
+      .select('slug, temas, provincia')
+    const filas = (data ?? []) as unknown as { slug: string; temas: { slug: string; label: string }[]; provincia: string | null }[]
+    return [
+      ...filas.map((a) => ({
+        url: `${URL_SITIO}/asociaciones/${a.slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      })),
+      ...rutasSeo(filas.map((a) => ({ temas: a.temas ?? [], provincia: a.provincia }))).map((ruta) => ({
+        url: `${URL_SITIO}${ruta}`,
+        changeFrequency: 'weekly' as const,
+        priority: 0.6,
+      })),
+    ]
   } catch {
     return []
   }

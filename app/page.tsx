@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { TemasConVoluntarios } from '@/components/temas-con-voluntarios'
+import { AsociacionesEnMetoo } from '@/components/asociaciones-en-metoo'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ArrowRight, BookOpen, Heart } from 'lucide-react'
@@ -107,6 +108,8 @@ export default function Page() {
       </section>
 
       <TemasConVoluntarios />
+
+      <AsociacionesEnMetoo />
 
       {/* How it works */}
       <section className="bg-muted/40 py-14 sm:py-20">

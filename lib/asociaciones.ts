@@ -12,7 +12,7 @@ import { toSlug } from '@/lib/slug'
 export const LIMITES_ASOCIACION = { nombre: 80, nombreLegal: 200, descripcion: 600, temas: 5 } as const
 
 /** Rutas fijas bajo /asociaciones: ninguna ficha puede llamarse así. */
-const RESERVADOS = new Set(['alta'])
+const RESERVADOS = new Set(['alta', 'tema', 'provincia'])
 
 function texto(v: unknown): string {
   return typeof v === 'string' ? v.trim() : ''
@@ -164,6 +164,43 @@ export type AsociacionPublica = {
   provincia: string | null
   modalidad: 'presencial' | 'online' | 'ambas' | null
   seguidores: number
+  busca_voluntarios: boolean
+  url_colabora: string | null
+  respuesta: Respuesta | null
+  fijada: { id: string; content: string; imagen_url: string | null; created_at: string } | null
+}
+
+/** Cuánto tarda en responder: de opción cerrada, la elige la asociación. */
+export type Respuesta = 'mismo_dia' | 'dias' | 'semana'
+
+export const RESPUESTAS: Record<Respuesta, string> = {
+  mismo_dia: 'Suele responder en el día',
+  dias: 'Suele responder en 1–2 días',
+  semana: 'Suele responder en una semana',
+}
+
+export function respuestaValida(valor: unknown): Respuesta | null {
+  return typeof valor === 'string' && valor in RESPUESTAS ? (valor as Respuesta) : null
+}
+
+/** Hasta 3 respuestas guardadas, de hasta 500 letras; las vacías no cuentan. */
+export const MAX_RESPUESTAS_GUARDADAS = 3
+
+/** El enlace para colaborar (hazte socio, dona…): opcional y siempre https. */
+export function validarUrlColabora(valor: unknown): Resultado<string | null> {
+  const r = validarWeb(texto(valor).replace(/^http:\/\//i, 'https://'))
+  if (!r.ok) return { ok: false, error: 'Revisa el enlace para colaborar (p. ej. https://miasociacion.org/socios).' }
+  if (r.valor && r.valor.length > 300) return { ok: false, error: 'El enlace es demasiado largo.' }
+  return r
+}
+
+export function validarRespuestasGuardadas(lista: unknown): Resultado<string[]> {
+  const textos = (Array.isArray(lista) ? lista : [])
+    .map((t) => (typeof t === 'string' ? t.trim() : ''))
+    .filter(Boolean)
+  if (textos.length > MAX_RESPUESTAS_GUARDADAS) return { ok: false, error: `Como mucho ${MAX_RESPUESTAS_GUARDADAS} respuestas.` }
+  if (textos.some((t) => t.length > 500)) return { ok: false, error: 'Cada respuesta, hasta 500 letras.' }
+  return { ok: true, valor: textos }
 }
 
 /** «siette.org» en vez de «https://www.siette.org/»: lo que se lee en una ficha. */

@@ -8,6 +8,8 @@ import { MensajeError } from '@/components/ui/mensaje-error'
 import { asociacionAprobada } from '@/lib/asociaciones-servidor'
 import { fecha } from '@/lib/fechas'
 import { nombreMes, periodoPorDefecto, totales, type Informe } from '@/lib/informe'
+import type { CifrasFicha } from '@/lib/cifras-ficha'
+import { TablaCifrasFicha } from '@/components/cifras-ficha'
 
 export const metadata: Metadata = { title: 'Informe de actividad', robots: { index: false, follow: false } }
 
@@ -32,7 +34,12 @@ export default async function InformePage({ searchParams }: Props) {
   const hasta = q.hasta && FECHA.test(q.hasta) ? q.hasta : defecto.hasta
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('informe_asociacion', { p_org: asociacion.id, p_desde: desde, p_hasta: hasta })
+  const [{ data, error }, { data: cifrasData }] = await Promise.all([
+    supabase.rpc('informe_asociacion', { p_org: asociacion.id, p_desde: desde, p_hasta: hasta }),
+    // La ficha pública en el mismo periodo. Si falla, el informe sale sin este bloque.
+    supabase.rpc('cifras_ficha', { p_desde: desde, p_hasta: hasta }),
+  ])
+  const cifras = cifrasData as unknown as CifrasFicha | null
   const informe = data as unknown as Informe | null
   const t = informe ? totales(informe.meses) : null
 
@@ -103,6 +110,13 @@ export default async function InformePage({ searchParams }: Props) {
                 </table>
               </div>
             </section>
+
+            {cifras && (
+              <section>
+                <TituloSeccion descripcion="Visitas y clics se cuentan desde diciembre de 2026.">Vuestra ficha pública</TituloSeccion>
+                <TablaCifrasFicha cifras={cifras} />
+              </section>
+            )}
 
             {informe.por_tema.length > 0 && (
               <section>
