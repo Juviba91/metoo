@@ -160,6 +160,10 @@ export type AsociacionPublica = {
   grupos: { id: string; nombre: string; descripcion: string | null; tema: string; miembros: number }[]
   recursos: Recurso[]
   encuentros: { id: string; titulo: string; empieza_en: string; modalidad: 'presencial' | 'online'; plazas: number | null; apuntados: number }[]
+  logo_url: string | null
+  provincia: string | null
+  modalidad: 'presencial' | 'online' | 'ambas' | null
+  seguidores: number
 }
 
 /** «siette.org» en vez de «https://www.siette.org/»: lo que se lee en una ficha. */

@@ -139,6 +139,10 @@ describe('asociacionesDeMisTemas', () => {
   const a = (nombre: string, temas: string[], grupos = 0): AsociacionPublica => ({
     slug: nombre.toLowerCase(),
     nombre,
+    logo_url: null,
+    provincia: null,
+    modalidad: null,
+    seguidores: 0,
     nombre_legal: null,
     cif: null,
     web: null,

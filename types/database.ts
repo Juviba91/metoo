@@ -47,11 +47,23 @@ export type Database = {
           email_contacto: string | null
           descripcion: string | null
           solicitada_en: string
+          logo_url: string | null
+          provincia: string | null
+          modalidad: string | null
         }
         Insert: { profile_id: string; nombre: string; verificada_en?: string | null; estado?: string; slug?: string | null }
         Update: { nombre?: string; estado?: string }
         Relationships: [
           { foreignKeyName: 'organizaciones_profile_id_fkey'; columns: ['profile_id']; isOneToOne: true; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ]
+      }
+      asociacion_seguidores: {
+        Row: { organizacion_id: string; profile_id: string; creado_en: string }
+        Insert: { organizacion_id: string; profile_id: string; creado_en?: string }
+        Update: Record<string, never>
+        Relationships: [
+          { foreignKeyName: 'asociacion_seguidores_organizacion_id_fkey'; columns: ['organizacion_id']; isOneToOne: false; referencedRelation: 'organizaciones'; referencedColumns: ['profile_id'] },
+          { foreignKeyName: 'asociacion_seguidores_profile_id_fkey'; columns: ['profile_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
         ]
       }
       organizacion_temas: {
@@ -885,6 +897,10 @@ export type Database = {
           grupos: Json
           recursos: Json
           encuentros: Json
+          logo_url: string | null
+          provincia: string | null
+          modalidad: string | null
+          seguidores: number
         }
         Relationships: []
       }
@@ -1009,9 +1025,17 @@ export type Database = {
         Returns: string
       }
       actualizar_asociacion: {
-        Args: { p_web: string | null; p_email: string; p_descripcion: string | null; p_temas: string[] }
+        Args: {
+          p_web: string | null
+          p_email: string
+          p_descripcion: string | null
+          p_temas: string[]
+          p_provincia?: string | null
+          p_modalidad?: string | null
+        }
         Returns: undefined
       }
+      poner_logo_asociacion: { Args: { p_url: string | null }; Returns: undefined }
       revisar_asociacion: { Args: { p_org: string; p_aprobar: boolean }; Returns: undefined }
       actualizar_grupo: {
         Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }

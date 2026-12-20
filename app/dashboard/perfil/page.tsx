@@ -14,7 +14,7 @@ import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionPublica } from '@/lib/asociaciones-publicas'
-import { EditarFicha, EditarRecursos } from '@/app/dashboard/asociacion/panel'
+import { EditarFicha, EditarLogo, EditarRecursos } from '@/app/dashboard/asociacion/panel'
 
 export const metadata: Metadata = { title: 'Perfil' }
 
@@ -52,7 +52,7 @@ export default async function PerfilPage() {
     const [{ data: temasOrg }, { data: todosTemas }, { data: ficha }, publica] = await Promise.all([
       supabase.from('organizacion_temas').select('hashtag_id, hashtags(id, label)').eq('organizacion_id', user.id),
       supabase.from('hashtags').select('id, label').order('label'),
-      supabase.from('organizaciones').select('web, email_contacto, descripcion').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('organizaciones').select('web, email_contacto, descripcion, logo_url, provincia, modalidad').eq('profile_id', user.id).maybeSingle(),
       org.estado === 'aprobada' && org.slug ? asociacionPublica(org.slug) : Promise.resolve(null),
     ])
     const filasTemas = (temasOrg ?? []) as unknown as { hashtag_id: string; hashtags: { id: string; label: string } | null }[]
@@ -93,6 +93,9 @@ export default async function PerfilPage() {
               <TituloSeccion descripcion="Lo que se ve en vuestra página pública. El nombre y el CIF no se cambian desde aquí: escríbenos si hace falta.">
                 <Pencil /> Editar la ficha
               </TituloSeccion>
+              <div className="mb-4">
+                <EditarLogo nombre={org.nombre} url={ficha?.logo_url ?? null} />
+              </div>
               <EditarFicha
                 temas={(todosTemas ?? []) as { id: string; label: string }[]}
                 inicial={{
@@ -100,6 +103,8 @@ export default async function PerfilPage() {
                   email: ficha?.email_contacto ?? '',
                   descripcion: ficha?.descripcion ?? '',
                   temas: filasTemas.map((t) => t.hashtag_id),
+                  provincia: ficha?.provincia ?? '',
+                  modalidad: ficha?.modalidad ?? '',
                 }}
               />
             </section>

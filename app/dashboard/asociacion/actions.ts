@@ -7,6 +7,9 @@ import { validarAlta, validarFicha, validarRecursos } from '@/lib/asociaciones'
 import { VERSION_TEXTOS_LEGALES } from '@/lib/legal'
 import { mensajeDe, type ResultadoAccion } from '@/lib/acciones'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { modalidadValida, provinciaValida } from '@/lib/provincias'
+import { randomUUID } from 'node:crypto'
 
 /**
  * Todo con la sesión de la persona: las funciones de la base (migración
@@ -66,7 +69,14 @@ export async function altaAsociacion(datos: {
   redirect('/dashboard/asociacion')
 }
 
-export async function actualizarFicha(datos: { web: string; email: string; descripcion: string; temas: string[] }): Promise<ResultadoAccion> {
+export async function actualizarFicha(datos: {
+  web: string
+  email: string
+  descripcion: string
+  temas: string[]
+  provincia?: string
+  modalidad?: string
+}): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -79,6 +89,9 @@ export async function actualizarFicha(datos: { web: string; email: string; descr
     p_email: v.valor.email,
     p_descripcion: v.valor.descripcion,
     p_temas: v.valor.temas,
+    // De opción cerrada: lo que no está en la lista se guarda vacío.
+    p_provincia: provinciaValida(datos.provincia),
+    p_modalidad: modalidadValida(datos.modalidad),
   })
   if (error) {
     console.error('actualizar_asociacion failed:', error)
@@ -102,4 +115,74 @@ export async function guardarRecursos(lista: { titulo: string; url: string }[]):
   }
   rutas((await miAsociacion(user.id))?.slug)
   return { success: true }
+}
+
+// ─── el logo ──────────────────────────────────────────────────────────────
+
+const LOGOS = 'logos'
+const TIPOS_LOGO: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+const MAX_LOGO = 1024 * 1024
+
+/**
+ * Sube el logo de la asociación. El archivo lo sube el servidor con la clave
+ * de servicio (el bucket no tiene políticas de escritura) y SOLO después de
+ * comprobar que esta cuenta es una asociación; la URL la guarda la base, que
+ * vuelve a comprobarlo y solo acepta una de su carpeta. Los logos anteriores
+ * se borran: queda uno.
+ */
+export async function subirLogo(formData: FormData): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const org = await miAsociacion(user.id)
+  if (!org || (org.estado !== 'pendiente' && org.estado !== 'aprobada')) return { error: 'Solo la cuenta de una asociación puede poner logo.' }
+
+  const archivo = formData.get('logo')
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: 'Elige una imagen.' }
+  const ext = TIPOS_LOGO[archivo.type]
+  if (!ext) return { error: 'El logo tiene que ser PNG, JPG o WebP.' }
+  if (archivo.size > MAX_LOGO) return { error: 'El logo pesa demasiado (máximo 1 MB).' }
+
+  const admin = createAdminClient()
+  const ruta = `${user.id}/${randomUUID()}.${ext}`
+  const { error: subida } = await admin.storage
+    .from(LOGOS)
+    .upload(ruta, Buffer.from(await archivo.arrayBuffer()), { contentType: archivo.type, upsert: false })
+  if (subida) {
+    console.error('subirLogo upload failed:', subida)
+    return { error: 'No se pudo subir el logo.' }
+  }
+  const url = admin.storage.from(LOGOS).getPublicUrl(ruta).data.publicUrl
+
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('poner_logo_asociacion', { p_url: url })
+  if (error) {
+    console.error('poner_logo_asociacion failed:', error)
+    await admin.storage.from(LOGOS).remove([ruta])
+    return { error: mensajeDe(error, 'No se pudo guardar el logo.') }
+  }
+
+  await borrarLogosMenos(user.id, ruta)
+  rutas(org.slug)
+  return { success: true }
+}
+
+export async function quitarLogo(): Promise<ResultadoAccion> {
+  const user = await getUser()
+  if (!user) return { error: 'No autenticado' }
+  const org = await miAsociacion(user.id)
+  if (!org) return { error: 'Solo la cuenta de una asociación puede quitar su logo.' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('poner_logo_asociacion', { p_url: null })
+  if (error) return { error: mensajeDe(error, 'No se pudo quitar el logo.') }
+  await borrarLogosMenos(user.id, null)
+  rutas(org.slug)
+  return { success: true }
+}
+
+/** Borra los logos de la carpeta de la asociación salvo `queda`. */
+async function borrarLogosMenos(orgId: string, queda: string | null) {
+  const admin = createAdminClient()
+  const { data } = await admin.storage.from(LOGOS).list(orgId)
+  const sobran = (data ?? []).map((f) => `${orgId}/${f.name}`).filter((r) => r !== queda)
+  if (sobran.length) await admin.storage.from(LOGOS).remove(sobran)
 }
