@@ -274,6 +274,28 @@ describe('requestConnection: cada cual solo escribe del lado que le toca', () =>
     })
   })
 
+  it('cualquiera puede escribir a una asociación aprobada, aunque solo acompañe y ella no esté «disponible»', async () => {
+    const mock = setup({
+      user: { id: 'vol-1' },
+      responses: {
+        'profiles.select': { data: [ELLA_ACOMPANA, { ...ficha('org-1', 'volunteer'), is_active: false }] },
+        // Primero: ¿el destino es una asociación aprobada? Después: ¿lo soy yo?
+        'organizaciones.select': [{ data: { profile_id: 'org-1' } }, { data: null }],
+        'connections.select': { data: null },
+        'connections.insert': { data: { id: 'conn-org' } },
+      },
+    })
+
+    const res = await requestConnection('org-1')
+
+    expect(res).toEqual({ success: true, connectionId: 'conn-org' })
+    expect(mock.payloadOf('connections', 'insert')).toMatchObject({
+      seeker_id: 'vol-1',
+      volunteer_id: 'org-1',
+      abre_voluntario: false,
+    })
+  })
+
   it('una asociación no abre chats privados: habla en sus grupos', async () => {
     const mock = setup({
       user: { id: 'vol-1' },

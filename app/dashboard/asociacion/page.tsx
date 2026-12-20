@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, HeartHandshake, Megaphone, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, HeartHandshake, Megaphone, MessageCircle, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -29,7 +29,7 @@ export default async function AsociacionPage() {
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }] = await Promise.all([
+  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }, { data: mensajes }] = await Promise.all([
     supabase
       .from('organizaciones')
       .select('nombre, nombre_legal, cif, slug, estado')
@@ -41,6 +41,14 @@ export default async function AsociacionPage() {
     // Para una asociación, `personas` son las que buscan apoyo en cada tema
     // (las del lado contrario al suyo): solo la cifra, nunca quiénes.
     supabase.rpc('temas_con_actividad'),
+    // Las personas que han escrito a la asociación (siempre las abre la persona).
+    supabase
+      .from('connections')
+      .select('id, status, seeker:seeker_id(alias, deleted_at)')
+      .eq('volunteer_id', user.id)
+      .neq('status', 'rejected')
+      .order('created_at', { ascending: false })
+      .limit(5),
   ])
 
   if (!org) redirect('/dashboard')
@@ -66,6 +74,37 @@ export default async function AsociacionPage() {
         </CabeceraPagina>
 
         <Estado estado={estado} />
+
+        {aprobada && (
+          <section>
+            <TituloSeccion
+              descripcion="Personas que os han escrito desde vuestra ficha. Os ven con el nombre de la asociación; vosotros a ellas, con su alias. Al contestar se abre la conversación."
+              accion={
+                <Link href="/dashboard/chats" prefetch className="text-sm text-muted-foreground underline hover:text-foreground">
+                  Ver todos
+                </Link>
+              }
+            >
+              <MessageCircle /> Mensajes
+            </TituloSeccion>
+            {(mensajes ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Todavía no os ha escrito nadie.</p>
+            ) : (
+              <ul className="divide-y divide-border rounded-xl border border-border">
+                {((mensajes ?? []) as unknown as { id: string; status: string; seeker: { alias: string; deleted_at: string | null } | null }[]).map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/dashboard/chat/${m.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted/40">
+                      <span className="font-medium">{m.seeker?.deleted_at ? 'Cuenta eliminada' : (m.seeker?.alias ?? 'Alguien')}</span>
+                      <span className={m.status === 'pending' ? 'font-medium text-primary' : 'text-muted-foreground'}>
+                        {m.status === 'pending' ? 'Sin contestar' : 'Abierta'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {aprobada && demanda.length > 0 && (
           <section>
