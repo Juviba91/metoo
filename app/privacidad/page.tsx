@@ -171,7 +171,9 @@ export default function PrivacidadPage() {
               <li>
                 <strong className="text-foreground">Si te apuntas a un encuentro</strong>: que vas.
                 Lo ven la asociación y las demás personas apuntadas (con tu alias). La dirección o el
-                enlace solo se enseña a quien se apunta. La víspera te mandamos un recordatorio por
+                enlace solo se enseña a quien se apunta. Si está lleno y te apuntas a la lista de
+                espera, guardamos tu puesto (solo lo ves tú) y, si se libera una plaza, te apuntamos y te
+                avisamos por correo. La víspera te mandamos un recordatorio por
                 correo (salvo que tengas los avisos por correo desactivados en Ajustes). Se borra al
                 quitarte o al darte de baja.
               </li>

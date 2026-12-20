@@ -8,7 +8,7 @@ import { Pagina, CabeceraPagina, TituloSeccion, Volver } from '@/components/pagi
 import { Aviso } from '@/components/ui/aviso'
 import { cuandoEs } from '@/lib/fechas'
 import { MODALIDAD, textoPlazas, yaEmpezo } from '@/lib/encuentros'
-import { Apuntarse, CancelarEncuentro, Desapuntarse } from './encuentro-cliente'
+import { Apuntarse, CancelarEncuentro, Desapuntarse, EnEspera } from './encuentro-cliente'
 
 export const metadata: Metadata = { title: 'Encuentro' }
 
@@ -23,7 +23,11 @@ export default async function EncuentroPage({ params }: { params: Promise<{ id: 
   if (!user) redirect(`/auth/login?next=/dashboard/encuentros/${id}`)
 
   const supabase = await createClient()
-  const { data } = await supabase.rpc('ficha_encuentro', { p_encuentro: id })
+  const [{ data }, { data: puesto }] = await Promise.all([
+    supabase.rpc('ficha_encuentro', { p_encuentro: id }),
+    // Mi puesto en la lista de espera, si estoy. Si la función aún no existe, null.
+    supabase.rpc('mi_puesto_espera', { p_encuentro: id }),
+  ])
   const e = (data ?? [])[0]
   if (!e) notFound()
 
@@ -89,7 +93,16 @@ export default async function EncuentroPage({ params }: { params: Promise<{ id: 
 
         {e.descripcion && <p className="whitespace-pre-line leading-relaxed">{e.descripcion}</p>}
 
-        {!e.cancelado && !pasado && !e.soy_dueno && (e.me_apunte ? <Desapuntarse id={e.id} /> : <Apuntarse id={e.id} lleno={lleno} />)}
+        {!e.cancelado &&
+          !pasado &&
+          !e.soy_dueno &&
+          (e.me_apunte ? (
+            <Desapuntarse id={e.id} />
+          ) : puesto ? (
+            <EnEspera id={e.id} puesto={puesto} />
+          ) : (
+            <Apuntarse id={e.id} lleno={lleno} />
+          ))}
 
         {e.asistentes && (
           <section>

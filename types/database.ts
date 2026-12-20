@@ -919,6 +919,7 @@ export type Database = {
           url_colabora: string | null
           respuesta: string | null
           fijada: Json | null
+          respuesta_calculada: string | null
         }
         Relationships: []
       }
@@ -1062,6 +1063,9 @@ export type Database = {
       contar_visita_asociacion: { Args: { p_slug: string; p_tipo: string }; Returns: undefined }
       cifras_ficha: { Args: { p_desde: string; p_hasta: string }; Returns: Json }
       guardar_respuestas: { Args: { p_textos: string[] }; Returns: undefined }
+      apuntarse_espera: { Args: { p_encuentro: string }; Returns: undefined }
+      salir_espera: { Args: { p_encuentro: string }; Returns: undefined }
+      mi_puesto_espera: { Args: { p_encuentro: string }; Returns: number | null }
       revisar_asociacion: { Args: { p_org: string; p_aprobar: boolean }; Returns: undefined }
       actualizar_grupo: {
         Args: { p_grupo: string; p_nombre: string; p_descripcion: string | null; p_abierto: boolean }

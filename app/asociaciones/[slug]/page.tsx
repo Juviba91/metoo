@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { cuandoEs, fecha } from '@/lib/fechas'
 import { MODALIDAD, textoPlazas } from '@/lib/encuentros'
 import { URL_SITIO } from '@/lib/sitio'
-import { RESPUESTAS, recursoLegible, webLegible } from '@/lib/asociaciones'
+import { recursoLegible, textoRespuesta, webLegible } from '@/lib/asociaciones'
 import { BotonCompartir } from '@/components/boton-compartir'
 import { ContarVisita } from '@/components/contar-visita'
 import { TextoConEnlaces } from '@/components/texto-con-enlaces'
@@ -194,9 +194,9 @@ export default async function FichaAsociacionPage({ params }: Props) {
             })()}
             {!esAsociacion && (
               <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-                {a.respuesta && (
+                {textoRespuesta(a) && (
                   <p className="flex items-center gap-1">
-                    <Clock className="size-3.5" /> {RESPUESTAS[a.respuesta]}.
+                    <Clock className="size-3.5" /> {textoRespuesta(a)}.
                   </p>
                 )}
                 <p>Le escribes con tu alias, sin dar tu nombre ni tu correo.</p>
