@@ -46,7 +46,7 @@ export default async function ConsentimientoPage({
       <Pagina ancho="estrecho" abajo="nada">
         <CabeceraPagina titulo="Antes de seguir" siempreVisible>
           Han cambiado los textos legales y necesitamos que los aceptes de nuevo
-          {nuncaDioElDeSalud && ', y que nos des por separado el permiso para tratar lo que cuentas sobre tu salud'}
+          {nuncaDioElDeSalud && ', y que nos des por separado el permiso para tratar la información sensible que cuentas'}
           . Seguir usando la app sin más no vale: tiene que ser un sí expreso.
         </CabeceraPagina>
 
@@ -69,7 +69,7 @@ export default async function ConsentimientoPage({
               Te pedimos que confirmes con una casilla que tienes 16 años o más.
             </li>
             <li>
-              El permiso para tratar datos de salud va en su propia casilla, aparte de los
+              El permiso para tratar información sensible va en su propia casilla, aparte de los
               textos.
             </li>
             <li>
