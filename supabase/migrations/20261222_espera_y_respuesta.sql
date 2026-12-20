@@ -196,7 +196,11 @@ AS $$
     FROM horas
 $$;
 
-REVOKE ALL ON FUNCTION public.respuesta_calculada(uuid) FROM PUBLIC, anon, authenticated;
+-- La vista pública la llama en nombre de quien la lee: sin este permiso la vista
+-- entera falla (y con ella el directorio, la portada y Inicio). Solo devuelve un
+-- tramo de tiempo de respuesta, que ya sale en la ficha.
+REVOKE ALL ON FUNCTION public.respuesta_calculada(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.respuesta_calculada(uuid) TO anon, authenticated;
 
 CREATE OR REPLACE VIEW public.asociaciones_publicas AS
 SELECT

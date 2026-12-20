@@ -2,12 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, MessageCircle, Rss, User } from 'lucide-react'
+import { Home, MessageCircle, Newspaper, User } from 'lucide-react'
 
 const items = [
   { href: '/dashboard', label: 'Inicio', icon: Home },
   { href: '/dashboard/chats', label: 'Chats', icon: MessageCircle },
-  { href: '/feed', label: 'Feed', icon: Rss },
+  { href: '/feed', label: 'Feed', icon: Newspaper },
   { href: '/dashboard/perfil', label: 'Perfil', icon: User },
 ]
 

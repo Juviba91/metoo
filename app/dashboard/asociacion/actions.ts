@@ -27,6 +27,9 @@ function rutas(slug?: string | null) {
   revalidatePath('/dashboard/perfil')
   revalidatePath('/dashboard/grupos')
   revalidatePath('/asociaciones')
+  // La portada es estática (se regenera cada hora): sin esto, un logo nuevo o
+  // un cambio de nombre tardaba hasta una hora en verse.
+  revalidatePath('/')
   if (slug) revalidatePath(`/asociaciones/${slug}`)
 }
 
