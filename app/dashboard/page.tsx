@@ -90,6 +90,7 @@ export default async function DashboardPage({
     { data: misAvisos },
     { data: guiaLeida },
     esAsociacion,
+    todasAsociaciones,
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -149,6 +150,9 @@ export default async function DashboardPage({
     // alta, ficha, equipo y grupos). Si la migración no está, `data` es null y
     // no cambia nada.
     miAsociacion(user.id),
+    // Para enseñar asociaciones a todo el mundo (no solo a quien busca): va en la
+    // misma tanda, sin añadir una ida y vuelta.
+    asociacionesPublicas(),
   ])
 
   if (!profile) redirect('/onboarding')
@@ -192,8 +196,11 @@ export default async function DashboardPage({
         .map((t) => t.hashtags?.slug)
         .filter((slug): slug is string => Boolean(slug))
     : []
-  const todasAsociaciones = temasQueBusco.length ? await asociacionesPublicas() : []
-  const asociacionesMias = asociacionesDeMisTemas(todasAsociaciones, temasQueBusco)
+  // Las de mis temas si las hay; si no (otro tema, o quien solo acompaña), unas
+  // pocas de las que hay, para que cualquiera pueda ver quién está en metoo.
+  const asociacionesMias = temasQueBusco.length ? asociacionesDeMisTemas(todasAsociaciones, temasQueBusco) : []
+  const asociacionesDeTusTemas = asociacionesMias.length > 0
+  const asociacionesAMostrar = asociacionesDeTusTemas ? asociacionesMias : todasAsociaciones.slice(0, 3)
 
   // La guía de cómo acompañar, mientras no se haya leído. Si la columna aún no
   // existe, `guiaLeida` es null y no se enseña: mejor eso que insistir.
@@ -441,10 +448,11 @@ export default async function DashboardPage({
                   allHashtags={allHashtags ?? []}
                   initialHashtag={temaInicial ?? null}
                 />
-                {lado === 'seeker' && <AsociacionesDeTusTemas asociaciones={asociacionesMias} />}
               </div>
             )
           })}
+
+        <AsociacionesDeTusTemas asociaciones={asociacionesAMostrar} deTusTemas={asociacionesDeTusTemas} />
 
         {/* Guías por tema.
             A todo el mundo, y no solo a los voluntarios: para quien busca
