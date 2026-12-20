@@ -134,6 +134,30 @@ export async function avisarGrupo(grupoId: string, deId: string): Promise<void> 
 }
 
 /**
+ * Una asociación ha publicado: se avisa a quien la sigue. Solo su nombre, nunca
+ * el texto; la misma etiqueta por asociación hace que varias seguidas se
+ * sustituyan.
+ */
+export async function avisarSeguidores(orgId: string, nombre: string): Promise<void> {
+  if (!configurar()) return
+  const { data: seguidores } = await createAdminClient()
+    .from('asociacion_seguidores')
+    .select('profile_id')
+    .eq('organizacion_id', orgId)
+    .limit(MAX_AVISADOS_GRUPO)
+  await Promise.all(
+    (seguidores ?? []).map((s) =>
+      enviarPush(s.profile_id as string, {
+        titulo: `${nombre} ha publicado`,
+        cuerpo: 'Una asociación que sigues ha compartido algo en metoo',
+        url: '/feed?siguiendo=1',
+        etiqueta: `asociacion-${orgId}`,
+      }),
+    ),
+  )
+}
+
+/**
  * Ejecuta un aviso cuando ya se ha respondido a la petición (`after`), sin
  * que un fallo del aviso afecte a nada. Fuera de una petición (tests,
  * scripts) `after` no existe: se lanza sin esperar.

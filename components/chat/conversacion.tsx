@@ -19,7 +19,8 @@ export type CanalChat = {
 }
 
 type Envio = { error?: string; mensaje?: MensajeChat }
-type Sugerencias = { titulo: string; frases: readonly string[] }
+/** `siempre`: siguen a mano después del primer mensaje (respuestas guardadas). */
+type Sugerencias = { titulo: string; frases: readonly string[]; siempre?: boolean }
 
 /**
  * Una conversación, sea la que sea (uno a uno, equipo, admin o grupo). Todas
@@ -193,7 +194,7 @@ export function Conversacion({
         <CampoMensaje
           alEnviar={alEnviar}
           riesgo={riesgo}
-          sugerencias={yaEscribi ? undefined : sugerencias}
+          sugerencias={yaEscribi && !sugerencias?.siempre ? undefined : sugerencias}
           placeholder={placeholder}
           nota={nota}
           limite={limite}
@@ -272,7 +273,7 @@ function CampoMensaje({
                   setTexto(frase)
                   entrada.current?.focus()
                 }}
-                className="w-60 shrink-0 rounded-xl border border-border px-3 py-2 text-left text-xs leading-snug text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="line-clamp-3 w-60 shrink-0 rounded-xl border border-border px-3 py-2 text-left text-xs leading-snug text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {frase}
               </button>

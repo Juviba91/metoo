@@ -21,8 +21,11 @@ import { MensajeError } from '@/components/ui/mensaje-error'
 export function OnboardingWizard({
   suggestions,
   rolInicial = null,
+  asociacionesPorTema = {},
 }: {
   suggestions: HashtagOption[]
+  /** Cuántas asociaciones hay en cada tema (slug → número). */
+  asociacionesPorTema?: Record<string, number>
   /** El botón que pulsó en la portada («Busco apoyo» / «Quiero ayudar»). */
   rolInicial?: Rol | null
 }) {
@@ -208,6 +211,21 @@ export function OnboardingWizard({
             Elige tus temas o crea uno nuevo. Pueden ser varios.
           </p>
           <HashtagPicker suggestions={suggestions} selected={hashtags} onChange={setHashtags} />
+          {/* Que sepa que no solo hay personas: en su tema también hay
+              asociaciones. Seguirlas o escribirles, ya con el perfil hecho. */}
+          {(() => {
+            const conAsociacion = hashtags.filter((h) => (asociacionesPorTema[h.slug] ?? 0) > 0)
+            if (conAsociacion.length === 0) return null
+            const total = new Set(conAsociacion.map((h) => h.slug)).size
+            const n = conAsociacion.reduce((s, h) => s + (asociacionesPorTema[h.slug] ?? 0), 0)
+            return (
+              <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                🏛️ En {total === 1 ? `#${conAsociacion[0].label}` : 'tus temas'} también{' '}
+                {n === 1 ? 'hay una asociación' : `hay ${n} asociaciones`} en metoo. Al terminar podrás verlas, seguirlas y
+                escribirles.
+              </p>
+            )
+          })()}
           {/* Con dos o más temas puede que alguno sea del otro lado: viviste
               unos prematuros y ahora estás en un duelo. Con uno solo, la
               pregunta sobra: es el papel que acabas de elegir. */}

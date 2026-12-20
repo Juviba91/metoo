@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, HeartHandshake, Megaphone, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, Eye, HeartHandshake, Megaphone, MessageCircle, Newspaper, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -16,6 +16,8 @@ import { URL_SITIO } from '@/lib/sitio'
 import type { EncuentroFila } from '@/types/database'
 import { Aviso } from '@/components/ui/aviso'
 import { demandaEnTemas, textoPersonas } from '@/lib/demanda'
+import { ultimosDias, type CifrasFicha } from '@/lib/cifras-ficha'
+import { TablaCifrasFicha } from '@/components/cifras-ficha'
 
 export const metadata: Metadata = { title: 'Tu asociación' }
 
@@ -29,7 +31,8 @@ export default async function AsociacionPage() {
   if (!user) redirect('/auth/login')
 
   const supabase = await createClient()
-  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }] = await Promise.all([
+  const mes = ultimosDias(30)
+  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }, { data: mensajes }, { data: cifrasData }] = await Promise.all([
     supabase
       .from('organizaciones')
       .select('nombre, nombre_legal, cif, slug, estado')
@@ -41,7 +44,17 @@ export default async function AsociacionPage() {
     // Para una asociación, `personas` son las que buscan apoyo en cada tema
     // (las del lado contrario al suyo): solo la cifra, nunca quiénes.
     supabase.rpc('temas_con_actividad'),
+    // Las personas que han escrito a la asociación (siempre las abre la persona).
+    supabase
+      .from('connections')
+      .select('id, status, seeker:seeker_id(alias, deleted_at)')
+      .eq('volunteer_id', user.id)
+      .neq('status', 'rejected')
+      .order('created_at', { ascending: false })
+      .limit(5),
+    supabase.rpc('cifras_ficha', { p_desde: mes.desde, p_hasta: mes.hasta }),
   ])
+  const cifras = cifrasData as unknown as CifrasFicha | null
 
   if (!org) redirect('/dashboard')
   const estado = org.estado as EstadoAsociacion
@@ -66,6 +79,64 @@ export default async function AsociacionPage() {
         </CabeceraPagina>
 
         <Estado estado={estado} />
+
+        {aprobada && (
+          <section>
+            <TituloSeccion
+              descripcion="Personas que os han escrito desde vuestra ficha. Os ven con el nombre de la asociación; vosotros a ellas, con su alias. Al contestar se abre la conversación."
+              accion={
+                <Link href="/dashboard/chats" prefetch className="text-sm text-muted-foreground underline hover:text-foreground">
+                  Ver todos
+                </Link>
+              }
+            >
+              <MessageCircle /> Mensajes
+            </TituloSeccion>
+            {(mensajes ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Todavía no os ha escrito nadie.</p>
+            ) : (
+              <ul className="divide-y divide-border rounded-xl border border-border">
+                {((mensajes ?? []) as unknown as { id: string; status: string; seeker: { alias: string; deleted_at: string | null } | null }[]).map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/dashboard/chat/${m.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted/40">
+                      <span className="font-medium">{m.seeker?.deleted_at ? 'Cuenta eliminada' : (m.seeker?.alias ?? 'Alguien')}</span>
+                      <span className={m.status === 'pending' ? 'font-medium text-primary' : 'text-muted-foreground'}>
+                        {m.status === 'pending' ? 'Sin contestar' : 'Abierta'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {aprobada && cifras && (
+          <section>
+            <TituloSeccion descripcion="Últimos 30 días. Solo cifras: no se guarda quién visita ni desde dónde.">
+              <Eye /> Vuestra ficha
+            </TituloSeccion>
+            <TablaCifrasFicha cifras={cifras} />
+          </section>
+        )}
+
+        {aprobada && (
+          <section>
+            <TituloSeccion descripcion="Lo que publicáis sale en el Feed de toda la comunidad, con vuestro logo, y a quien os sigue le llega un aviso al móvil.">
+              <Newspaper /> Publicaciones
+            </TituloSeccion>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 text-sm">
+              <p className="flex-1">
+                {publica?.seguidores
+                  ? `${publica.seguidores} ${publica.seguidores === 1 ? 'persona os sigue' : 'personas os siguen'}.`
+                  : 'Todavía no os sigue nadie.'}
+              </p>
+              <Link href="/feed" className={cn(buttonVariants({ size: 'sm' }))}>
+                Escribir una publicación
+              </Link>
+            </div>
+          </section>
+        )}
 
         {aprobada && demanda.length > 0 && (
           <section>

@@ -9,15 +9,19 @@ import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
-import { leerPosts } from '@/lib/feed-servidor'
+import { asociacionesQueSigo, leerPosts } from '@/lib/feed-servidor'
 import { POSTS_PRIMERA_CARGA } from '@/lib/feed'
+import { asociacionAprobada } from '@/lib/asociaciones-servidor'
+import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
+import { proximosEncuentrosDeTemas } from '@/lib/derivacion'
+import { ProximosEncuentros } from '@/components/inicio-asociaciones'
 
 export const metadata: Metadata = { title: 'Feed' }
 
 export default async function FeedPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tag?: string }>
+  searchParams: Promise<{ tag?: string; siguiendo?: string }>
 }) {
   const supabase = await createClient()
 
@@ -27,16 +31,39 @@ export default async function FeedPage({
 
   // El perfil y los bloqueos no dependen entre sí: encadenarlos añadía una
   // ida y vuelta antes de poder empezar a pedir los posts.
-  const [{ data: profile }, hiddenIds] = await Promise.all([
-    supabase.from('profiles').select('id, alias, role').eq('id', user.id).single(),
+  const [{ data: profile }, hiddenIds, org, asociaciones] = await Promise.all([
+    supabase.from('profiles').select('id, alias, role, profile_hashtags(hashtags(slug))').eq('id', user.id).single(),
     // Los posts de usuarios bloqueados (en cualquier sentido) no se muestran
     getHiddenUserIds(),
+    asociacionAprobada(user.id),
+    // Para «Próximos encuentros de tu tema»: la misma vista pública que Inicio.
+    asociacionesPublicas(),
   ])
   if (!profile) redirect('/onboarding')
 
-  const { tag: activeTag } = await searchParams
+  const { tag: activeTag, siguiendo: siguiendoParam } = await searchParams
+  // «Siguiendo»: solo lo que publican las asociaciones que sigues.
+  const siguiendo = siguiendoParam === '1'
+  const sigo = siguiendo ? await asociacionesQueSigo(user.id) : null
 
-  const posts = await leerPosts({ desde: 0, cuantos: POSTS_PRIMERA_CARGA, tag: activeTag ?? null, ocultos: hiddenIds })
+  // Una asociación puede fijar una de sus publicaciones en su ficha.
+  const fijadaId = org
+    ? ((await supabase.from('organizaciones').select('publicacion_fijada').eq('profile_id', user.id).maybeSingle()).data
+        ?.publicacion_fijada ?? null)
+    : null
+
+  const misTemas = ((profile.profile_hashtags ?? []) as unknown as { hashtags: { slug: string } | null }[])
+    .map((t) => t.hashtags?.slug)
+    .filter((slug): slug is string => Boolean(slug))
+  const encuentros = activeTag ? [] : proximosEncuentrosDeTemas(asociaciones, misTemas, new Date(), 2)
+
+  const posts = await leerPosts({
+    desde: 0,
+    cuantos: POSTS_PRIMERA_CARGA,
+    tag: activeTag ?? null,
+    ocultos: hiddenIds,
+    deAutores: sigo,
+  })
 
   return (
     <MarcoApp burbuja>
@@ -44,6 +71,34 @@ export default async function FeedPage({
         <CabeceraPagina titulo="Feed de la comunidad">
           Comparte tu experiencia, un pensamiento o un recurso que te haya ayudado. Usa <strong className="text-foreground">#hashtags</strong> para que otros puedan encontrarte.
         </CabeceraPagina>
+
+        <nav aria-label="Qué ver" className="flex gap-2">
+          {[
+            { href: '/feed', texto: 'Todo', activo: !siguiendo },
+            { href: '/feed?siguiendo=1', texto: 'Asociaciones que sigo', activo: siguiendo },
+          ].map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={t.activo ? 'page' : undefined}
+              className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                t.activo ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
+              }`}
+            >
+              {t.texto}
+            </Link>
+          ))}
+        </nav>
+
+        {siguiendo && sigo?.length === 0 && (
+          <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+            Aún no sigues a ninguna asociación.{' '}
+            <Link href="/asociaciones" className="font-medium text-foreground underline underline-offset-2">
+              Encuéntralas aquí
+            </Link>{' '}
+            y pulsa «Seguir» en su ficha.
+          </p>
+        )}
 
         {activeTag && (
           <div className="flex items-center gap-2">
@@ -58,8 +113,17 @@ export default async function FeedPage({
           </div>
         )}
 
-        <PostComposer alias={profile.alias} />
-        <PostList posts={posts} currentUserId={user.id} activeTag={activeTag ?? null} initialLimit={POSTS_PRIMERA_CARGA} />
+        <ProximosEncuentros encuentros={encuentros} />
+
+        <PostComposer alias={org?.nombre ?? profile.alias} asociacion={Boolean(org)} />
+        <PostList
+          posts={posts}
+          currentUserId={user.id}
+          activeTag={activeTag ?? null}
+          siguiendo={siguiendo}
+          initialLimit={POSTS_PRIMERA_CARGA}
+          fijadaId={fijadaId}
+        />
       </Pagina>
     </MarcoApp>
   )

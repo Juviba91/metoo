@@ -2,12 +2,15 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Send } from 'lucide-react'
-import { createPost } from './actions'
+import { ImagePlus, Send, X } from 'lucide-react'
+import { createPost, subirImagenPublicacion } from './actions'
 import { MensajeError } from '@/components/ui/mensaje-error'
 
-export function PostComposer({ alias }: { alias: string }) {
+/** `asociacion`: puede añadir una imagen (las personas no: anonimato). */
+export function PostComposer({ alias, asociacion = false }: { alias: string; asociacion?: boolean }) {
   const [content, setContent] = useState('')
+  const [imagen, setImagen] = useState<string | null>(null)
+  const [subiendo, setSubiendo] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [published, setPublished] = useState(false)
@@ -19,7 +22,7 @@ export function PostComposer({ alias }: { alias: string }) {
     setLoading(true)
     setError(null)
 
-    const result = await createPost(content)
+    const result = await createPost(content, imagen)
     if (result.error) {
       setError(result.error)
       setLoading(false)
@@ -27,9 +30,24 @@ export function PostComposer({ alias }: { alias: string }) {
     }
 
     setContent('')
+    setImagen(null)
     setLoading(false)
     setPublished(true)
     setTimeout(() => setPublished(false), 3000)
+  }
+
+  async function elegirImagen(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0]
+    e.target.value = ''
+    if (!archivo) return
+    setSubiendo(true)
+    setError(null)
+    const datos = new FormData()
+    datos.set('imagen', archivo)
+    const res = await subirImagenPublicacion(datos)
+    setSubiendo(false)
+    if (res.error || !res.url) setError(res.error ?? 'No se pudo subir la imagen.')
+    else setImagen(res.url)
   }
 
   return (
@@ -55,15 +73,38 @@ export function PostComposer({ alias }: { alias: string }) {
           ))}
         </div>
       )}
+      {imagen && (
+        <div className="relative mt-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imagen} alt="" className="max-h-60 w-full rounded-lg border border-border object-cover" />
+          <button
+            type="button"
+            onClick={() => setImagen(null)}
+            aria-label="Quitar la imagen"
+            className="absolute right-2 top-2 rounded-full bg-background/90 p-1 shadow"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-        <span className="text-xs text-muted-foreground">{content.length}/500</span>
+        <span className="flex items-center gap-3 text-xs text-muted-foreground">
+          {content.length}/500
+          {asociacion && !imagen && (
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted hover:text-foreground">
+              <ImagePlus className="size-4" />
+              {subiendo ? 'Subiendo…' : 'Imagen'}
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={elegirImagen} disabled={subiendo} className="sr-only" />
+            </label>
+          )}
+        </span>
         <div className="flex items-center gap-2">
           <MensajeError pequeno>{error}</MensajeError>
           {published && <span className="text-xs text-green-600">¡Publicado!</span>}
           <Button
             size="sm"
             onClick={handleSubmit}
-            disabled={!content.trim() || loading}
+            disabled={!content.trim() || loading || subiendo}
             className="gap-1.5"
           >
             <Send className="size-3.5" />

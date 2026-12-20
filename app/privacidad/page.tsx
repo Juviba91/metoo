@@ -171,7 +171,14 @@ export default function PrivacidadPage() {
               <li>
                 <strong className="text-foreground">Si te apuntas a un encuentro</strong>: que vas.
                 Lo ven la asociación y las demás personas apuntadas (con tu alias). La dirección o el
-                enlace solo se enseña a quien se apunta. Se borra al quitarte o al darte de baja.
+                enlace solo se enseña a quien se apunta. La víspera te mandamos un recordatorio por
+                correo (salvo que tengas los avisos por correo desactivados en Ajustes). Se borra al
+                quitarte o al darte de baja.
+              </li>
+              <li>
+                <strong className="text-foreground">Si sigues a una asociación</strong>: que la
+                sigues. Solo lo ves tú; la asociación ve cuántas personas la siguen, nunca quiénes. Se
+                borra al dejar de seguirla o al darte de baja.
               </li>
               <li>
                 <strong className="text-foreground">Si escribes en un grupo algo que suena a riesgo</strong>
@@ -184,9 +191,12 @@ export default function PrivacidadPage() {
                 datos de la entidad (nombre, nombre legal, CIF, web, correo de contacto, presentación
                 y temas) y el correo de la cuenta. Los de la entidad salen en su ficha pública,
                 que cualquiera puede ver y que encuentran los buscadores; el correo de la cuenta no.
-                Igual con los recursos y los encuentros abiertos que publique (sin la dirección).
-                Si la cuenta se da de baja, se borran el correo de contacto, la web, la presentación
-                y los recursos, sus encuentros se cancelan, y se conserva el nombre para que sus grupos cerrados sigan diciendo de
+                Igual con el logo, la provincia, el enlace para colaborar, los recursos, las
+                publicaciones (que pueden llevar imagen) y los encuentros abiertos que publique (sin
+                la dirección). De su ficha contamos cuántas visitas y clics recibe cada día, solo el
+                número: no guardamos quién la visita.
+                Si la cuenta se da de baja, se borran el correo de contacto, la web, la presentación,
+                el logo, los recursos, las publicaciones y las cifras de la ficha, sus encuentros se cancelan, y se conserva el nombre para que sus grupos cerrados sigan diciendo de
                 quién eran.
               </li>
               <li>

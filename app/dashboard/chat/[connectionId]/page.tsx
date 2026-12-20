@@ -57,6 +57,19 @@ export default async function ChatPage({
   // accesible ni siquiera entrando por URL directa
   if (!canInteract) notFound()
 
+  // ¿Es una conversación con una asociación? (La lleva siempre en el lado de
+  // quien acompaña.) Cambian las frases sugeridas y adónde lleva su nombre.
+  const { data: org } = await supabase
+    .from('organizaciones')
+    .select('profile_id, slug')
+    .eq('profile_id', connection.volunteer_id)
+    .maybeSingle()
+  const conAsociacion = Boolean(org)
+  const soyLaAsociacion = conAsociacion && user.id === connection.volunteer_id
+  const { data: respuestas } = soyLaAsociacion
+    ? await supabase.from('organizacion_respuestas').select('texto').eq('organizacion_id', user.id).order('orden')
+    : { data: null }
+
   return (
     <MarcoChat>
       <ChatPersona
@@ -69,6 +82,9 @@ export default async function ChatPage({
         estado={connection.status as 'pending' | 'accepted' | 'rejected'}
         soyVoluntario={user.id === connection.volunteer_id}
         soyQuienResponde={user.id === destinatarioDe(connection)}
+        asociacion={conAsociacion ? (soyLaAsociacion ? 'soy' : 'otra') : null}
+        enlaceOtra={!soyLaAsociacion && org?.slug ? `/asociaciones/${org.slug}` : undefined}
+        respuestasGuardadas={(respuestas ?? []).map((r) => r.texto)}
       />
     </MarcoChat>
   )

@@ -11,6 +11,8 @@ import {
   FRASES_APERTURA_VOLUNTARIO,
   FRASES_RESPUESTA,
   FRASES_RESPUESTA_BUSCA,
+  FRASES_A_ASOCIACION,
+  FRASES_DE_ASOCIACION,
 } from '@/lib/frases-chat'
 import { aMensajeChat } from '@/lib/conversaciones'
 import type { MensajeChat } from '@/lib/mensajes'
@@ -37,6 +39,9 @@ export function ChatPersona({
   estado: estadoServidor,
   soyVoluntario,
   soyQuienResponde,
+  asociacion = null,
+  enlaceOtra,
+  respuestasGuardadas = [],
 }: {
   conexionId: string
   mensajes: MensajeChat[]
@@ -50,6 +55,12 @@ export function ChatPersona({
   soyVoluntario: boolean
   /** La solicitud me la hicieron a mí: al responder, la acepto. */
   soyQuienResponde: boolean
+  /** Si en esta conversación hay una asociación: soy yo, o es la otra parte. */
+  asociacion?: 'soy' | 'otra' | null
+  /** Adónde lleva el nombre de la otra parte (por defecto, su perfil). */
+  enlaceOtra?: string
+  /** Si soy la asociación: mis respuestas guardadas (salen siempre, no solo al empezar). */
+  respuestasGuardadas?: string[]
 }) {
   // Responder acepta la solicitud: se ve al momento, sin esperar al servidor.
   // Lo que diga el servidor manda en cuanto deja de estar pendiente.
@@ -63,8 +74,8 @@ export function ChatPersona({
       <CabeceraChat
         volver="/dashboard/chats"
         titulo={otraAlias}
-        subtitulo="Ver perfil"
-        enlace={`/dashboard/perfil/${otraId}`}
+        subtitulo={asociacion === 'otra' ? 'Ver ficha' : 'Ver perfil'}
+        enlace={enlaceOtra ?? `/dashboard/perfil/${otraId}`}
         acciones={
           <>
             {mensajes.length > 0 && (
@@ -123,16 +134,25 @@ export function ChatPersona({
         }}
         // El chat vacío es justo cuando sirven: antes de la primera frase.
         vacio={<PautasChat rol={rol} />}
-        sugerencias={{
+        sugerencias={
+          asociacion === 'soy' && respuestasGuardadas.length > 0
+            ? { titulo: 'Vuestras respuestas guardadas:', frases: respuestasGuardadas, siempre: true }
+            : {
           titulo: soyQuienResponde ? 'Para contestar, si te ayuda:' : 'Para empezar, si te ayuda:',
-          frases: soyQuienResponde
+          frases:
+            asociacion === 'soy'
+              ? FRASES_DE_ASOCIACION
+              : asociacion === 'otra'
+                ? FRASES_A_ASOCIACION
+                : soyQuienResponde
             ? soyVoluntario
               ? FRASES_RESPUESTA
               : FRASES_RESPUESTA_BUSCA
             : soyVoluntario
               ? FRASES_APERTURA_VOLUNTARIO
               : FRASES_APERTURA,
-        }}
+              }
+        }
         cerrada={
           otraSeFue ? (
             <>

@@ -5,7 +5,10 @@ import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { agruparPorPregunta, etiquetaAutor, mesYAno, puedeEstarDesfasada } from '@/lib/guias'
-import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
+import { Pagina, CabeceraPagina, TituloSeccion, Volver } from '@/components/pagina'
+import { HeartHandshake } from 'lucide-react'
+import { LogoAsociacion } from '@/components/logo-asociacion'
+import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
 import { MarcoPublico } from '@/components/marco-publico'
 import { EditarRespuesta } from '@/components/editar-respuesta'
 import { TeHaServido } from './te-ha-servido'
@@ -62,7 +65,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  */
 export default async function GuiaPage({ params }: { params: Params }) {
   const { tema: temaSlug } = await params
-  const [{ filas }, user] = await Promise.all([cargar(temaSlug), getUser()])
+  const [{ filas }, user, asociaciones] = await Promise.all([cargar(temaSlug), getUser(), asociacionesPublicas()])
+  // Quien lee una guía suele estar justo empezando: que sepa qué entidades
+  // acompañan en este tema (con o sin grupos).
+  const deEsteTema = asociaciones.filter((a) => a.temas.some((t) => t.slug === temaSlug)).slice(0, 4)
 
   // Una guía sin nada escrito no existe: no se pinta un esqueleto vacío, que
   // parecería abandonado.
@@ -143,6 +149,40 @@ export default async function GuiaPage({ params }: { params: Params }) {
         </div>
 
         <TeHaServido temaSlug={temaSlug} />
+
+        {deEsteTema.length > 0 && (
+          <section>
+            <TituloSeccion
+              descripcion="Entidades revisadas por metoo que acompañan en este tema. Puedes escribirles con tu alias."
+              accion={
+                <Link href="/asociaciones" className="text-sm text-muted-foreground underline hover:text-foreground">
+                  Ver todas
+                </Link>
+              }
+            >
+              <HeartHandshake /> Asociaciones que acompañan en este tema
+            </TituloSeccion>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {deEsteTema.map((a) => (
+                <Link
+                  key={a.slug}
+                  href={`/asociaciones/${a.slug}`}
+                  className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+                >
+                  <LogoAsociacion nombre={a.nombre} url={a.logo_url} tamano={40} />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{a.nombre}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {[a.provincia, a.grupos.length > 0 ? `${a.grupos.length} ${a.grupos.length === 1 ? 'grupo' : 'grupos'}` : null]
+                        .filter(Boolean)
+                        .join(' · ') || 'Ver ficha'}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="rounded-xl border border-border p-4">
           <p className="font-semibold">¿Has pasado por aquí?</p>

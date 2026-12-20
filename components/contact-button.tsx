@@ -13,12 +13,15 @@ export function ContactButton({
   alreadySent,
   connectionId: initialConnectionId,
   etiqueta = 'Contactar',
+  variante = 'default',
 }: {
   otraId: string
   alreadySent: boolean
   connectionId?: string
   /** Lo que dice el botón: «Contactar» (quien busca) o «Escribir» (quien acompaña). */
   etiqueta?: string
+  /** Para ponerlo al lado de otro botón principal (p. ej. «Seguir»). */
+  variante?: 'default' | 'outline'
 }) {
   const [connectionId, setConnectionId] = useState<string | undefined>(initialConnectionId)
   const [sent, setSent] = useState(alreadySent)
@@ -64,7 +67,7 @@ export function ContactButton({
 
   return (
     <>
-      <Button size="sm" className="w-full gap-1.5" onClick={handleClick} disabled={loading}>
+      <Button size="sm" variant={variante} className="w-full gap-1.5" onClick={handleClick} disabled={loading}>
         {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Heart className="size-3.5" />}
         {loading ? 'Enviando...' : etiqueta}
       </Button>

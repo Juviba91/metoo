@@ -24,7 +24,8 @@ import { MarcoApp } from '@/components/marco-app'
 import { precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
-import { asociacionesDeMisTemas } from '@/lib/derivacion'
+import { asociacionesDeMisTemas, asociacionesQueBuscanVoluntarios, proximosEncuentrosDeTemas } from '@/lib/derivacion'
+import { BuscanVoluntarios, ProximosEncuentros } from '@/components/inicio-asociaciones'
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
 import { cookies } from 'next/headers'
 import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
@@ -201,6 +202,26 @@ export default async function DashboardPage({
   const asociacionesMias = temasQueBusco.length ? asociacionesDeMisTemas(todasAsociaciones, temasQueBusco) : []
   const asociacionesDeTusTemas = asociacionesMias.length > 0
   const asociacionesAMostrar = asociacionesDeTusTemas ? asociacionesMias : todasAsociaciones.slice(0, 3)
+
+  // A quien acompaña: las de sus temas que buscan voluntarios.
+  const temasQueAcompano = lados.acompana
+    ? misTemas
+        .filter((t) => (t.role ?? profile.role) === 'volunteer')
+        .map((t) => t.hashtags?.slug)
+        .filter((slug): slug is string => Boolean(slug))
+    : []
+  const buscanVoluntarios = asociacionesQueBuscanVoluntarios(todasAsociaciones, temasQueAcompano)
+  // Los encuentros abiertos de cualquiera de mis temas, busque o acompañe.
+  const encuentrosDeTema = proximosEncuentrosDeTemas(
+    todasAsociaciones,
+    misTemas.map((t) => t.hashtags?.slug).filter((slug): slug is string => Boolean(slug)),
+  )
+  // Si no hay voluntario en un tema, las asociaciones de ese tema, en el mismo aviso.
+  const slugsSinNadie = new Set(sinNadie.map((t) => t.slug))
+  const asociacionesSinNadie = todasAsociaciones
+    .filter((a) => a.temas.some((t) => slugsSinNadie.has(t.slug)))
+    .slice(0, 3)
+    .map((a) => ({ slug: a.slug, nombre: a.nombre }))
 
   // La guía de cómo acompañar, mientras no se haya leído. Si la columna aún no
   // existe, `guiaLeida` es null y no se enseña: mejor eso que insistir.
@@ -437,7 +458,7 @@ export default async function DashboardPage({
             const lista = lado === 'seeker' ? candidatos.voluntarios : candidatos.buscadores
             return (
               <div key={lado} className="space-y-4">
-                {lado === 'seeker' && <AvisameTemas temas={sinNadie} pedidos={avisosPedidos} />}
+                {lado === 'seeker' && <AvisameTemas temas={sinNadie} pedidos={avisosPedidos} asociaciones={asociacionesSinNadie} />}
                 <DashboardMatches
                   matches={lista.map((m) => ({
                     ...m,
@@ -451,6 +472,10 @@ export default async function DashboardPage({
               </div>
             )
           })}
+
+        <BuscanVoluntarios asociaciones={buscanVoluntarios} />
+
+        <ProximosEncuentros encuentros={encuentrosDeTema} />
 
         <AsociacionesDeTusTemas asociaciones={asociacionesAMostrar} deTusTemas={asociacionesDeTusTemas} />
 
