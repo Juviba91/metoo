@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Heart, Pin } from 'lucide-react'
+import { BadgeCheck, Heart, Pin } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
 import { fijarPublicacion } from '@/app/dashboard/asociacion/actions'
 import { trocearEnlaces } from '@/lib/enlaces'
@@ -163,21 +163,25 @@ export function PostList({
 
         return (
           <article key={post.id} className="rounded-xl border border-border p-5">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex items-start justify-between gap-3">
               {post.asociacion ? (
                 // De una asociación: con su logo y enlace a su ficha, para que se
                 // vea que no es una persona de la comunidad.
-                <Link href={`/asociaciones/${post.asociacion.slug}`} className="flex items-center gap-2 hover:underline">
-                  <LogoAsociacion nombre={post.asociacion.nombre} url={post.asociacion.logo_url} tamano={28} className="rounded-lg" />
-                  <span className="text-sm font-semibold">{post.asociacion.nombre}</span>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-medium text-primary">Asociación</span>
+                <Link href={`/asociaciones/${post.asociacion.slug}`} className="group flex min-w-0 items-center gap-3">
+                  <LogoAsociacion nombre={post.asociacion.nombre} url={post.asociacion.logo_url} tamano={44} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold group-hover:underline">{post.asociacion.nombre}</span>
+                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-medium text-primary">
+                      <BadgeCheck className="size-3" /> Asociación
+                    </span>
+                  </span>
                 </Link>
               ) : (
                 <span className="text-sm font-semibold">
                   {post.author?.alias ?? 'Anónimo'}
                 </span>
               )}
-              <span className="text-xs text-muted-foreground">{haceTiempo(post.created_at)}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{haceTiempo(post.created_at)}</span>
             </div>
 
             <p className="whitespace-pre-line break-words text-sm leading-relaxed">{renderContent(post.content, Boolean(post.asociacion))}</p>

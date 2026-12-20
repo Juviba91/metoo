@@ -129,6 +129,8 @@ export async function revisarAsociacion(profileId: string, aprobar: boolean): Pr
   }
   revalidatePath('/admin')
   revalidatePath('/asociaciones')
+  // Una recién aprobada sale en la portada al momento, no dentro de una hora.
+  revalidatePath('/')
   revalidatePath('/asociaciones/[slug]', 'page')
   return {}
 }
