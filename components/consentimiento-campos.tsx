@@ -76,11 +76,11 @@ export function ConsentimientoCampos({
           className="mt-0.5 size-4 shrink-0 accent-primary"
         />
         <span className="text-sm text-muted-foreground">
-          Autorizo expresamente que metoo trate la información sobre mi salud, la de mi familia
-          o un duelo que yo decida contar en mi descripción, mis etiquetas, mis mensajes y las
+          Autorizo expresamente que metoo trate la información sensible que yo decida contar
+          (lo que vivo yo o mi familia) en mi descripción, mis etiquetas, mis mensajes y las
           guías, para ponerme en contacto con otras personas. Puedo retirar este permiso
-          cuando quiera eliminando mi cuenta; qué pasa con mis conversaciones lo explica la
-          política de privacidad.
+          eliminando mi cuenta; la política de privacidad explica qué pasa con mis
+          conversaciones.
         </span>
       </label>
     </div>
