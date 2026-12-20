@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
+import { LogoAsociacion } from '@/components/logo-asociacion'
 import { fusionarPosts, POSTS_POR_PAGINA, type PostFeed } from '@/lib/feed'
 import { toSlug } from '@/lib/slug'
 import { haceTiempo } from '@/lib/fechas'
@@ -31,11 +32,14 @@ export function PostList({
   posts: initialPosts,
   currentUserId,
   activeTag,
+  siguiendo = false,
   initialLimit = 50,
 }: {
   posts: Post[]
   currentUserId: string
   activeTag: string | null
+  /** «Asociaciones que sigo»: «Ver más» tiene que pedir lo mismo. */
+  siguiendo?: boolean
   initialLimit?: number
 }) {
   function reactionsOf(list: Post[], base: Record<string, { count: number; mine: boolean }> = {}) {
@@ -80,7 +84,7 @@ export function PostList({
   async function handleLoadMore() {
     if (loadingMore) return
     setLoadingMore(true)
-    const { posts: more } = await fetchMorePosts(posts.length, activeTag)
+    const { posts: more } = await fetchMorePosts(posts.length, activeTag, siguiendo)
     if (more.length < POSTS_POR_PAGINA) setHasMore(false)
     // La paginación va por offset: si alguien publica entre la carga inicial y
     // este "Ver más", todo se desplaza y un post puede repetirse (y con él su
@@ -112,7 +116,9 @@ export function PostList({
   if (posts.length === 0) {
     return (
       <p className="py-12 text-center text-sm text-muted-foreground">
-        {activeTag
+        {siguiendo
+          ? 'Las asociaciones que sigues todavía no han publicado nada.'
+          : activeTag
           ? `No hay publicaciones con #${activeTag} todavía.`
           : 'Todavía no hay publicaciones. ¡Sé el primero en compartir!'}
       </p>
@@ -128,9 +134,19 @@ export function PostList({
         return (
           <article key={post.id} className="rounded-xl border border-border p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-semibold">
-                {post.author?.alias ?? 'Anónimo'}
-              </span>
+              {post.asociacion ? (
+                // De una asociación: con su logo y enlace a su ficha, para que se
+                // vea que no es una persona de la comunidad.
+                <Link href={`/asociaciones/${post.asociacion.slug}`} className="flex items-center gap-2 hover:underline">
+                  <LogoAsociacion nombre={post.asociacion.nombre} url={post.asociacion.logo_url} tamano={28} className="rounded-lg" />
+                  <span className="text-sm font-semibold">{post.asociacion.nombre}</span>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-medium text-primary">Asociación</span>
+                </Link>
+              ) : (
+                <span className="text-sm font-semibold">
+                  {post.author?.alias ?? 'Anónimo'}
+                </span>
+              )}
               <span className="text-xs text-muted-foreground">{haceTiempo(post.created_at)}</span>
             </div>
 

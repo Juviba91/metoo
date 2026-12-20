@@ -5,7 +5,10 @@ export type PostFeed = {
   id: string
   content: string
   created_at: string
+  author_id: string
   author: { alias: string } | null
+  /** Si quien publica es una asociación aprobada: para enseñarla como tal (logo, enlace a su ficha). */
+  asociacion?: { slug: string; nombre: string; logo_url: string | null } | null
   post_hashtags: { hashtag: { id: string; slug: string; label: string } | null }[]
   post_reactions: { profile_id: string }[]
 }

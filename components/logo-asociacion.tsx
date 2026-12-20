@@ -46,7 +46,7 @@ export function LogoAsociacion({
       aria-hidden
       style={{ ...estilo, fontSize: Math.round(tamano * 0.36) }}
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-xl border border-border bg-primary/10 font-bold text-primary',
+        'flex shrink-0 items-center justify-center rounded-xl border border-border bg-muted font-bold text-primary',
         className,
       )}
     >

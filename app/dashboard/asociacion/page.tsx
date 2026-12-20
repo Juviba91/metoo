@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, HeartHandshake, Megaphone, MessageCircle, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, HeartHandshake, Megaphone, MessageCircle, Newspaper, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -103,6 +103,24 @@ export default async function AsociacionPage() {
                 ))}
               </ul>
             )}
+          </section>
+        )}
+
+        {aprobada && (
+          <section>
+            <TituloSeccion descripcion="Lo que publicáis sale en el Feed de toda la comunidad, con vuestro logo, y a quien os sigue le llega un aviso al móvil.">
+              <Newspaper /> Publicaciones
+            </TituloSeccion>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 text-sm">
+              <p className="flex-1">
+                {publica?.seguidores
+                  ? `${publica.seguidores} ${publica.seguidores === 1 ? 'persona os sigue' : 'personas os siguen'}.`
+                  : 'Todavía no os sigue nadie.'}
+              </p>
+              <Link href="/feed" className={cn(buttonVariants({ size: 'sm' }))}>
+                Escribir una publicación
+              </Link>
+            </div>
           </section>
         )}
 

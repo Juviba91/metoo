@@ -1,6 +1,8 @@
 'use server'
 
-import { leerPosts } from '@/lib/feed-servidor'
+import { asociacionesQueSigo, leerPosts } from '@/lib/feed-servidor'
+import { asociacionAprobada } from '@/lib/asociaciones-servidor'
+import { avisarSeguidores, enSegundoPlano } from '@/lib/push'
 import { POSTS_POR_PAGINA, type PostFeed } from '@/lib/feed'
 
 import { createClient, getUser } from '@/lib/supabase/server'
@@ -77,14 +79,24 @@ export async function createPost(content: string): Promise<ResultadoAccion> {
     }
   }
 
+  // Si publica una asociación, se avisa al móvil de quien la sigue.
+  const org = await asociacionAprobada(user.id)
+  if (org) enSegundoPlano(() => avisarSeguidores(org.id, org.nombre))
+
   revalidatePath('/feed')
   return { success: true }
 }
 
-export async function fetchMorePosts(offset: number, tag: string | null = null): Promise<{ posts: PostFeed[] }> {
+export async function fetchMorePosts(offset: number, tag: string | null = null, siguiendo = false): Promise<{ posts: PostFeed[] }> {
   const user = await getUser()
   if (!user) return { posts: [] }
-  const posts = await leerPosts({ desde: offset, cuantos: POSTS_POR_PAGINA, tag, ocultos: await getHiddenUserIds() })
+  const posts = await leerPosts({
+    desde: offset,
+    cuantos: POSTS_POR_PAGINA,
+    tag,
+    ocultos: await getHiddenUserIds(),
+    deAutores: siguiendo ? await asociacionesQueSigo(user.id) : null,
+  })
   return { posts }
 }
 
