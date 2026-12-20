@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { BadgeCheck, CalendarDays, Globe, LifeBuoy, Mail, Users } from 'lucide-react'
-import { getUser } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
+import { ContactButton } from '@/components/contact-button'
+import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
 import { Pagina, CabeceraPagina, TituloSeccion, Volver } from '@/components/pagina'
 import { buttonVariants } from '@/components/ui/button'
@@ -35,6 +37,31 @@ export default async function FichaAsociacionPage({ params }: Props) {
   const [a, user] = await Promise.all([params.then((p) => asociacionPublica(p.slug)), getUser()])
   if (!a) notFound()
 
+  // Escribirle: cualquiera con sesión que no sea otra asociación. La conversación
+  // la abre siempre la persona; la asociación la responde desde Chats o su panel.
+  let contacto: { orgId: string; conexionId?: string } | null = null
+  if (user && !(await miAsociacion(user.id))) {
+    const supabase = await createClient()
+    const { data: org } = await supabase
+      .from('organizaciones')
+      .select('profile_id')
+      .eq('slug', a.slug)
+      .eq('estado', 'aprobada')
+      .maybeSingle()
+    if (org && org.profile_id !== user.id) {
+      const { data: conexion } = await supabase
+        .from('connections')
+        .select('id, status')
+        .eq('seeker_id', user.id)
+        .eq('volunteer_id', org.profile_id)
+        .maybeSingle()
+      contacto = {
+        orgId: org.profile_id,
+        conexionId: conexion && conexion.status !== 'rejected' ? conexion.id : undefined,
+      }
+    }
+  }
+
   // Para Google: qué entidad es. `<` escapado para que el JSON no cierre la etiqueta.
   const datos = JSON.stringify({
     '@context': 'https://schema.org',
@@ -58,6 +85,28 @@ export default async function FichaAsociacionPage({ params }: Props) {
         </CabeceraPagina>
 
         {a.descripcion && <p className="whitespace-pre-line leading-relaxed">{a.descripcion}</p>}
+
+        {/* Escribir a la asociación desde metoo, con tu alias: sin dar tu correo. */}
+        <div className="max-w-xs">
+          {contacto ? (
+            <ContactButton
+              otraId={contacto.orgId}
+              alreadySent={Boolean(contacto.conexionId)}
+              connectionId={contacto.conexionId}
+              etiqueta="Escribir a la asociación"
+            />
+          ) : !user ? (
+            <Link
+              href={`/auth/login?next=/asociaciones/${a.slug}`}
+              className={cn(buttonVariants({ size: 'sm' }), 'w-full')}
+            >
+              Entra para escribirles
+            </Link>
+          ) : null}
+          {(contacto || !user) && (
+            <p className="mt-1.5 text-xs text-muted-foreground">Con tu alias, sin dar tu nombre ni tu correo.</p>
+          )}
+        </div>
 
         <ul className="space-y-2 text-sm">
           {a.web && (

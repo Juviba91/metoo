@@ -40,3 +40,17 @@ export const FRASES_RESPUESTA_BUSCA = [
   'Hola. Gracias por acercarte. No sé muy bien por dónde empezar.',
   'Hola, gracias. ¿Cómo fueron para ti los primeros días?',
 ] as const
+
+/** Quien escribe a una asociación (para saber de sus grupos o pedir orientación). */
+export const FRASES_A_ASOCIACION = [
+  'Hola. Me gustaría saber más sobre vuestros grupos.',
+  'Hola. ¿Tenéis algún encuentro próximo?',
+  'Hola. Estoy pasando por algo parecido y no sé muy bien por dónde empezar.',
+] as const
+
+/** La asociación contesta a quien le ha escrito. */
+export const FRASES_DE_ASOCIACION = [
+  'Hola, gracias por escribirnos. Cuéntanos qué necesitas y vemos cómo ayudarte.',
+  'Hola. Tenemos un grupo de este tema en metoo; si quieres, te contamos cómo entrar.',
+  'Hola. Gracias por escribir. ¿Cómo estás?',
+] as const

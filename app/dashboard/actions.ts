@@ -107,11 +107,25 @@ export async function requestConnection(otraId: string) {
   if (!destino || destino.deleted_at) {
     return { error: 'Esta persona ya no está en metoo.' }
   }
+  // ¿Escribo a una asociación? Cualquiera puede escribirle: es su forma de
+  // contactar con ella fuera de los grupos. La responde ella (la conversación la
+  // abre siempre la persona, nunca la asociación), y en la fila la persona va
+  // del lado de quien busca y la asociación del de quien acompaña.
+  const { data: orgDestino } = await supabase
+    .from('organizaciones')
+    .select('profile_id')
+    .eq('profile_id', otraId)
+    .eq('estado', 'aprobada')
+    .maybeSingle()
+  const aAsociacion = Boolean(orgDestino)
+
   // Con qué lado abro yo: busco y el otro acompaña, o acompaño y el otro busca.
   // La acepta o rechaza siempre la otra persona.
-  const miLado = yo
-    ? ladoConElQueAbre(ladosDe(yo.role, yo.profile_hashtags), ladosDe(destino.role, destino.profile_hashtags))
-    : null
+  const miLado = !yo
+    ? null
+    : aAsociacion
+      ? 'seeker'
+      : ladoConElQueAbre(ladosDe(yo.role, yo.profile_hashtags), ladosDe(destino.role, destino.profile_hashtags))
   if (!miLado) {
     return { error: 'No puedes contactar con este usuario' }
   }
@@ -147,9 +161,10 @@ export async function requestConnection(otraId: string) {
   if (await miAsociacion(user.id)) {
     return { error: 'Una asociación habla con la gente en sus grupos, no por chat privado.' }
   }
-  // Quien no está disponible (y la cuenta de una asociación, que nunca lo está)
-  // no recibe solicitudes. Los listados ya la escondían; esto cubre la URL.
-  if (destino.is_active === false) {
+  // Quien no está disponible no recibe solicitudes. Los listados ya la
+  // escondían; esto cubre la URL. La cuenta de una asociación nunca está
+  // «disponible» (no sale en las listas de personas), pero sí se le escribe.
+  if (destino.is_active === false && !aAsociacion) {
     return { error: 'Esta persona no está disponible ahora mismo.' }
   }
   // Quien acompaña puede escribir primero, y a quien busca apoyo le llega una
