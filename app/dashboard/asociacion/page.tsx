@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, Eye, HeartHandshake, Megaphone, MessageCircle, Newspaper, Plus, Users } from 'lucide-react'
+import { BarChart3, BellRing, CalendarDays, Eye, HeartHandshake, Megaphone, MessageCircle, Newspaper, Plus, Users } from 'lucide-react'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { Pagina, CabeceraPagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
@@ -18,6 +18,9 @@ import { Aviso } from '@/components/ui/aviso'
 import { demandaEnTemas, textoPersonas } from '@/lib/demanda'
 import { ultimosDias, type CifrasFicha } from '@/lib/cifras-ficha'
 import { TablaCifrasFicha } from '@/components/cifras-ficha'
+import { pasosFicha } from '@/lib/ficha-completa'
+import { FichaCompleta } from '@/components/ficha-completa'
+import { AvisosMovil } from '@/components/avisos-movil'
 
 export const metadata: Metadata = { title: 'Tu asociación' }
 
@@ -32,10 +35,10 @@ export default async function AsociacionPage() {
 
   const supabase = await createClient()
   const mes = ultimosDias(30)
-  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }, { data: mensajes }, { data: cifrasData }] = await Promise.all([
+  const [{ data: org }, { count: grupos }, { data: encuentros }, { data: temasOrg }, { data: actividad }, { data: mensajes }, { data: cifrasData }, { count: publicaciones }] = await Promise.all([
     supabase
       .from('organizaciones')
-      .select('nombre, nombre_legal, cif, slug, estado')
+      .select('nombre, nombre_legal, cif, slug, estado, logo_url, descripcion, provincia, url_colabora')
       .eq('profile_id', user.id)
       .maybeSingle(),
     supabase.from('grupos').select('id', { count: 'exact', head: true }).eq('organizacion_id', user.id).is('archivado_en', null),
@@ -53,6 +56,7 @@ export default async function AsociacionPage() {
       .order('created_at', { ascending: false })
       .limit(5),
     supabase.rpc('cifras_ficha', { p_desde: mes.desde, p_hasta: mes.hasta }),
+    supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', user.id),
   ])
   const cifras = cifrasData as unknown as CifrasFicha | null
 
@@ -79,6 +83,20 @@ export default async function AsociacionPage() {
         </CabeceraPagina>
 
         <Estado estado={estado} />
+
+        {aprobada && (
+          <FichaCompleta
+            pasos={pasosFicha({
+              logo: Boolean(org.logo_url),
+              descripcion: Boolean(org.descripcion),
+              provincia: Boolean(org.provincia),
+              colabora: Boolean(org.url_colabora),
+              publicaciones: publicaciones ?? 0,
+              grupos: grupos ?? 0,
+              encuentros: suyos.length,
+            })}
+          />
+        )}
 
         {aprobada && (
           <section>
@@ -108,6 +126,17 @@ export default async function AsociacionPage() {
                 ))}
               </ul>
             )}
+          </section>
+        )}
+
+        {/* Que el mensaje de alguien que lo está pasando mal no espere a que
+            abran el correo. Si ya están activos, lo dice y no molesta. */}
+        {aprobada && (
+          <section>
+            <TituloSeccion descripcion="Os avisamos al momento cuando alguien os escribe o contesta.">
+              <BellRing /> Avisos en el móvil
+            </TituloSeccion>
+            <AvisosMovil />
           </section>
         )}
 
@@ -225,6 +254,13 @@ export default async function AsociacionPage() {
                     cartel A4
                   </Link>{' '}
                   o hacedle una captura para un folleto.
+                </p>
+                <p>
+                  Para Instagram o el estado de WhatsApp:{' '}
+                  <a href={`/asociaciones/${org.slug}/story`} download={`metoo-${org.slug}-story.png`} className="underline">
+                    descargar la imagen para stories
+                  </a>{' '}
+                  (vertical, con vuestro logo y el QR).
                 </p>
                 <div>
                   <p className="mb-1.5 font-medium">Botón para vuestra web</p>

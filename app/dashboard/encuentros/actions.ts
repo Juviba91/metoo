@@ -55,7 +55,9 @@ export async function crearEncuentro(datos: {
   redirect(`/dashboard/encuentros/${id}`)
 }
 
-async function llamar(fn: 'apuntarse_encuentro' | 'desapuntarse_encuentro' | 'cancelar_encuentro', id: string, porDefecto: string): Promise<ResultadoAccion> {
+async function llamar(
+  fn: 'apuntarse_encuentro' | 'desapuntarse_encuentro' | 'cancelar_encuentro' | 'apuntarse_espera' | 'salir_espera',
+  id: string, porDefecto: string): Promise<ResultadoAccion> {
   const user = await getUser()
   if (!user) return { error: 'No autenticado' }
   const supabase = await createClient()
@@ -78,4 +80,13 @@ export async function desapuntarse(id: string) {
 
 export async function cancelarEncuentro(id: string) {
   return llamar('cancelar_encuentro', id, 'No se pudo cancelar.')
+}
+
+/** Lista de espera de un encuentro lleno: si alguien suelta su plaza, pasa sola al primero. */
+export async function apuntarseEspera(id: string) {
+  return llamar('apuntarse_espera', id, 'No se pudo apuntar a la lista de espera.')
+}
+
+export async function salirEspera(id: string) {
+  return llamar('salir_espera', id, 'No se pudo quitar de la lista de espera.')
 }

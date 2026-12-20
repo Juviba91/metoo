@@ -26,6 +26,11 @@ const nextConfig = {
       static: 300,
     },
   },
+  // Un enlace corto y fácil de dictar para los correos a asociaciones; la
+  // página de verdad es /asociaciones/alta.
+  async redirects() {
+    return [{ source: '/para-asociaciones', destination: '/asociaciones/alta', permanent: true }]
+  },
 }
 
 export default nextConfig

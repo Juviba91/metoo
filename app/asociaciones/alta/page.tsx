@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BarChart3, CalendarDays, Megaphone, MessagesSquare, Search, ShieldCheck, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, HandHeart, Inbox, Megaphone, MessagesSquare, Newspaper, Search, ShieldCheck, Users } from 'lucide-react'
+import { TarjetaAsociacion } from '@/components/tarjeta-asociacion'
+import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
 import { getUser } from '@/lib/supabase/server'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { MarcoPublico } from '@/components/marco-publico'
@@ -16,6 +18,24 @@ export const metadata: Metadata = {
 }
 
 const QUE = [
+  {
+    icono: Inbox,
+    titulo: 'Os escriben',
+    texto:
+      'Cualquiera puede escribiros desde vuestra ficha con su alias, sin dar su nombre ni su correo. Os avisamos al móvil y por correo, y tenéis respuestas guardadas para contestar rápido.',
+  },
+  {
+    icono: Newspaper,
+    titulo: 'Publicáis y os siguen',
+    texto:
+      'Lo que publicáis (con imagen y enlaces) sale en el Feed de la comunidad, y a quien os sigue le llega al móvil. Una publicación se puede fijar en vuestra ficha.',
+  },
+  {
+    icono: HandHeart,
+    titulo: 'Voluntarios y socios',
+    texto:
+      'Marcad «Buscamos voluntarios» y lo verá en Inicio quien acompaña en vuestros temas. Y un botón «Colabora» lleva a vuestra página de socios o donaciones.',
+  },
   {
     icono: MessagesSquare,
     titulo: 'Grupos de apoyo online',
@@ -42,7 +62,7 @@ const QUE = [
     icono: Search,
     titulo: 'Os encuentran',
     texto:
-      'Ficha pública en Google con vuestros grupos, encuentros y recursos; os mostramos a quien busca apoyo en vuestros temas; cartel con QR y botón para vuestra web.',
+      'Ficha pública en Google con vuestro logo, grupos, encuentros y recursos; páginas por tema y provincia; os mostramos a quien busca apoyo en vuestros temas; cartel con QR, imagen para stories y botón para vuestra web.',
   },
   {
     icono: Users,
@@ -52,7 +72,8 @@ const QUE = [
   {
     icono: BarChart3,
     titulo: 'Informe para memorias',
-    texto: 'Cifras por meses de personas, actividad y encuentros, sin nombres. Se guarda en PDF para la memoria anual o una subvención.',
+    texto:
+      'Visitas a vuestra ficha, clics a vuestra web, seguidores y mensajes; y cifras por meses de grupos y encuentros, sin nombres. Se guarda en PDF para la memoria anual o una subvención.',
   },
 ]
 
@@ -61,7 +82,9 @@ const QUE = [
  * al alta (pasando por el login si hace falta), o al panel si ya lo es.
  */
 export default async function ParaAsociacionesPage() {
-  const user = await getUser()
+  const [user, todas] = await Promise.all([getUser(), asociacionesPublicas()])
+  // Una ficha de verdad como ejemplo, mejor que una captura: siempre está al día.
+  const ejemplo = [...todas].sort((a, b) => Number(Boolean(b.logo_url)) - Number(Boolean(a.logo_url)) || b.seguidores - a.seguidores)[0]
   let destino = '/auth/login?rol=asociacion'
   let boton = 'Dar de alta la asociación'
   if (user) {
@@ -86,6 +109,21 @@ export default async function ParaAsociacionesPage() {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{texto}</p>
             </div>
           ))}
+        </div>
+
+        {ejemplo && (
+          <section>
+            <TituloSeccion descripcion="Así sale una asociación en el directorio. Pulsa para ver su ficha completa.">Un ejemplo</TituloSeccion>
+            <div className="max-w-md">
+              <TarjetaAsociacion a={ejemplo} />
+            </div>
+          </section>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={destino} className={cn(buttonVariants())}>
+            {boton}
+          </Link>
         </div>
 
         <section>

@@ -111,6 +111,9 @@ export default async function AsociacionesPage({ searchParams }: { searchParams:
             >
               Registrar mi asociación
             </Link>
+            <Link href="/asociaciones/alta" className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+              Qué os ofrece metoo
+            </Link>
           </div>
         </div>
       </Pagina>

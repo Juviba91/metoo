@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { AsociacionPublica } from '@/lib/asociaciones'
 
 const COLUMNAS =
-  'slug, nombre, nombre_legal, cif, web, email_contacto, descripcion, verificada_en, temas, grupos, recursos, encuentros, logo_url, provincia, modalidad, seguidores, busca_voluntarios, url_colabora, respuesta, fijada'
+  'slug, nombre, nombre_legal, cif, web, email_contacto, descripcion, verificada_en, temas, grupos, recursos, encuentros, logo_url, provincia, modalidad, seguidores, busca_voluntarios, url_colabora, respuesta, fijada, respuesta_calculada'
 
 /**
  * Las asociaciones aprobadas, por la vista pública (se lee sin sesión). Si la

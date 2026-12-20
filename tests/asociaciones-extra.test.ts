@@ -35,6 +35,7 @@ function asoc(slug: string, extra: Partial<AsociacionPublica> = {}): AsociacionP
     url_colabora: null,
     respuesta: null,
     fijada: null,
+    respuesta_calculada: null,
     ...extra,
   }
 }
@@ -174,5 +175,39 @@ describe('/asociaciones/[slug]/ir: cuenta el clic y lleva a su web', () => {
     const res = await ir('?a=colabora', { web: 'https://siette.org', url_colabora: null })
     expect(res.headers.get('location')).toBe('https://www.metoonetwork.xyz/asociaciones/siette')
     expect(state.mock.rpcCalls).toEqual([])
+  })
+})
+
+describe('tercera tanda', async () => {
+  const { textoRespuesta } = await import('@/lib/asociaciones')
+  const { pasosFicha } = await import('@/lib/ficha-completa')
+  const { encuentrosDeProvincia, encuentrosPublicos, provinciasConEncuentros } = await import('@/lib/encuentros-publicos')
+
+  it('tiempo de respuesta: manda lo calculado, y si es lento no se dice nada', () => {
+    expect(textoRespuesta({ respuesta: 'mismo_dia', respuesta_calculada: null })).toBe('Suele responder en el día')
+    expect(textoRespuesta({ respuesta: 'mismo_dia', respuesta_calculada: 'dias' })).toBe('Suele responder en 1–2 días')
+    expect(textoRespuesta({ respuesta: 'mismo_dia', respuesta_calculada: 'lento' })).toBeNull()
+    expect(textoRespuesta({ respuesta: null, respuesta_calculada: null })).toBeNull()
+  })
+
+  it('completa tu ficha: marca lo hecho y lleva a hacer lo que falta', () => {
+    const pasos = pasosFicha({ logo: true, descripcion: true, provincia: false, colabora: false, publicaciones: 0, grupos: 2, encuentros: 0 })
+    expect(pasos.filter((p) => p.hecho).map((p) => p.clave)).toEqual(['logo', 'descripcion', 'grupo'])
+    expect(pasos.find((p) => p.clave === 'publicacion')!.href).toBe('/feed')
+  })
+
+  it('encuentros por provincia: los de allí y aparte los online de otras; sin ninguno, no hay página', () => {
+    const e = (id: string, modalidad: 'presencial' | 'online') => ({ id, titulo: id, empieza_en: '2027-01-10T18:00:00Z', modalidad, plazas: null, apuntados: 0 })
+    const todas = [
+      asoc('bcn', { provincia: 'Barcelona', encuentros: [e('cafe', 'presencial')] }),
+      asoc('mad', { provincia: 'Madrid', encuentros: [e('video', 'online'), e('charla', 'presencial')] }),
+      asoc('sev', { provincia: 'Sevilla' }),
+    ]
+    const todos = encuentrosPublicos(todas, new Date('2026-12-20T00:00:00Z'))
+    const r = encuentrosDeProvincia(todos, 'barcelona')!
+    expect(r.aqui.map((x) => x.id)).toEqual(['cafe'])
+    expect(r.online.map((x) => x.id)).toEqual(['video'])
+    expect(encuentrosDeProvincia(todos, 'sevilla')).toBeNull()
+    expect(provinciasConEncuentros(todos).map((p) => p.ruta)).toEqual(['/encuentros/barcelona', '/encuentros/madrid'])
   })
 })

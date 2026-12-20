@@ -168,6 +168,8 @@ export type AsociacionPublica = {
   url_colabora: string | null
   respuesta: Respuesta | null
   fijada: { id: string; content: string; imagen_url: string | null; created_at: string } | null
+  /** Lo que tarda de verdad en contestar (migración 20261222); null si aún no hay datos. */
+  respuesta_calculada: Respuesta | 'lento' | null
 }
 
 /** Cuánto tarda en responder: de opción cerrada, la elige la asociación. */
@@ -177,6 +179,16 @@ export const RESPUESTAS: Record<Respuesta, string> = {
   mismo_dia: 'Suele responder en el día',
   dias: 'Suele responder en 1–2 días',
   semana: 'Suele responder en una semana',
+}
+
+/**
+ * Lo que la ficha dice de cuánto tarda en responder. Manda lo calculado con
+ * sus conversaciones; si tarda más de una semana, no se dice nada (ni lo que
+ * declare). Sin datos aún, lo que declara la asociación.
+ */
+export function textoRespuesta(a: Pick<AsociacionPublica, 'respuesta' | 'respuesta_calculada'>): string | null {
+  if (a.respuesta_calculada) return a.respuesta_calculada === 'lento' ? null : RESPUESTAS[a.respuesta_calculada]
+  return a.respuesta ? RESPUESTAS[a.respuesta] : null
 }
 
 export function respuestaValida(valor: unknown): Respuesta | null {

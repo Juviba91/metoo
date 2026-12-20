@@ -147,6 +147,7 @@ describe('asociacionesDeMisTemas', () => {
     url_colabora: null,
     respuesta: null,
     fijada: null,
+    respuesta_calculada: null,
     nombre_legal: null,
     cif: null,
     web: null,
