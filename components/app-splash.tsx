@@ -23,8 +23,9 @@ import Image from 'next/image'
  * landing y luego abre /dashboard con una carga completa, esa sí es una
  * apertura y merece su splash.
  *
- * Desaparece con una animación CSS, sin depender de JavaScript: si algo falla
- * al hidratar, la pantalla se quita igual y nunca deja la app tapada.
+ * Se queda hasta que la app está hidratada (`QuitarSplash` le pone la clase
+ * `listo` y se funde). Si algo falla al hidratar, una animación CSS la quita a
+ * los 4 s sin depender de JavaScript: nunca deja la app tapada.
  */
 const RUTAS_DE_APP = String.raw`^\/(dashboard|feed|onboarding)(\/|$)`
 export function AppSplash() {

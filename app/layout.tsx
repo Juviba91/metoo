@@ -6,6 +6,8 @@ import { ScrollReset } from '@/components/scroll-reset'
 import { SeguirNavegacion } from '@/components/seguir-navegacion'
 import { AppSplash } from '@/components/app-splash'
 import { URL_SITIO } from '@/lib/sitio'
+import { TAMANOS_SPLASH } from '@/lib/pwa-splash'
+import { QuitarSplash } from '@/components/quitar-splash'
 import './globals.css'
 
 // Geist Mono se descargaba en cada carga (29 KB) y no se usaba en ninguna
@@ -25,6 +27,8 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'default',
     title: 'metoo',
+    // El logo desde el momento en que se toca el icono, en vez de un blanco liso.
+    startupImage: TAMANOS_SPLASH.map((t) => ({ url: `/apple-splash/${t.clave}`, media: t.media })),
   },
   openGraph: {
     title: 'metoo — Alguien ya estuvo donde estás tú',
@@ -82,6 +86,7 @@ export default function RootLayout({
           }}
         />
         <AppSplash />
+        <QuitarSplash />
         <ScrollReset />
         <SeguirNavegacion />
         {children}

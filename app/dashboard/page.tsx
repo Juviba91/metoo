@@ -21,12 +21,15 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Pagina, TituloSeccion } from '@/components/pagina'
 import { MarcoApp } from '@/components/marco-app'
-import { precargarBarra } from '@/lib/barra'
+import { contadoresBarra, precargarBarra } from '@/lib/barra'
 import { miAsociacion } from '@/lib/asociaciones-servidor'
 import { asociacionesPublicas } from '@/lib/asociaciones-publicas'
 import { asociacionesDeMisTemas, asociacionesQueBuscanVoluntarios, proximosEncuentrosDeTemas } from '@/lib/derivacion'
 import { BuscanVoluntarios, ProximosEncuentros } from '@/components/inicio-asociaciones'
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
+import { siguientePaso } from '@/lib/siguiente-paso'
+import { TarjetaSaludo } from '@/components/tarjeta-saludo'
+import { cuandoEs } from '@/lib/fechas'
 import { cookies } from 'next/headers'
 import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
 
@@ -243,6 +246,30 @@ export default async function DashboardPage({
   const conversaciones = visibleConnections.filter((c) => !esSolicitud(c))
   const MAX_CONVERSACIONES = 3
 
+  // El saludo de arriba y la única cosa que sugerimos. Los mensajes sin leer
+  // salen de los contadores de la barra, que ya se piden en paralelo (no suma
+  // ninguna consulta).
+  const { noLeidos } = await contadoresBarra()
+  const labelTema = (t: TemaPerfil | undefined) => t?.hashtags?.label ?? null
+  const primeroSeeker = misTemas.find((t) => (t.role ?? profile.role) === 'seeker')
+  const primeroVoluntario = misTemas.find((t) => (t.role ?? profile.role) === 'volunteer')
+  const buscadorSinHablar = lados.acompana ? candidatos.buscadores.find((c) => !connectedTo[c.id]) : undefined
+  const pasoSugerido = siguientePaso({
+    alias: profile.alias,
+    solicitud: solicitudes[0]
+      ? { alias: otraPersonaDe(solicitudes[0], user.id).ficha?.alias ?? 'Alguien' }
+      : null,
+    sinLeer: noLeidos,
+    busca: lados.busca ? { voluntarios: candidatos.voluntarios.length, tema: labelTema(primeroSeeker) } : null,
+    yaHablo: visibleConnections.some((c) => c.status !== 'rejected'),
+    buscadorSinHablar: buscadorSinHablar
+      ? { id: buscadorSinHablar.id, alias: buscadorSinHablar.alias, tema: labelTema(primeroVoluntario) }
+      : null,
+    encuentro: encuentrosDeTema[0]
+      ? { id: encuentrosDeTema[0].id, titulo: encuentrosDeTema[0].titulo, cuando: cuandoEs(encuentrosDeTema[0].empieza_en) }
+      : null,
+  })
+
   const statusLabel: Record<string, string> = {
     pending: 'Pendiente',
     accepted: 'Activa',
@@ -276,6 +303,8 @@ export default async function DashboardPage({
             dos avisos que sí piden hacer algo. */}
         <h1 className="sr-only">Inicio</h1>
 
+        {pasoSugerido && <TarjetaSaludo paso={pasoSugerido} />}
+
         {mostrarGuiaVoluntario && <GuiaPrimeraVez />}
 
         {ownHashtags.length === 0 && (
@@ -305,7 +334,7 @@ export default async function DashboardPage({
 
         {/* Solicitudes: lo único que pide una respuesta, arriba y aparte. */}
         {solicitudes.length > 0 && (
-          <div>
+          <div id="te-han-escrito" className="scroll-mt-16">
             <TituloSeccion>
               <MessageCircle className="size-5" />
               Te han escrito
@@ -457,7 +486,7 @@ export default async function DashboardPage({
           .map((lado) => {
             const lista = lado === 'seeker' ? candidatos.voluntarios : candidatos.buscadores
             return (
-              <div key={lado} className="space-y-4">
+              <div key={lado} id={`lista-${lado}`} className="scroll-mt-16 space-y-4">
                 {lado === 'seeker' && <AvisameTemas temas={sinNadie} pedidos={avisosPedidos} asociaciones={asociacionesSinNadie} />}
                 <DashboardMatches
                   matches={lista.map((m) => ({
