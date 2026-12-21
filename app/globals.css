@@ -170,16 +170,20 @@ select {
 }
 
 /* Pantalla de apertura (components/app-splash.tsx).
-   Se va sola con una animación: no depende de JavaScript, así que si la
-   hidratación falla la app nunca se queda tapada. `forwards` mantiene el
-   estado final, y `visibility` la saca del árbol para que no intercepte
-   pulsaciones.
 
-   Empieza a irse en cuanto se pinta, sin pausa. Antes se quedaba quieta 500 ms
-   y tardaba 900 en irse, pero el logo llega en el mismo HTML que la página:
-   cuando se ve, el inicio ya está debajo. Medido al abrir /dashboard: contenido
-   listo a los ~400 ms y tapado hasta los ~1.200. Ese segundo de logo era lo que
-   hacía que la app pareciera lenta al abrir. */
+   Se queda hasta que la app está lista: `components/quitar-splash.tsx` le pone
+   la clase `listo` en cuanto React hidrata, y entonces se funde. Así el logo
+   está mientras carga, que es cuando la pantalla estaría en blanco o con un
+   esqueleto.
+
+   La red de seguridad no depende de JavaScript: la animación la quita a los 4 s
+   pase lo que pase, así que si la hidratación falla la app nunca se queda tapada.
+   `forwards` mantiene el estado final, y `visibility` la saca del árbol para que
+   no intercepte pulsaciones.
+
+   (Antes empezaba a irse nada más pintarse, porque se midió que tapar la app
+   1,2 s la hacía parecer lenta con el contenido ya listo debajo. Ahora se va
+   cuando el contenido está listo, no antes ni mucho después.) */
 #app-splash {
   position: fixed;
   inset: 0;
@@ -188,7 +192,13 @@ select {
   align-items: center;
   justify-content: center;
   background: var(--background);
-  animation: metoo-splash-out 250ms ease-out forwards;
+  animation: metoo-splash-out 250ms ease-out 4s forwards;
+  transition: opacity 250ms ease-out, visibility 0s linear 250ms;
+}
+
+#app-splash.listo {
+  opacity: 0;
+  visibility: hidden;
 }
 
 #app-splash img {
