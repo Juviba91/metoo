@@ -14,6 +14,7 @@ export function ContactButton({
   connectionId: initialConnectionId,
   etiqueta = 'Contactar',
   variante = 'default',
+  compacto = false,
 }: {
   otraId: string
   alreadySent: boolean
@@ -22,7 +23,14 @@ export function ContactButton({
   etiqueta?: string
   /** Para ponerlo al lado de otro botón principal (p. ej. «Seguir»). */
   variante?: 'default' | 'outline'
+  /**
+   * Para una fila (no ocupa todo el ancho): el botón es del tamaño de su texto
+   * y el error baja a su propia línea. Devuelve un fragmento: ponlo como hijo
+   * directo de un contenedor `flex flex-wrap`.
+   */
+  compacto?: boolean
 }) {
+  const ancho = compacto ? 'shrink-0' : 'w-full'
   const [connectionId, setConnectionId] = useState<string | undefined>(initialConnectionId)
   const [sent, setSent] = useState(alreadySent)
   const [loading, setLoading] = useState(false)
@@ -32,16 +40,16 @@ export function ContactButton({
     return (
       <Link
         href={`/dashboard/chat/${connectionId}`}
-        className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-80"
+        className={`flex ${ancho} items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-80`}
       >
-        <MessageCircle className="size-3.5" /> Ver conversación →
+        <MessageCircle className="size-3.5" /> {compacto ? 'Ver chat' : 'Ver conversación →'}
       </Link>
     )
   }
 
   if (sent) {
     return (
-      <div className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-sm text-muted-foreground">
+      <div className={`flex ${ancho} items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground`}>
         ✓ Solicitud enviada
       </div>
     )
@@ -67,11 +75,11 @@ export function ContactButton({
 
   return (
     <>
-      <Button size="sm" variant={variante} className="w-full gap-1.5" onClick={handleClick} disabled={loading}>
+      <Button size="sm" variant={variante} className={`${ancho} gap-1.5`} onClick={handleClick} disabled={loading}>
         {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Heart className="size-3.5" />}
         {loading ? 'Enviando...' : etiqueta}
       </Button>
-      <MensajeError pequeno className="mt-1 text-center">{error}</MensajeError>
+      <MensajeError pequeno className={compacto ? 'basis-full' : 'mt-1 text-center'}>{error}</MensajeError>
     </>
   )
 }
