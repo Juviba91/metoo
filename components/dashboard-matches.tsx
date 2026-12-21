@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import { opcionesDeHashtag } from '@/lib/temas'
-import { HeartHandshake, MapPin, Search } from 'lucide-react'
+import { HeartHandshake, Search } from 'lucide-react'
 import { ContactButton } from '@/components/contact-button'
-import { modeLabels, stageLabel } from '@/lib/profile-fields'
 import Link from 'next/link'
 import { EstadoVacio } from '@/components/estado-vacio'
 import { TituloSeccion } from '@/components/pagina'
@@ -22,9 +21,9 @@ type Match = {
   profile_hashtags: { hashtags: Hashtag | null }[]
 }
 
-// Seis por tanto: doce tarjetas eran tres pantallas de móvil antes de llegar a
-// lo que hay debajo (asociaciones, guías).
-const PAGINA = 6
+// Ocho filas (~80 px cada una): lo que antes eran seis tarjetas de ~165 px, que
+// ya eran muchas antes de llegar a lo de debajo (asociaciones, guías).
+const PAGINA = 8
 
 export function DashboardMatches({
   matches,
@@ -40,10 +39,6 @@ export function DashboardMatches({
   /** Filtro con el que se llega desde /temas, por la URL. */
   initialHashtag?: string | null
 }) {
-  // Las tarjetas muestran a gente del rol contrario al mío, y las etiquetas
-  // de estos campos cambian según el rol de quien las escribió.
-  const otherRole = role === 'seeker' ? 'volunteer' : 'seeker'
-
   const [query, setQuery] = useState('')
   const [activeHashtag, setActiveHashtag] = useState<string | null>(initialHashtag)
   const [visibleCount, setVisibleCount] = useState(PAGINA)
@@ -171,105 +166,46 @@ export function DashboardMatches({
 
       {filtered.length > 0 ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/* Una fila por persona (~80 px): lo justo para decidir si escribir. La
+              bio entera, la etapa y cómo acompaña están en el perfil. */}
+          <ul className="grid gap-2 sm:grid-cols-2">
             {visible.map((match) => {
-              const tags = (match.profile_hashtags ?? [])
+              const temas = (match.profile_hashtags ?? [])
                 .map((ph) => ph.hashtags)
                 .filter((h): h is Hashtag => Boolean(h))
-                .slice(0, 4)
-              // La etapa y «cómo acompaña» se escribieron con el vocabulario del
-              // papel con el que se registró. Si esta persona sale aquí por un
-              // tema del otro lado, esos campos hablan de otra cosa: no se enseñan.
-              const mismoLado = match.role === otherRole
-              const modes = mismoLado ? modeLabels(otherRole, match.support_modes) : []
+              const resumen = [
+                temas
+                  .slice(0, 2)
+                  .map((t) => `#${t.label}`)
+                  .join(' '),
+                match.city,
+              ]
+                .filter(Boolean)
+                .join(' · ')
               return (
-                <div key={match.id} className="flex flex-col rounded-xl border border-border p-5">
-                  <div className="mb-2 flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/dashboard/perfil/${match.id}`}
-                          className="font-semibold hover:underline"
-                        >
-                          {match.alias}
-                        </Link>
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          role === 'seeker'
-                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                        }`}>
-                          {role === 'seeker' ? '💛 Voluntario' : '🤝 Busca apoyo'}
-                        </span>
-                      </div>
-                      {match.city && (
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="size-3" /> {match.city}
-                        </p>
-                      )}
-                      {mismoLado && stageLabel(otherRole, match.stage) && (
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          🕰️ {stageLabel(otherRole, match.stage)}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {tags.length > 0 && (
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {tags.map((tag) => (
-                        <button
-                          key={tag.slug}
-                          onClick={() => setActiveHashtag(tag.slug === activeHashtag ? null : tag.slug)}
-                          className={`rounded-full border px-2 py-0.5 text-xs transition-colors ${
-                            activeHashtag === tag.slug
-                              ? 'border-primary bg-primary/10 text-primary'
-                              : 'border-border text-muted-foreground hover:border-primary hover:text-primary'
-                          }`}
-                        >
-                          #{tag.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {modes.length > 0 && (
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {modes.map((label) => (
-                        <span
-                          key={label}
-                          className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                        >
-                          {label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {match.bio && (
-                    <p className="mb-4 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                      {match.bio}
-                    </p>
-                  )}
-
-                  <div className="mt-auto flex flex-col gap-2">
-                    {/* Los dos lados pueden abrir la conversación; la acepta la otra persona. */}
-                    <ContactButton
-                      otraId={match.id}
-                      alreadySent={!!connectedTo[match.id]}
-                      connectionId={connectedTo[match.id]}
-                      etiqueta={role === 'seeker' ? 'Contactar' : 'Escribir'}
-                    />
-                    <Link
-                      href={`/dashboard/perfil/${match.id}`}
-                      className="text-center text-xs text-muted-foreground hover:text-foreground hover:underline"
-                    >
-                      Ver perfil →
-                    </Link>
-                  </div>
-                </div>
+                <li key={match.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border p-3">
+                  <Link href={`/dashboard/perfil/${match.id}`} className="min-w-0 flex-1 hover:underline">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate font-semibold">{match.alias}</span>
+                      <span role="img" aria-label={role === 'seeker' ? 'Voluntario' : 'Busca apoyo'} className="shrink-0 text-sm">
+                        {role === 'seeker' ? '💛' : '🤝'}
+                      </span>
+                    </span>
+                    {resumen && <span className="block truncate text-xs text-muted-foreground">{resumen}</span>}
+                    {match.bio && <span className="mt-0.5 block truncate text-xs text-muted-foreground/80">{match.bio}</span>}
+                  </Link>
+                  {/* Los dos lados pueden abrir la conversación; la acepta la otra persona. */}
+                  <ContactButton
+                    otraId={match.id}
+                    alreadySent={!!connectedTo[match.id]}
+                    connectionId={connectedTo[match.id]}
+                    etiqueta={role === 'seeker' ? 'Contactar' : 'Escribir'}
+                    compacto
+                  />
+                </li>
               )
             })}
-          </div>
+          </ul>
           {filtered.length > visibleCount && (
             <button
               onClick={() => setVisibleCount((n) => n + PAGINA)}
