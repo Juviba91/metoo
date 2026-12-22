@@ -4,6 +4,7 @@ import { canInteractWith } from '@/app/safety/actions'
 import { MarcoChat } from '@/components/chat/marco-chat'
 import { ChatPersona } from '@/components/chat/chat-persona'
 import { aMensajeChat } from '@/lib/conversaciones'
+import { ultimosMensajes } from '@/lib/mensajes-servidor'
 import { destinatarioDe } from '@/lib/lados'
 import type { Metadata } from 'next'
 
@@ -42,28 +43,20 @@ export default async function ChatPage({
   const otherDeleted = Boolean(otherProfile?.deleted_at)
   const reportedId = isSeeker ? connection.volunteer_id : connection.seeker_id
 
-  // La comprobación de bloqueo y los mensajes no dependen entre sí: se piden a
-  // la vez para no encadenar dos idas y vueltas antes de poder pintar el chat.
-  const [canInteract, { data: messages }] = await Promise.all([
+  // Nada de esto depende de lo demás: se pide a la vez para no encadenar idas y
+  // vueltas antes de poder pintar el chat.
+  const [canInteract, messages, { data: org }] = await Promise.all([
     canInteractWith(reportedId),
-    supabase
-      .from('messages')
-      .select('id, sender_id, content, created_at')
-      .eq('connection_id', connectionId)
-      .order('created_at', { ascending: true }),
+    ultimosMensajes(supabase, connectionId),
+    // ¿Es una conversación con una asociación? (La lleva siempre en el lado de
+    // quien acompaña.) Cambian las frases sugeridas y adónde lleva su nombre.
+    supabase.from('organizaciones').select('profile_id, slug').eq('profile_id', connection.volunteer_id).maybeSingle(),
   ])
 
   // Si hay bloqueo en cualquiera de los dos sentidos, la conversación no es
   // accesible ni siquiera entrando por URL directa
   if (!canInteract) notFound()
 
-  // ¿Es una conversación con una asociación? (La lleva siempre en el lado de
-  // quien acompaña.) Cambian las frases sugeridas y adónde lleva su nombre.
-  const { data: org } = await supabase
-    .from('organizaciones')
-    .select('profile_id, slug')
-    .eq('profile_id', connection.volunteer_id)
-    .maybeSingle()
   const conAsociacion = Boolean(org)
   const soyLaAsociacion = conAsociacion && user.id === connection.volunteer_id
   const { data: respuestas } = soyLaAsociacion
@@ -74,7 +67,7 @@ export default async function ChatPage({
     <MarcoChat>
       <ChatPersona
         conexionId={connectionId}
-        mensajes={(messages ?? []).map(aMensajeChat.persona)}
+        mensajes={messages.map(aMensajeChat.persona)}
         yo={user.id}
         otraId={reportedId}
         otraAlias={otherAlias ?? 'Usuario'}
