@@ -3,16 +3,9 @@
 import { useEffect, useState } from 'react'
 import { Bell, BellOff, Loader2, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { guardarSuscripcion, quitarSuscripcion } from '@/app/dashboard/ajustes/push-actions'
+import { quitarSuscripcion } from '@/app/dashboard/ajustes/push-actions'
+import { activarLosAvisos, estadoDeLosAvisos, type EstadoAvisos as Estado } from '@/lib/push-cliente'
 import { MensajeError } from '@/components/ui/mensaje-error'
-
-type Estado = 'cargando' | 'no-soportado' | 'ios-sin-instalar' | 'bloqueado' | 'activo' | 'inactivo'
-
-function claveAplicacion(base64: string): Uint8Array {
-  const relleno = '='.repeat((4 - (base64.length % 4)) % 4)
-  const b = atob((base64 + relleno).replace(/-/g, '+').replace(/_/g, '/'))
-  return Uint8Array.from(b, (c) => c.charCodeAt(0))
-}
 
 /**
  * Avisos en este móvil (push), en Ajustes.
@@ -29,24 +22,9 @@ export function AvisosMovil() {
 
   useEffect(() => {
     let vivo = true
-    async function comprobar() {
-      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
-      const instalada =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true
-      let siguiente: Estado
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !clave) {
-        siguiente = ios && !instalada ? 'ios-sin-instalar' : 'no-soportado'
-      } else if (Notification.permission === 'denied') {
-        siguiente = 'bloqueado'
-      } else {
-        const reg = await navigator.serviceWorker.register('/sw.js')
-        const sub = await reg.pushManager.getSubscription()
-        siguiente = sub ? 'activo' : 'inactivo'
-      }
-      if (vivo) setEstado(siguiente)
-    }
-    comprobar().catch(() => vivo && setEstado('no-soportado'))
+    estadoDeLosAvisos(clave)
+      .then((e) => vivo && setEstado(e))
+      .catch(() => vivo && setEstado('no-soportado'))
     return () => {
       vivo = false
     }
@@ -55,29 +33,10 @@ export function AvisosMovil() {
   async function activar() {
     setOcupado(true)
     setError(null)
-    try {
-      const permiso = await Notification.requestPermission()
-      if (permiso !== 'granted') {
-        setEstado(permiso === 'denied' ? 'bloqueado' : 'inactivo')
-        return
-      }
-      const reg = await navigator.serviceWorker.register('/sw.js')
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: claveAplicacion(clave!) as BufferSource,
-      })
-      const res = await guardarSuscripcion(sub.toJSON() as never)
-      if (res.error) {
-        await sub.unsubscribe()
-        setError(res.error)
-        return
-      }
-      setEstado('activo')
-    } catch {
-      setError('No se pudieron activar los avisos en este dispositivo.')
-    } finally {
-      setOcupado(false)
-    }
+    const r = await activarLosAvisos(clave!)
+    setEstado(r.estado)
+    if (r.error) setError(r.error)
+    setOcupado(false)
   }
 
   async function desactivar() {

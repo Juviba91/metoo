@@ -29,6 +29,8 @@ import { BuscanVoluntarios, ProximosEncuentros } from '@/components/inicio-asoci
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
 import { siguientePaso } from '@/lib/siguiente-paso'
 import { TarjetaSaludo } from '@/components/tarjeta-saludo'
+import { OfrecerAvisos } from '@/components/ofrecer-avisos'
+import { InvitarGuia } from '@/components/invitar-guia'
 import { cuandoEs } from '@/lib/fechas'
 import { cookies } from 'next/headers'
 import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
@@ -95,6 +97,7 @@ export default async function DashboardPage({
     { data: guiaLeida },
     esAsociacion,
     todasAsociaciones,
+    { data: heEscritoGuia },
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -157,6 +160,9 @@ export default async function DashboardPage({
     // Para enseñar asociaciones a todo el mundo (no solo a quien busca): va en la
     // misma tanda, sin añadir una ida y vuelta.
     asociacionesPublicas(),
+    // «¿Has escrito ya una guía?»: la tabla no se puede leer desde la app. Si la
+    // función aún no está (migración sin aplicar), `data` es null y no se invita.
+    supabase.rpc('he_escrito_guia'),
   ])
 
   if (!profile) redirect('/onboarding')
@@ -304,6 +310,10 @@ export default async function DashboardPage({
         <h1 className="sr-only">Inicio</h1>
 
         {pasoSugerido && <TarjetaSaludo paso={pasoSugerido} />}
+
+        {/* Cuando ya hay una conversación pedida (por ti o a ti): es cuando el aviso
+            al móvil sirve. Solo sale si este dispositivo puede y aún no los tiene. */}
+        {visibleConnections.some((c) => c.status !== 'rejected') && <OfrecerAvisos />}
 
         {mostrarGuiaVoluntario && <GuiaPrimeraVez />}
 
@@ -517,6 +527,7 @@ export default async function DashboardPage({
             <BookOpen className="size-5" />
             Guías
           </TituloSeccion>
+          {lados.acompana && heEscritoGuia === false && <InvitarGuia tema={primeroVoluntario?.hashtags?.slug ?? null} />}
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
             Lo que escriben personas que han pasado por esa experiencia: lo práctico
             que nadie te cuenta.
