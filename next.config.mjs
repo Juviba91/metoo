@@ -2,12 +2,13 @@
 const nextConfig = {
   // `next dev` crearía un AGENTS.md en la raíz cada vez. Las notas del proyecto
   // ya están en CLAUDE.md.
-  agentRules: false,
+  agentRules: false, // y `agentUpgrade`, abajo: el mismo fichero
   // `unoptimized: true` venía del andamiaje inicial y hacía que el navegador
   // se descargara logo.png entero (512x512, 12 KB) para pintarlo a 28 px en la
   // cabecera. Con la optimización activada, Next lo sirve ya redimensionado y
   // en WebP/AVIF al tamaño real de cada uso.
   experimental: {
+    agentUpgrade: false,
     // El material de los grupos se sube por una server action, y el límite por
     // defecto es 1 MB. 5 MB deja sitio a un archivo de 4 (el máximo del
     // almacenamiento) más el resto del formulario, por debajo de los 4,5 MB
