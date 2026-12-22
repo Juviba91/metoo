@@ -215,6 +215,21 @@ export function validarRespuestasGuardadas(lista: unknown): Resultado<string[]> 
   return { ok: true, valor: textos }
 }
 
+/**
+ * Las iniciales con las que se pinta una asociación sin logo: las de las dos
+ * primeras palabras, sin el «Asociación» o «Fundación» del principio
+ * («Asociación Siette» → «S»). Una sola regla para la app y las imágenes.
+ */
+export function inicialesDe(nombre: string): string {
+  return nombre
+    .replace(/^(asociaci[oó]n|fundaci[oó]n)\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('')
+}
+
 /** «siette.org» en vez de «https://www.siette.org/»: lo que se lee en una ficha. */
 export function webLegible(url: string): string {
   try {

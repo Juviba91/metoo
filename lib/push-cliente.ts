@@ -8,7 +8,7 @@ import { guardarSuscripcion } from '@/app/dashboard/ajustes/push-actions'
  */
 export type EstadoAvisos = 'cargando' | 'no-soportado' | 'ios-sin-instalar' | 'bloqueado' | 'activo' | 'inactivo'
 
-export function claveAplicacion(base64: string): Uint8Array {
+function claveAplicacion(base64: string): Uint8Array {
   const relleno = '='.repeat((4 - (base64.length % 4)) % 4)
   const b = atob((base64 + relleno).replace(/-/g, '+').replace(/_/g, '/'))
   return Uint8Array.from(b, (c) => c.charCodeAt(0))

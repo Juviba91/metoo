@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@supabase/supabase-js'
+import { clientePublico } from '@/lib/supabase/publico'
 
 type Fila = { slug: string; label: string; voluntarios: number }
 
@@ -15,12 +15,7 @@ type Fila = { slug: string; label: string; voluntarios: number }
 export async function TemasConVoluntarios() {
   let filas: Fila[] = []
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    )
-    const { data } = await supabase.rpc('voluntarios_por_tema')
+    const { data } = (await clientePublico()?.rpc('voluntarios_por_tema')) ?? { data: null }
     filas = ((data ?? []) as Fila[]).filter((f) => f.voluntarios > 0).slice(0, 12)
   } catch {
     return null

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@supabase/supabase-js'
+import { clientePublico } from '@/lib/supabase/publico'
 import { LogoAsociacion } from '@/components/logo-asociacion'
 import { ordenarParaPortada } from '@/lib/asociaciones-publicas'
 
@@ -17,9 +17,8 @@ type Fila = { slug: string; nombre: string; logo_url: string | null }
 export async function AsociacionesEnMetoo() {
   let filas: Fila[] = []
   try {
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    })
+    const supabase = clientePublico()
+    if (!supabase) return null
     const completa = await supabase.from('asociaciones_publicas').select('slug, nombre, logo_url').limit(60)
     if (!completa.error) {
       filas = (completa.data ?? []) as Fila[]

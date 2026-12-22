@@ -46,24 +46,24 @@ export default async function FeedPage({
   const siguiendo = siguiendoParam === '1'
   const sigo = siguiendo ? await asociacionesQueSigo(user.id) : null
 
-  // Una asociación puede fijar una de sus publicaciones en su ficha.
-  const fijadaId = org
-    ? ((await supabase.from('organizaciones').select('publicacion_fijada').eq('profile_id', user.id).maybeSingle()).data
-        ?.publicacion_fijada ?? null)
-    : null
-
   const misTemas = ((profile.profile_hashtags ?? []) as unknown as { hashtags: { slug: string } | null }[])
     .map((t) => t.hashtags?.slug)
     .filter((slug): slug is string => Boolean(slug))
   const encuentros = activeTag ? [] : proximosEncuentrosDeTemas(asociaciones, misTemas, new Date(), 2)
 
-  const posts = await leerPosts({
-    desde: 0,
-    cuantos: POSTS_PRIMERA_CARGA,
-    tag: activeTag ?? null,
-    ocultos: hiddenIds,
-    deAutores: sigo,
-  })
+  // Los posts y, si quien mira es una asociación, cuál tiene fijada en su ficha:
+  // independientes, a la vez.
+  const [posts, fijada] = await Promise.all([
+    leerPosts({
+      desde: 0,
+      cuantos: POSTS_PRIMERA_CARGA,
+      tag: activeTag ?? null,
+      ocultos: hiddenIds,
+      deAutores: sigo,
+    }),
+    org ? supabase.from('organizaciones').select('publicacion_fijada').eq('profile_id', user.id).maybeSingle() : null,
+  ])
+  const fijadaId = fijada?.data?.publicacion_fijada ?? null
 
   return (
     <MarcoApp burbuja>
