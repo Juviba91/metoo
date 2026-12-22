@@ -1,5 +1,6 @@
 'use server'
 
+import { borrarArchivosAsociacion } from '@/lib/archivos-asociacion'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
@@ -181,6 +182,9 @@ export async function deleteAccount(): Promise<{ error?: string }> {
     console.error('Error al eliminar la cuenta:', error)
     return { error: 'No se pudo eliminar la cuenta. Inténtalo de nuevo o escríbenos.' }
   }
+
+  // Solo después de que la base lo haya borrado, y solo la carpeta de quien llama.
+  await borrarArchivosAsociacion(user.id)
 
   // Borrar el usuario invalida sus tokens, pero el navegador sigue guardando la
   // cookie: sin esto la siguiente página se renderiza con una sesión que ya no

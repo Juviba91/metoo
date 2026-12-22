@@ -24,6 +24,24 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('next/headers', () => ({ headers: async () => new Map() }))
 
+const almacen: { archivos: Record<string, string[]>; borrados: string[]; falla: boolean } = { archivos: {}, borrados: [], falla: false }
+vi.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({
+    storage: {
+      from: (bucket: string) => ({
+        list: async (carpeta: string) => {
+          if (almacen.falla) throw new Error('sin red')
+          return { data: (almacen.archivos[`${bucket}/${carpeta}`] ?? []).map((name) => ({ name })), error: null }
+        },
+        remove: async (rutas: string[]) => {
+          almacen.borrados.push(...rutas.map((r) => `${bucket}/${r}`))
+          return { error: null }
+        },
+      }),
+    },
+  }),
+}))
+
 const { deleteAccount } = await import('@/app/auth/actions')
 
 function setup(spec: MockSpec = {}) {
@@ -33,6 +51,9 @@ function setup(spec: MockSpec = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  almacen.archivos = { 'logos/user-1': ['a.png'], 'publicaciones/user-1': ['b.jpg', 'c.jpg'], 'logos/otra': ['z.png'] }
+  almacen.borrados = []
+  almacen.falla = false
 })
 
 describe('deleteAccount', () => {
@@ -68,5 +89,30 @@ describe('deleteAccount', () => {
 
     expect(res.error).toBeTruthy()
     expect(mock.client.auth.signOut).not.toHaveBeenCalled()
+  })
+
+  it('borra el logo y las imágenes de quien se va, y de nadie más', async () => {
+    setup()
+
+    await expect(deleteAccount()).rejects.toThrow('NEXT_REDIRECT')
+
+    expect(almacen.borrados.sort()).toEqual(['logos/user-1/a.png', 'publicaciones/user-1/b.jpg', 'publicaciones/user-1/c.jpg'])
+  })
+
+  it('no toca los archivos si la cuenta no se llegó a borrar', async () => {
+    setup({ rpc: { eliminar_mi_cuenta: { error: { message: 'boom' } } } })
+
+    await deleteAccount()
+
+    expect(almacen.borrados).toEqual([])
+  })
+
+  it('si falla el almacenamiento, la baja termina igual', async () => {
+    almacen.falla = true
+    const mock = setup()
+
+    await expect(deleteAccount()).rejects.toThrow('NEXT_REDIRECT')
+
+    expect(mock.client.auth.signOut).toHaveBeenCalled()
   })
 })
