@@ -29,6 +29,21 @@ const nextConfig = {
       static: 300,
     },
   },
+  // Que nadie pueda meter la app dentro de otra web (y engañar a alguien para que
+  // pulse algo sin verlo), que el navegador no adivine tipos de archivo, y que al
+  // salir a otra web no se mande desde qué página se viene: solo el dominio.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ]
+  },
   // Un enlace corto y fácil de dictar para los correos a asociaciones; la
   // página de verdad es /asociaciones/alta.
   async redirects() {
