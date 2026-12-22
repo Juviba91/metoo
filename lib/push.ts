@@ -23,19 +23,21 @@ function configurar(): boolean {
 }
 
 /**
- * Manda un aviso push a todos los dispositivos de una cuenta.
+ * Manda un aviso push a todos los dispositivos de una cuenta, o de varias (una
+ * sola consulta para todas: antes un mensaje de grupo hacía una por miembro).
  *
  * Se llama después de responder (con `after`), así que nunca retrasa ni rompe
  * la acción que lo dispara. Las suscripciones caducadas (404/410: la app se
  * desinstaló o se quitó el permiso) se borran al encontrarlas.
  */
-export async function enviarPush(profileId: string, aviso: AvisoPush): Promise<void> {
-  if (!configurar()) return
+export async function enviarPush(para: string | string[], aviso: AvisoPush): Promise<void> {
+  const ids = [para].flat()
+  if (!configurar() || ids.length === 0) return
   const admin = createAdminClient()
   const { data: subs } = await admin
     .from('push_suscripciones')
     .select('id, endpoint, p256dh, auth')
-    .eq('profile_id', profileId)
+    .in('profile_id', ids)
 
   await Promise.all(
     (subs ?? []).map(async (s) => {
@@ -121,15 +123,14 @@ export async function avisarGrupo(grupoId: string, deId: string): Promise<void> 
   ])
   if (!grupo || !miembros?.length) return
 
-  await Promise.all(
-    miembros.map((m) =>
-      enviarPush(m.profile_id as string, {
-        titulo: 'Mensaje nuevo en tu grupo',
-        cuerpo: `Hay mensajes nuevos en «${grupo.nombre}»`,
-        url: `/dashboard/grupos/${grupoId}`,
-        etiqueta: `grupo-${grupoId}`,
-      }),
-    ),
+  await enviarPush(
+    miembros.map((m) => m.profile_id as string),
+    {
+      titulo: 'Mensaje nuevo en tu grupo',
+      cuerpo: `Hay mensajes nuevos en «${grupo.nombre}»`,
+      url: `/dashboard/grupos/${grupoId}`,
+      etiqueta: `grupo-${grupoId}`,
+    },
   )
 }
 
@@ -145,15 +146,14 @@ export async function avisarSeguidores(orgId: string, nombre: string): Promise<v
     .select('profile_id')
     .eq('organizacion_id', orgId)
     .limit(MAX_AVISADOS_GRUPO)
-  await Promise.all(
-    (seguidores ?? []).map((s) =>
-      enviarPush(s.profile_id as string, {
-        titulo: `${nombre} ha publicado`,
-        cuerpo: 'Una asociación que sigues ha compartido algo en metoo',
-        url: '/feed?siguiendo=1',
-        etiqueta: `asociacion-${orgId}`,
-      }),
-    ),
+  await enviarPush(
+    (seguidores ?? []).map((s) => s.profile_id as string),
+    {
+      titulo: `${nombre} ha publicado`,
+      cuerpo: 'Una asociación que sigues ha compartido algo en metoo',
+      url: '/feed?siguiendo=1',
+      etiqueta: `asociacion-${orgId}`,
+    },
   )
 }
 
