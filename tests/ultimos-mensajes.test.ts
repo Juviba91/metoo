@@ -41,4 +41,12 @@ describe('mensajes al abrir un chat', () => {
     expect(src).toContain('ultimosMensajes(')
     expect(src).not.toContain("from('messages')")
   })
+
+  it('el chat con el equipo también pide los últimos, no los primeros', () => {
+    for (const p of ['app/dashboard/equipo/page.tsx', 'app/admin/mensajes/[id]/page.tsx']) {
+      const src = readFileSync(p, 'utf8')
+      expect(src).toContain("order('creado_en', { ascending: false })")
+      expect(src).toContain('.reverse()')
+    }
+  })
 })
