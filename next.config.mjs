@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // `next dev` crearía un AGENTS.md en la raíz cada vez. Las notas del proyecto
+  // ya están en CLAUDE.md.
+  agentRules: false,
   // `unoptimized: true` venía del andamiaje inicial y hacía que el navegador
   // se descargara logo.png entero (512x512, 12 KB) para pintarlo a 28 px en la
   // cabecera. Con la optimización activada, Next lo sirve ya redimensionado y
