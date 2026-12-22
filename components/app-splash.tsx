@@ -31,7 +31,9 @@ const RUTAS_DE_APP = String.raw`^\/(dashboard|feed|onboarding)(\/|$)`
 export function AppSplash() {
   return (
     <>
-      <div id="app-splash" aria-hidden="true">
+      {/* El script de abajo le pone display:none en las rutas que no son de la app,
+          antes de hidratar: sin esto React avisa de que el atributo no coincide. */}
+      <div id="app-splash" aria-hidden="true" suppressHydrationWarning>
         {/* next/image para que llegue ya redimensionado a 72 px y en WebP, en
             vez del original de 512 px. `priority` lo precarga: es lo único que
             se ve mientras arranca la app. */}

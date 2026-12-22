@@ -2,7 +2,8 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createClient } from '@supabase/supabase-js'
+import { fichaParaImagen, logoParaImagen } from '@/lib/imagenes-asociacion'
+import { inicialesDe } from '@/lib/asociaciones'
 import QRCode from 'qrcode'
 import { URL_SITIO } from '@/lib/sitio'
 
@@ -10,8 +11,6 @@ import { URL_SITIO } from '@/lib/sitio'
 export const revalidate = 3600
 
 const ACCENT = '#d9a679'
-
-type Ficha = { nombre: string; logo_url: string | null; temas: { label: string }[] }
 
 /**
  * Una imagen vertical (1080×1920) para las stories de Instagram o el estado de
@@ -21,17 +20,7 @@ type Ficha = { nombre: string; logo_url: string | null; temas: { label: string }
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  let a: Ficha | null = null
-  if (url && clave) {
-    const { data } = await createClient(url, clave, { auth: { persistSession: false } })
-      .from('asociaciones_publicas')
-      .select('nombre, logo_url, temas')
-      .eq('slug', slug)
-      .maybeSingle()
-    a = (data as unknown as Ficha | null) ?? null
-  }
+  const a = await fichaParaImagen(slug)
   if (!a) return new Response('No existe', { status: 404 })
 
   const enlace = `${URL_SITIO}/asociaciones/${slug}`
@@ -40,14 +29,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     QRCode.toDataURL(`${enlace}?utm_source=story`, { errorCorrectionLevel: 'M', margin: 1, width: 420 }),
   ])
   const marcaSrc = `data:image/png;base64,${marca.toString('base64')}`
-  // satori no pinta WebP: con un logo WebP salen las iniciales.
-  const logo = a.logo_url && /\.(png|jpe?g)$/i.test(a.logo_url) ? a.logo_url : null
-  const iniciales = a.nombre
-    .split(/\s+/)
-    .filter((p) => p.length > 2)
-    .slice(0, 2)
-    .map((p) => p[0]!.toUpperCase())
-    .join('')
+  const logo = logoParaImagen(a.logo_url)
+  const iniciales = inicialesDe(a.nombre)
   const temas = a.temas.slice(0, 3).map((t) => `#${t.label}`)
 
   const imagen = new ImageResponse(

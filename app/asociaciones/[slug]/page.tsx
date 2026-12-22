@@ -47,18 +47,18 @@ export default async function FichaAsociacionPage({ params }: Props) {
 
   // Escribir y seguir: cualquiera con sesión que no sea una asociación. La
   // conversación la abre siempre la persona; la asociación la responde.
-  const esAsociacion = user ? Boolean(await miAsociacion(user.id)) : false
+  let esAsociacion = false
   let contacto: { orgId: string; conexionId?: string } | null = null
   let siguiendo = false
   let publicaciones: { id: string; content: string; created_at: string | null; imagen_url: string | null }[] = []
   if (user) {
     const supabase = await createClient()
-    const { data: org } = await supabase
-      .from('organizaciones')
-      .select('profile_id')
-      .eq('slug', a.slug)
-      .eq('estado', 'aprobada')
-      .maybeSingle()
+    // Independientes: a la vez, no una tras otra.
+    const [mia, { data: org }] = await Promise.all([
+      miAsociacion(user.id),
+      supabase.from('organizaciones').select('profile_id').eq('slug', a.slug).eq('estado', 'aprobada').maybeSingle(),
+    ])
+    esAsociacion = Boolean(mia)
     if (org) {
       const [{ data: conexion }, { data: sigue }, { data: posts }] = await Promise.all([
         supabase.from('connections').select('id, status').eq('seeker_id', user.id).eq('volunteer_id', org.profile_id).maybeSingle(),

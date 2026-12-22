@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { inicialesDe } from '@/lib/asociaciones'
 
 /**
  * El logo de una asociación, o sus iniciales si no tiene. Las personas no
@@ -19,13 +20,7 @@ export function LogoAsociacion({
   tamano?: number
   className?: string
 }) {
-  const iniciales = nombre
-    .replace(/^(asociaci[oó]n|fundaci[oó]n)\s+/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('')
+  const iniciales = inicialesDe(nombre)
 
   const estilo = { width: tamano, height: tamano }
   if (url) {

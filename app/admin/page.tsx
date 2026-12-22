@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { calcularEmbudo } from '@/lib/embudo'
+import { calcularActividad } from '@/lib/actividad'
 import { dondeSeQuedan } from '@/lib/alta'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import { posiblesParejas, type PerfilPareja } from '@/lib/posibles-parejas'
@@ -56,6 +57,7 @@ export default async function AdminPage() {
     { data: bloqueos },
     { data: organizaciones },
     { data: gruposOrg },
+    { data: suscripcionesPush },
   ] = await Promise.all([
     admin
       .from('profiles')
@@ -96,9 +98,9 @@ export default async function AdminPage() {
       .limit(100),
     // Para el embudo. Con el tamaño de hoy cabe todo; si un día no, esto pasa
     // a una función de la base que devuelva los recuentos.
-    admin.from('connections').select('id, seeker_id, volunteer_id').limit(5000),
+    admin.from('connections').select('id, seeker_id, volunteer_id, status, abre_voluntario').limit(5000),
     admin.from('messages').select('connection_id, sender_id').limit(20000),
-    admin.from('profiles').select('id, deleted_at').limit(5000),
+    admin.from('profiles').select('id, role, is_active, deleted_at').limit(5000),
     admin.from('guia_votos').select('util, hashtags(slug)').limit(10000),
     // Los temas de cada cuenta con su papel EN ESE TEMA: se enseñan junto a
     // cada usuario («acompaña en…», «busca apoyo en…»).
@@ -120,6 +122,8 @@ export default async function AdminPage() {
       .select('profile_id, nombre, nombre_legal, cif, web, email_contacto, descripcion, slug, estado, solicitada_en, organizacion_temas(hashtags(label))')
       .order('solicitada_en', { ascending: false }),
     admin.from('grupos').select('organizacion_id').is('archivado_en', null),
+    // Quién puede recibir avisos en el móvil (una fila por dispositivo).
+    admin.from('push_suscripciones').select('profile_id').limit(5000),
   ])
 
   // «¿Te ha servido?» por guía, con la misma clave que los grupos de abajo.
@@ -149,6 +153,12 @@ export default async function AdminPage() {
     mensajes: (mensajesEmbudo ?? []) as { connection_id: string; sender_id: string }[],
   })
   const tope = Math.max(1, embudo[0]?.personas ?? 1)
+  const actividad = calcularActividad({
+    usuarios: (authResult?.users ?? []).map((u) => ({ id: u.id, email: u.email ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })),
+    perfiles: ((perfilesEmbudo ?? []) as { id: string; role: string; is_active: boolean; deleted_at: string | null }[]),
+    conexiones: (conexionesEmbudo ?? []) as { seeker_id: string; volunteer_id: string; status: string; abre_voluntario: boolean | null }[],
+    suscripciones: (suscripcionesPush ?? []) as { profile_id: string }[],
+  })
 
   const seQuedan = dondeSeQuedan(
     (authResult?.users ?? []).map((u) => ({ id: u.id, email: u.email ?? null })),
@@ -334,6 +344,24 @@ export default async function AdminPage() {
               )
             })}
           </ol>
+
+          <div className="mt-6">
+            <h3 className="mb-1 text-sm font-semibold">Actividad reciente</h3>
+            <p className="mb-3 text-xs text-muted-foreground">
+              El embudo cuenta desde el principio; esto dice si la gente vuelve.
+            </p>
+            <ul className="space-y-1 text-sm">
+              {actividad.map((l) => (
+                <li key={l.etiqueta} className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">{l.etiqueta}</span>
+                  <span className="tabular-nums">
+                    {l.personas}
+                    {l.de !== undefined && <span className="ml-1.5 text-xs text-muted-foreground">de {l.de}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {sinTerminar > 0 && (
             <div className="mt-6">

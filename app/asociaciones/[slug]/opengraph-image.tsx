@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createClient } from '@supabase/supabase-js'
+import { fichaParaImagen, logoParaImagen } from '@/lib/imagenes-asociacion'
+import { inicialesDe } from '@/lib/asociaciones'
 
 export const alt = 'Asociación en metoo'
 export const size = { width: 1200, height: 630 }
@@ -11,44 +12,16 @@ export const revalidate = 3600
 
 const ACCENT = '#d9a679'
 
-type Ficha = { nombre: string; logo_url: string | null; provincia: string | null; temas: { label: string }[] }
-
-/** Sin sesión, por la vista pública: la tarjeta la piden WhatsApp, Instagram… */
-async function leerFicha(slug: string): Promise<Ficha | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !clave) return null
-  try {
-    const { data } = await createClient(url, clave, { auth: { persistSession: false } })
-      .from('asociaciones_publicas')
-      .select('nombre, logo_url, provincia, temas')
-      .eq('slug', slug)
-      .maybeSingle()
-    return (data as unknown as Ficha | null) ?? null
-  } catch {
-    return null
-  }
-}
-
-function iniciales(nombre: string): string {
-  return nombre
-    .split(/\s+/)
-    .filter((p) => p.length > 2 || /^[A-ZÁÉÍÓÚÑ]/.test(p))
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('')
-}
-
 /**
  * La tarjeta que sale al compartir la ficha: logo, nombre y temas. El logo
  * solo si es PNG o JPG (satori no pinta WebP); si no, las iniciales.
  */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [a, marca] = await Promise.all([leerFicha(slug), readFile(join(process.cwd(), 'public', 'logo.png'))])
+  const [a, marca] = await Promise.all([fichaParaImagen(slug), readFile(join(process.cwd(), 'public', 'logo.png'))])
   const marcaSrc = `data:image/png;base64,${marca.toString('base64')}`
   const nombre = a?.nombre ?? 'Asociación'
-  const logo = a?.logo_url && /\.(png|jpe?g)$/i.test(a.logo_url) ? a.logo_url : null
+  const logo = logoParaImagen(a?.logo_url ?? null)
   const temas = (a?.temas ?? []).slice(0, 3).map((t) => `#${t.label}`)
   const linea = ['Asociación', a?.provincia].filter(Boolean).join(' · ')
 
@@ -85,7 +58,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 color: ACCENT,
               }}
             >
-              {iniciales(nombre) || 'A'}
+              {inicialesDe(nombre) || 'A'}
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>

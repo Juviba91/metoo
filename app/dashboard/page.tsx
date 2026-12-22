@@ -29,6 +29,8 @@ import { BuscanVoluntarios, ProximosEncuentros } from '@/components/inicio-asoci
 import { AsociacionesDeTusTemas } from '@/components/asociaciones-de-tus-temas'
 import { siguientePaso } from '@/lib/siguiente-paso'
 import { TarjetaSaludo } from '@/components/tarjeta-saludo'
+import { OfrecerAvisos } from '@/components/ofrecer-avisos'
+import { InvitarGuia } from '@/components/invitar-guia'
 import { cuandoEs } from '@/lib/fechas'
 import { cookies } from 'next/headers'
 import { GuiaPrimeraVez } from '@/components/guia-primera-vez'
@@ -95,6 +97,7 @@ export default async function DashboardPage({
     { data: guiaLeida },
     esAsociacion,
     todasAsociaciones,
+    { data: heEscritoGuia },
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -157,6 +160,9 @@ export default async function DashboardPage({
     // Para enseñar asociaciones a todo el mundo (no solo a quien busca): va en la
     // misma tanda, sin añadir una ida y vuelta.
     asociacionesPublicas(),
+    // «¿Has escrito ya una guía?»: la tabla no se puede leer desde la app. Si la
+    // función aún no está (migración sin aplicar), `data` es null y no se invita.
+    supabase.rpc('he_escrito_guia'),
   ])
 
   if (!profile) redirect('/onboarding')
@@ -193,13 +199,15 @@ export default async function DashboardPage({
     : []
   const avisosPedidos = ((misAvisos ?? []) as { hashtag_id: string }[]).map((a) => a.hashtag_id)
 
+  // Mis temas de cada lado. Un tema sin papel propio es del papel con el que me
+  // registré. (Sin mirar `lados`: si no estoy de un lado, no tengo temas de él.)
+  const temasDe = (lado: 'seeker' | 'volunteer') => misTemas.filter((t) => (t.role ?? profile.role) === lado)
+  const slugsDe = (temas: TemaPerfil[]) => temas.flatMap((t) => (t.hashtags?.slug ? [t.hashtags.slug] : []))
+  const primeroSeeker = temasDe('seeker')[0]
+  const primeroVoluntario = temasDe('volunteer')[0]
+
   // Las asociaciones de los temas en los que busco apoyo.
-  const temasQueBusco = lados.busca
-    ? misTemas
-        .filter((t) => (t.role ?? profile.role) === 'seeker')
-        .map((t) => t.hashtags?.slug)
-        .filter((slug): slug is string => Boolean(slug))
-    : []
+  const temasQueBusco = slugsDe(temasDe('seeker'))
   // Las de mis temas si las hay; si no (otro tema, o quien solo acompaña), unas
   // pocas de las que hay, para que cualquiera pueda ver quién está en metoo.
   const asociacionesMias = temasQueBusco.length ? asociacionesDeMisTemas(todasAsociaciones, temasQueBusco) : []
@@ -207,18 +215,10 @@ export default async function DashboardPage({
   const asociacionesAMostrar = asociacionesDeTusTemas ? asociacionesMias : todasAsociaciones.slice(0, 3)
 
   // A quien acompaña: las de sus temas que buscan voluntarios.
-  const temasQueAcompano = lados.acompana
-    ? misTemas
-        .filter((t) => (t.role ?? profile.role) === 'volunteer')
-        .map((t) => t.hashtags?.slug)
-        .filter((slug): slug is string => Boolean(slug))
-    : []
+  const temasQueAcompano = slugsDe(temasDe('volunteer'))
   const buscanVoluntarios = asociacionesQueBuscanVoluntarios(todasAsociaciones, temasQueAcompano)
   // Los encuentros abiertos de cualquiera de mis temas, busque o acompañe.
-  const encuentrosDeTema = proximosEncuentrosDeTemas(
-    todasAsociaciones,
-    misTemas.map((t) => t.hashtags?.slug).filter((slug): slug is string => Boolean(slug)),
-  )
+  const encuentrosDeTema = proximosEncuentrosDeTemas(todasAsociaciones, slugsDe(misTemas))
   // Si no hay voluntario en un tema, las asociaciones de ese tema, en el mismo aviso.
   const slugsSinNadie = new Set(sinNadie.map((t) => t.slug))
   const asociacionesSinNadie = todasAsociaciones
@@ -251,8 +251,6 @@ export default async function DashboardPage({
   // ninguna consulta).
   const { noLeidos } = await contadoresBarra()
   const labelTema = (t: TemaPerfil | undefined) => t?.hashtags?.label ?? null
-  const primeroSeeker = misTemas.find((t) => (t.role ?? profile.role) === 'seeker')
-  const primeroVoluntario = misTemas.find((t) => (t.role ?? profile.role) === 'volunteer')
   const buscadorSinHablar = lados.acompana ? candidatos.buscadores.find((c) => !connectedTo[c.id]) : undefined
   const pasoSugerido = siguientePaso({
     alias: profile.alias,
@@ -304,6 +302,10 @@ export default async function DashboardPage({
         <h1 className="sr-only">Inicio</h1>
 
         {pasoSugerido && <TarjetaSaludo paso={pasoSugerido} />}
+
+        {/* Cuando ya hay una conversación pedida (por ti o a ti): es cuando el aviso
+            al móvil sirve. Solo sale si este dispositivo puede y aún no los tiene. */}
+        {visibleConnections.some((c) => c.status !== 'rejected') && <OfrecerAvisos />}
 
         {mostrarGuiaVoluntario && <GuiaPrimeraVez />}
 
@@ -517,6 +519,7 @@ export default async function DashboardPage({
             <BookOpen className="size-5" />
             Guías
           </TituloSeccion>
+          {lados.acompana && heEscritoGuia === false && <InvitarGuia tema={primeroVoluntario?.hashtags?.slug ?? null} />}
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
             Lo que escriben personas que han pasado por esa experiencia: lo práctico
             que nadie te cuenta.

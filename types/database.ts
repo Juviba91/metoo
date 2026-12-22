@@ -1054,6 +1054,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      he_escrito_guia: { Args: Record<string, never>; Returns: boolean }
       poner_logo_asociacion: { Args: { p_url: string | null }; Returns: undefined }
       actualizar_asociacion_extra: {
         Args: { p_busca_voluntarios: boolean; p_url_colabora: string | null; p_respuesta: string | null }

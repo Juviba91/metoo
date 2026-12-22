@@ -4,7 +4,7 @@ import { LogoAsociacion } from '@/components/logo-asociacion'
 import { MODALIDADES } from '@/lib/provincias'
 import type { AsociacionPublica } from '@/lib/asociaciones'
 
-/** Una asociación en el directorio y en las páginas por tema o provincia. */
+/** Una asociación: en el directorio, en las páginas por tema o provincia y en Inicio. */
 export function TarjetaAsociacion({ a }: { a: AsociacionPublica }) {
   return (
     <Link
@@ -26,6 +26,7 @@ export function TarjetaAsociacion({ a }: { a: AsociacionPublica }) {
       <p className="mt-auto text-xs text-muted-foreground">
         {a.temas.map((t) => `#${t.label}`).join(' · ')}
         {a.grupos.length > 0 && ` · ${a.grupos.length} ${a.grupos.length === 1 ? 'grupo abierto' : 'grupos abiertos'}`}
+        {a.encuentros.length > 0 && ` · ${a.encuentros.length} ${a.encuentros.length === 1 ? 'encuentro' : 'encuentros'}`}
       </p>
       {a.busca_voluntarios && (
         <p className="flex items-center gap-1 text-xs font-medium text-primary">

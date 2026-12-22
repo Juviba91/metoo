@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { AsociacionPublica } from '@/lib/asociaciones'
 
@@ -42,8 +43,11 @@ export function ordenarParaPortada<T extends { nombre: string; logo_url?: string
  * Las asociaciones aprobadas, por la vista pública (se lee sin sesión). Si
  * falla, se anota y se repite con las columnas de siempre; si tampoco, lista
  * vacía en vez de romper la página.
+ *
+ * Con `cache`: en una misma petición la piden varias piezas (los metadatos y la
+ * página, el directorio y sus filtros…) y cada una repetía la consulta.
  */
-export async function asociacionesPublicas(): Promise<AsociacionPublica[]> {
+export const asociacionesPublicas = cache(async (): Promise<AsociacionPublica[]> => {
   const supabase = await createClient()
   const completa = await supabase.from('asociaciones_publicas').select(COLUMNAS_COMPLETAS).order('nombre')
   if (!completa.error) return (completa.data ?? []) as unknown as AsociacionPublica[]
@@ -55,9 +59,10 @@ export async function asociacionesPublicas(): Promise<AsociacionPublica[]> {
     return []
   }
   return ((basica.data ?? []) as unknown as Partial<AsociacionPublica>[]).map(completarAsociacion)
-}
+})
 
-export async function asociacionPublica(slug: string): Promise<AsociacionPublica | null> {
+/** Una ficha por su slug. También con `cache`: `generateMetadata` y la página la piden las dos. */
+export const asociacionPublica = cache(async (slug: string): Promise<AsociacionPublica | null> => {
   const supabase = await createClient()
   const completa = await supabase.from('asociaciones_publicas').select(COLUMNAS_COMPLETAS).eq('slug', slug).maybeSingle()
   if (!completa.error) return (completa.data as unknown as AsociacionPublica | null) ?? null
@@ -69,4 +74,4 @@ export async function asociacionPublica(slug: string): Promise<AsociacionPublica
     return null
   }
   return completarAsociacion(basica.data as unknown as Partial<AsociacionPublica>)
-}
+})

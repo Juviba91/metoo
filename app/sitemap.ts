@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { createClient } from '@supabase/supabase-js'
+import { clientePublico } from '@/lib/supabase/publico'
 import { URL_SITIO } from '@/lib/sitio'
 import { rutasSeo } from '@/lib/asociaciones-seo'
 import { slugProvincia } from '@/lib/provincias'
@@ -38,11 +38,10 @@ export const revalidate = 3600
 
 /** Si falla (o la vista aún no existe), el sitemap sale igual, sin fichas. */
 async function fichasDeAsociaciones(): Promise<MetadataRoute.Sitemap> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !clave) return []
+  const supabase = clientePublico()
+  if (!supabase) return []
   try {
-    const { data } = await createClient(url, clave, { auth: { persistSession: false } })
+    const { data } = await supabase
       .from('asociaciones_publicas')
       .select('slug, temas, provincia, encuentros')
     const filas = (data ?? []) as unknown as {

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { BadgeCheck, Heart, Pin } from 'lucide-react'
 import { toggleReaction, fetchMorePosts } from './actions'
 import { fijarPublicacion } from '@/app/dashboard/asociacion/actions'
-import { trocearEnlaces } from '@/lib/enlaces'
+import { TextoConEnlaces } from '@/components/texto-con-enlaces'
 import { LogoAsociacion } from '@/components/logo-asociacion'
 import { fusionarPosts, POSTS_POR_PAGINA, type PostFeed } from '@/lib/feed'
 import { toSlug } from '@/lib/slug'
@@ -22,17 +22,7 @@ function renderContent(content: string, conEnlaces = false) {
   const parts = content.split(/(#[a-záéíóúüñA-ZÁÉÍÓÚÜÑ0-9_-]+)/g)
   return parts.map((part, i) =>
     !part.startsWith('#') && conEnlaces ? (
-      <span key={i}>
-        {trocearEnlaces(part).map((t, j) =>
-          t.href ? (
-            <a key={j} href={t.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-primary underline">
-              {t.texto}
-            </a>
-          ) : (
-            <span key={j}>{t.texto}</span>
-          ),
-        )}
-      </span>
+      <TextoConEnlaces key={i} texto={part} className="text-primary" />
     ) : part.startsWith('#') ? (
       <Link
         key={i}
