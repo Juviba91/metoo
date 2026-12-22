@@ -78,6 +78,23 @@ describe('createPost: enlazado de hashtags', () => {
     expect(etiquetasPedidas(mock)).toEqual(['cancer'])
   })
 
+  it('guarda las etiquetas a la vez, no una tras otra', async () => {
+    const mock = setup()
+    let enCurso = 0
+    let maximo = 0
+    mock.client.rpc.mockImplementation(async () => {
+      maximo = Math.max(maximo, ++enCurso)
+      await new Promise((r) => setTimeout(r, 5))
+      enCurso--
+      return { data: HASHTAG_OK.data, error: null }
+    })
+
+    await createPost('#uno #dos #tres')
+
+    expect(maximo).toBe(3)
+    expect(enlaces(mock)).toBe(3)
+  })
+
   it('sigue publicando aunque la etiqueta no se pueda crear', async () => {
     // Pasa de verdad al llegar al tope de etiquetas nuevas por hora: la RPC
     // devuelve error. El post ya está escrito y no se pierde por eso.
