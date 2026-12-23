@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
+import { todasLasFilas } from '@/lib/todas-las-filas'
 import type { Metadata } from 'next'
 import { Pagina, CabeceraPagina, Volver } from '@/components/pagina'
 import { exigirAdmin } from '@/lib/admin'
@@ -18,12 +19,15 @@ export default async function MensajesEquipoPage() {
 
   const admin = createAdminClient()
   const [{ data: perfiles }, { data: mensajes }] = await Promise.all([
-    admin.from('profiles').select('id, alias, role, city').is('deleted_at', null).limit(1000),
-    admin
-      .from('mensajes_equipo')
-      .select('usuario_id, del_equipo, contenido, creado_en')
-      .order('creado_en', { ascending: false })
-      .limit(5000),
+    todasLasFilas((a, b) => admin.from('profiles').select('id, alias, role, city').is('deleted_at', null).order('id').range(a, b)),
+    todasLasFilas((a, b) =>
+      admin
+        .from('mensajes_equipo')
+        .select('usuario_id, del_equipo, contenido, creado_en')
+        .order('creado_en', { ascending: false })
+        .order('id', { ascending: false })
+        .range(a, b),
+    ),
   ])
 
   const hilos = hilosDeEquipo(

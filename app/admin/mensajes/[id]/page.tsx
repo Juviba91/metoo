@@ -29,11 +29,12 @@ export default async function ConversacionEquipoPage({ params }: { params: Promi
   if (!perfil || perfil.deleted_at) notFound()
 
   const [{ data: mensajes }, { data: temas }] = await Promise.all([
+    // Los últimos: se piden del final y se dan la vuelta (abajo).
     admin
       .from('mensajes_equipo')
       .select('id, del_equipo, contenido, creado_en')
       .eq('usuario_id', id)
-      .order('creado_en', { ascending: true })
+      .order('creado_en', { ascending: false })
       .limit(500),
     admin.from('profile_hashtags').select('role, hashtags(label)').eq('profile_id', id),
   ])
@@ -71,7 +72,7 @@ export default async function ConversacionEquipoPage({ params }: { params: Promi
       <ChatEquipo
         usuarioId={id}
         soyEquipo
-        mensajes={(mensajes ?? []).map((m) => aMensajeChat.equipo(m, id))}
+        mensajes={(mensajes ?? []).reverse().map((m) => aMensajeChat.equipo(m, id))}
         enviar={async (contenido) => {
           'use server'
           return responderComoEquipo(id, contenido)

@@ -18,15 +18,16 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     from: (tabla: string) => ({
       select: () => ({
-        eq: () =>
-          tabla === 'push_suscripciones'
-            ? Promise.resolve({
-                data: [
+        in: async () => ({
+          data:
+            tabla === 'push_suscripciones'
+              ? [
                   { id: 's1', endpoint: 'https://push.example/buena', p256dh: 'k', auth: 'a' },
                   { id: 's2', endpoint: 'https://push.example/vieja', p256dh: 'k', auth: 'a' },
-                ],
-              })
-            : { maybeSingle: async () => ({ data: { alias: 'Bea' } }) },
+                ]
+              : null,
+        }),
+        eq: () => ({ maybeSingle: async () => ({ data: { alias: 'Bea' } }) }),
       }),
       delete: () => ({ eq: async (_c: string, id: string) => { borrados.push(id); return {} } }),
     }),

@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const envios: { endpoint: string; payload: string }[] = []
 let miembros: { profile_id: string }[] = []
 let filtros: { metodo: string; args: unknown[] }[] = []
+/** Cuántas veces se preguntan los dispositivos, y de quién. */
+let dispositivosDe: string[][] = []
 
 vi.mock('web-push', () => ({
   default: {
@@ -24,12 +26,13 @@ vi.mock('@/lib/supabase/admin', () => ({
         }
       }
       b.select = () => b
+      b.in = async (_c: string, ids: string[]) => {
+        dispositivosDe.push(ids)
+        return { data: ids.map((id) => ({ id: `s-${id}`, endpoint: `https://push.example/${id}`, p256dh: 'k', auth: 'a' })) }
+      }
       b.maybeSingle = async () => ({ data: tabla === 'grupos' ? { nombre: 'Familias UCI' } : { alias: 'Bea' } })
-      // Cada miembro tiene un dispositivo, y su endpoint dice de quién es.
       b.then = (ok: (v: unknown) => unknown) =>
-        Promise.resolve(
-          tabla === 'grupo_miembros' ? { data: miembros } : { data: [{ id: 's', endpoint: `https://push.example/${filtros.length}`, p256dh: 'k', auth: 'a' }] },
-        ).then(ok)
+        Promise.resolve({ data: ['grupo_miembros', 'asociacion_seguidores'].includes(tabla) ? miembros : null }).then(ok)
       return b
     },
   }),
@@ -38,6 +41,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 beforeEach(() => {
   envios.length = 0
   filtros = []
+  dispositivosDe = []
   miembros = [{ profile_id: 'u-ana' }, { profile_id: 'u-carl' }]
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'pub'
   process.env.VAPID_PRIVATE_KEY = 'priv'
@@ -69,6 +73,18 @@ describe('push de grupos y aceptaciones', () => {
     expect(filtros).toContainEqual({ metodo: 'neq', args: ['profile_id', 'u-bea'] })
     expect(filtros).toContainEqual({ metodo: 'is', args: ['expulsado_en', null] })
     expect(filtros.some((f) => f.metodo === 'limit')).toBe(true)
+  })
+
+  it('pide los dispositivos de todos en una sola consulta, en el grupo y al publicar', async () => {
+    const { avisarGrupo, avisarSeguidores } = await import('@/lib/push')
+
+    await avisarGrupo('g1', 'u-bea')
+    expect(dispositivosDe).toEqual([['u-ana', 'u-carl']])
+    expect(envios.map((e) => e.endpoint)).toEqual(['https://push.example/u-ana', 'https://push.example/u-carl'])
+
+    await avisarSeguidores('o1', 'Siette')
+    expect(dispositivosDe).toHaveLength(2)
+    expect(envios).toHaveLength(4)
   })
 
   it('un grupo sin más miembros no manda nada', async () => {

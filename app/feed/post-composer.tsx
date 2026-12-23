@@ -22,18 +22,22 @@ export function PostComposer({ alias, asociacion = false }: { alias: string; aso
     setLoading(true)
     setError(null)
 
-    const result = await createPost(content, imagen)
-    if (result.error) {
-      setError(result.error)
+    try {
+      const result = await createPost(content, imagen)
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      setContent('')
+      setImagen(null)
+      setPublished(true)
+      setTimeout(() => setPublished(false), 3000)
+    } catch {
+      // El texto se queda en el campo para poder reintentarlo.
+      setError('No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.')
+    } finally {
       setLoading(false)
-      return
     }
-
-    setContent('')
-    setImagen(null)
-    setLoading(false)
-    setPublished(true)
-    setTimeout(() => setPublished(false), 3000)
   }
 
   async function elegirImagen(e: React.ChangeEvent<HTMLInputElement>) {
@@ -44,10 +48,16 @@ export function PostComposer({ alias, asociacion = false }: { alias: string; aso
     setError(null)
     const datos = new FormData()
     datos.set('imagen', archivo)
-    const res = await subirImagenPublicacion(datos)
-    setSubiendo(false)
-    if (res.error || !res.url) setError(res.error ?? 'No se pudo subir la imagen.')
-    else setImagen(res.url)
+    try {
+      const res = await subirImagenPublicacion(datos)
+      if (res.error || !res.url) setError(res.error ?? 'No se pudo subir la imagen.')
+      else setImagen(res.url)
+    } catch {
+      // Sin red la acción lanza: sin esto el botón se quedaba en «Subiendo…».
+      setError('No se pudo subir la imagen. Revisa tu conexión e inténtalo de nuevo.')
+    } finally {
+      setSubiendo(false)
+    }
   }
 
   return (

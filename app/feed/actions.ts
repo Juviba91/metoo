@@ -44,7 +44,7 @@ export async function createPost(content: string, imagenUrl: string | null = nul
   // 500 caracteres podía dar de alta más de cien etiquetas, y el límite de 20
   // posts por hora deja margen de sobra para ensuciárselo a los demás.
   const matches = trimmed.match(/#([a-záéíóúüñA-ZÁÉÍÓÚÜÑ0-9_-]+)/g) ?? []
-  const slugsVistos = new Set<string>()
+  const etiquetas = new Map<string, string>()
 
   for (const match of matches) {
     // `#Gemelos_prematuros` se guarda como "Gemelos prematuros": en un post el
@@ -57,33 +57,38 @@ export async function createPost(content: string, imagenUrl: string | null = nul
     // descarta aquí, con las mismas reglas que aplica la base: allí saltárselas
     // es una excepción, y un `#` raro no puede tumbar la publicación entera.
     if (!hashtagValido(slug, label)) continue
-    if (slugsVistos.has(slug)) continue
-    if (slugsVistos.size >= MAX_HASHTAGS_POR_POST) break
-    slugsVistos.add(slug)
-
-    // Por RPC: la tabla ya no acepta INSERT desde fuera, y la función devuelve
-    // la fila tanto si la etiqueta ya existía como si acaba de crearla. Antes
-    // esto era un upsert con `ignoreDuplicates` (ON CONFLICT DO NOTHING, que
-    // NO devuelve la fila en conflicto) más una relectura de respaldo.
-    const { data: creado } = await supabase.rpc('crear_hashtag', {
-      p_slug: slug,
-      p_label: label,
-    })
-
-    const hashtag = (Array.isArray(creado) ? creado[0] : creado) as { id: string } | null | undefined
-    if (!hashtag) continue
-
-    const { error: phError } = await supabase
-      .from('post_hashtags')
-      .upsert(
-        { post_id: post.id, hashtag_id: hashtag.id },
-        { onConflict: 'post_id,hashtag_id', ignoreDuplicates: true },
-      )
-
-    if (phError) {
-      console.error('Error creating post_hashtag:', phError)
-    }
+    if (etiquetas.has(slug)) continue
+    if (etiquetas.size >= MAX_HASHTAGS_POR_POST) break
+    etiquetas.set(slug, label)
   }
+
+  // A la vez: no dependen entre sí, y una que falle no afecta a las demás.
+  await Promise.all(
+    [...etiquetas].map(async ([slug, label]) => {
+      // Por RPC: la tabla ya no acepta INSERT desde fuera, y la función devuelve
+      // la fila tanto si la etiqueta ya existía como si acaba de crearla. Antes
+      // esto era un upsert con `ignoreDuplicates` (ON CONFLICT DO NOTHING, que
+      // NO devuelve la fila en conflicto) más una relectura de respaldo.
+      const { data: creado } = await supabase.rpc('crear_hashtag', {
+        p_slug: slug,
+        p_label: label,
+      })
+
+      const hashtag = (Array.isArray(creado) ? creado[0] : creado) as { id: string } | null | undefined
+      if (!hashtag) return
+
+      const { error: phError } = await supabase
+        .from('post_hashtags')
+        .upsert(
+          { post_id: post.id, hashtag_id: hashtag.id },
+          { onConflict: 'post_id,hashtag_id', ignoreDuplicates: true },
+        )
+
+      if (phError) {
+        console.error('Error creating post_hashtag:', phError)
+      }
+    }),
+  )
 
   // Si publica una asociación, se avisa al móvil de quien la sigue.
   const org = await asociacionAprobada(user.id)

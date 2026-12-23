@@ -21,10 +21,11 @@ export default async function EquipoPage() {
   if (!user) redirect('/auth/login')
 
   const { data: mensajes } = await supabase
+    // Los últimos: se piden del final y se dan la vuelta (abajo).
     .from('mensajes_equipo')
     .select('id, del_equipo, contenido, creado_en')
     .eq('usuario_id', user.id)
-    .order('creado_en', { ascending: true })
+    .order('creado_en', { ascending: false })
     .limit(500)
 
   return (
@@ -33,7 +34,7 @@ export default async function EquipoPage() {
       <ChatEquipo
         usuarioId={user.id}
         soyEquipo={false}
-        mensajes={(mensajes ?? []).map((m) => aMensajeChat.equipo(m, user.id))}
+        mensajes={(mensajes ?? []).reverse().map((m) => aMensajeChat.equipo(m, user.id))}
         enviar={enviarAlEquipo}
         alVer={marcarEquipoLeido}
         vacio="Todavía no hay mensajes. Si tienes cualquier duda o idea, escríbenos."

@@ -6,6 +6,7 @@ import { hilosDeEquipo, NOMBRE_EQUIPO } from '@/lib/equipo'
 import { posiblesParejas, type PerfilPareja } from '@/lib/posibles-parejas'
 import { Asociaciones } from './asociaciones'
 import { fecha } from '@/lib/fechas'
+import { todasLasFilas } from '@/lib/todas-las-filas'
 import {
   DeleteUserBtn,
   ResolveReportBtn,
@@ -36,7 +37,7 @@ export default async function AdminPage() {
 
   const [
     { data: profiles },
-    { data: authResult },
+    { data: usuarios },
     { data: reports },
     { count: connectionCount },
     { count: messageCount },
@@ -64,7 +65,11 @@ export default async function AdminPage() {
       .select('id, alias, role, city, is_active, created_at')
       .order('created_at', { ascending: false })
       .limit(500),
-    admin.auth.admin.listUsers({ perPage: 1000 }),
+    todasLasFilas(async (desde, hasta) => {
+      const porPagina = hasta - desde + 1
+      const { data, error } = await admin.auth.admin.listUsers({ page: desde / porPagina + 1, perPage: porPagina })
+      return { data: data.users, error }
+    }),
     admin
       .from('reports')
       .select('id, reporter_id, reported_id, reason, description, resolved, created_at, profiles!reported_id(alias)')
@@ -96,26 +101,28 @@ export default async function AdminPage() {
       )
       .order('creada_en', { ascending: false })
       .limit(100),
-    // Para el embudo. Con el tamaño de hoy cabe todo; si un día no, esto pasa
-    // a una función de la base que devuelva los recuentos.
-    admin.from('connections').select('id, seeker_id, volunteer_id, status, abre_voluntario').limit(5000),
-    admin.from('messages').select('connection_id, sender_id').limit(20000),
-    admin.from('profiles').select('id, role, is_active, deleted_at').limit(5000),
-    admin.from('guia_votos').select('util, hashtags(slug)').limit(10000),
+    // Para el embudo y los recuentos: enteras, por páginas (ver todasLasFilas).
+    todasLasFilas((a, b) => admin.from('connections').select('id, seeker_id, volunteer_id, status, abre_voluntario').order('id').range(a, b)),
+    todasLasFilas((a, b) => admin.from('messages').select('connection_id, sender_id').order('id').range(a, b)),
+    todasLasFilas((a, b) => admin.from('profiles').select('id, role, is_active, deleted_at').order('id').range(a, b)),
+    todasLasFilas((a, b) => admin.from('guia_votos').select('util, hashtags(slug)').order('id').range(a, b)),
     // Los temas de cada cuenta con su papel EN ESE TEMA: se enseñan junto a
     // cada usuario («acompaña en…», «busca apoyo en…»).
-    admin.from('profile_hashtags').select('profile_id, role, hashtags(label)').limit(10000),
+    todasLasFilas((a, b) => admin.from('profile_hashtags').select('profile_id, role, hashtags(label)').order('profile_id').order('hashtag_id').range(a, b)),
     // Solo tiene filas de quien aún no tiene perfil (migración 20261104). Si no
     // está migrada, `data` es null y todo cae en «sin dato».
-    admin.from('alta_pasos').select('user_id, paso').limit(5000),
+    todasLasFilas((a, b) => admin.from('alta_pasos').select('user_id, paso').order('user_id').range(a, b)),
     // Para saber a cuántas personas les debes respuesta en el chat del equipo.
-    admin
-      .from('mensajes_equipo')
-      .select('usuario_id, del_equipo, contenido, creado_en')
-      .order('creado_en', { ascending: false })
-      .limit(5000),
+    todasLasFilas((a, b) =>
+      admin
+        .from('mensajes_equipo')
+        .select('usuario_id, del_equipo, contenido, creado_en')
+        .order('creado_en', { ascending: false })
+        .order('id', { ascending: false })
+        .range(a, b),
+    ),
     // Para no proponer como pareja a dos personas con un bloqueo entre medias.
-    admin.from('blocks').select('blocker_id, blocked_id').limit(5000),
+    todasLasFilas((a, b) => admin.from('blocks').select('blocker_id, blocked_id').order('id').range(a, b)),
     // Sin la migración de grupos, `data` es null y la sección sale vacía.
     admin
       .from('organizaciones')
@@ -123,7 +130,7 @@ export default async function AdminPage() {
       .order('solicitada_en', { ascending: false }),
     admin.from('grupos').select('organizacion_id').is('archivado_en', null),
     // Quién puede recibir avisos en el móvil (una fila por dispositivo).
-    admin.from('push_suscripciones').select('profile_id').limit(5000),
+    todasLasFilas((a, b) => admin.from('push_suscripciones').select('profile_id').order('id').range(a, b)),
   ])
 
   // «¿Te ha servido?» por guía, con la misma clave que los grupos de abajo.
@@ -136,14 +143,14 @@ export default async function AdminPage() {
   }, {})
 
   const emailMap = Object.fromEntries(
-    (authResult?.users ?? []).map((u) => [u.id, u.email ?? '—']),
+    (usuarios ?? []).map((u) => [u.id, u.email ?? '—']),
   )
   const confirmedMap = Object.fromEntries(
-    (authResult?.users ?? []).map((u) => [u.id, !!u.email_confirmed_at]),
+    (usuarios ?? []).map((u) => [u.id, !!u.email_confirmed_at]),
   )
 
   const embudo = calcularEmbudo({
-    usuarios: (authResult?.users ?? []).map((u) => ({
+    usuarios: (usuarios ?? []).map((u) => ({
       id: u.id,
       email: u.email ?? null,
       email_confirmed_at: u.email_confirmed_at ?? null,
@@ -154,14 +161,14 @@ export default async function AdminPage() {
   })
   const tope = Math.max(1, embudo[0]?.personas ?? 1)
   const actividad = calcularActividad({
-    usuarios: (authResult?.users ?? []).map((u) => ({ id: u.id, email: u.email ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })),
+    usuarios: (usuarios ?? []).map((u) => ({ id: u.id, email: u.email ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at })),
     perfiles: ((perfilesEmbudo ?? []) as { id: string; role: string; is_active: boolean; deleted_at: string | null }[]),
     conexiones: (conexionesEmbudo ?? []) as { seeker_id: string; volunteer_id: string; status: string; abre_voluntario: boolean | null }[],
     suscripciones: (suscripcionesPush ?? []) as { profile_id: string }[],
   })
 
   const seQuedan = dondeSeQuedan(
-    (authResult?.users ?? []).map((u) => ({ id: u.id, email: u.email ?? null })),
+    (usuarios ?? []).map((u) => ({ id: u.id, email: u.email ?? null })),
     new Set(((perfilesEmbudo ?? []) as { id: string }[]).map((p) => p.id)),
     (pasosAlta ?? []) as { user_id: string; paso: number }[],
   )
@@ -194,9 +201,10 @@ export default async function AdminPage() {
     return acc
   }, {})
 
-  const totalUsers = profiles?.length ?? 0
-  const volunteers = profiles?.filter((p) => p.role === 'volunteer').length ?? 0
-  const seekers = profiles?.filter((p) => p.role === 'seeker').length ?? 0
+  // De la tabla entera, no de `profiles`: esa lista solo lleva las 500 últimas.
+  const totalUsers = perfilesEmbudo?.length ?? 0
+  const volunteers = perfilesEmbudo?.filter((p) => p.role === 'volunteer').length ?? 0
+  const seekers = perfilesEmbudo?.filter((p) => p.role === 'seeker').length ?? 0
   const pendingReports = reports?.filter((r) => !r.resolved).length ?? 0
 
   // Una lista plana de cien aportaciones no se puede repasar: se agrupan por
